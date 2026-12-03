@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import { getOeuvre, getOeuvres, getSalle, getSalles } from "@mas/content";
-import { CASES, creerCryptoRng, tirer, type Rng } from "@mas/core";
+import { SALLES_ROUE, creerCryptoRng, tirer, type Rng } from "@mas/core";
 
 export interface Session {
   id: string;
@@ -31,7 +31,7 @@ const SessionBody = z.object({
 
 const RouletteBody = z.object({
   /** Pari sur une case (réservé au défi All in, accepté mais pas encore utilisé). */
-  pari: z.enum(CASES).optional(),
+  pari: z.enum(SALLES_ROUE).optional(),
   /** Mise en Chronos (réservée au défi All in, acceptée mais ignorée pour l'instant). */
   mise: z.number().int().min(0).max(1000).optional(),
 });
