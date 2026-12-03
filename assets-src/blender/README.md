@@ -4,6 +4,7 @@
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `Musée3D_v1.blend` | La rotonde d'origine (v1, ne pas modifier : c'est la source de `build_v2.py`)                                                 |
 | `Musée3D_v2.blend` | **La maquette de référence** : scène `Hub` (rotonde) et scène `Salle` (couloir + galerie, gabarit commun à toutes les salles) |
+| `Fortuna.blend`    | Fortuna, la croupière (générée par `fortuna.py`, voir plus bas)                                                               |
 | `textures/`        | Logos de la roue (`roue_pictos.png`), atlas des médaillons (`pictos_atlas.png`), ordre des cases (`roue.json`), `materiaux/`  |
 | `scripts/`         | Construction (voir l'ordre plus bas), `rendus.py` (images de contrôle), `export_web.py` (export glTF)                         |
 
@@ -19,8 +20,8 @@
   `Medaillon_<salle>`, `Applique_<salle>`, `Signal_<salle>`, `Spot_Roulette`.
 - Salle : `Socle_1` … `Socle_8` (ordre de visite) avec `Ancre_<n>` (point où l'œuvre est posée), `Spot_Socle_<n>`,
   `Galerie_Medaillon_Logo`, `Galerie_Cartouche`.
-- Fortuna, la croupière : `Croupiere` (racine), `Croupiere_Tete`, `Croupiere_BrasD`, `Croupiere_BrasG` (leurs origines
-  sont les pivots du cou et des épaules : le site les anime).
+- Fortuna, la croupière : `Croupiere` (racine) → `Fortuna_Rig` (squelette) ; le site anime les os `Fortuna_head`,
+  `Fortuna_neck_01`, `Fortuna_spine_03` et `Fortuna_upperarm_r`.
 - Ciel : `Ciel_Nocturne` (rotonde) et `Ciel_Nocturne_Salle` ; tout objet dont le nom contient `Ciel` est affiché sans
   éclairage. Les verrières (`Coupole_Verre`, `Galerie_Verre`, `Verriere_Lanterneau`) utilisent `CdH_Verre`.
 - Matériaux : les lunettes des portes doivent garder un nom qui commence par `CdH_Lunette`, les halos par `CdH_Halo`.
@@ -60,6 +61,15 @@ rester identique** à `ROUE` dans `packages/core/src/roulette.ts` (le test de `@
 
 ⚠️ Cela **écrase** `Musée3D_v2.blend` : ne le faites pas si vous avez retouché la v2 à la main.
 
+## Fortuna, la croupière
+
+Personnage réaliste généré avec [MPFB](https://extensions.blender.org/add-ons/mpfb/) (MakeHuman pour Blender) et le
+pack `makehuman_system_assets` (CC0). Le résultat est enregistré dans `Fortuna.blend` (+ `textures/fortuna/`), si bien
+que `croupiere.py` n'a pas besoin de MPFB. Pour la régénérer (silhouette, maquillage, tenue, pose) :
+
+1. Installer l'extension MPFB dans Blender et décompresser le pack d'assets système dans son dossier de données.
+2. `Blender -b --python scripts/fortuna.py`, puis `croupiere.py` et `npm run scenes:export`.
+
 Puis, dans cet ordre (chaque script est relançable seul sur la v2) :
 
 ```bash
@@ -67,7 +77,7 @@ python3 scripts/textures_generees.py      # velours damassé, moquette, ciel ét
 B=/Applications/Blender.app/Contents/MacOS/Blender
 $B -b Musée3D_v2.blend --python scripts/matieres.py
 $B -b Musée3D_v2.blend --python scripts/verriere.py    # coupole et galerie vitrées, ciel, lustre
-$B -b Musée3D_v2.blend --python scripts/croupiere.py   # Fortuna
+$B -b Musée3D_v2.blend --python scripts/croupiere.py   # place Fortuna (copiée depuis Fortuna.blend)
 $B -b Musée3D_v2.blend --python scripts/finitions.py   # arêtes chanfreinées (modificateur non destructif)
 npm run scenes:export
 ```

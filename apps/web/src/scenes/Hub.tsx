@@ -11,10 +11,11 @@ import {
 import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import {
-  Euler,
   MathUtils,
   PerspectiveCamera,
+  Quaternion,
   Vector3,
+  type SkinnedMesh,
   type MeshStandardMaterial,
   type Object3D,
   type PointLight,
@@ -125,13 +126,19 @@ interface Porte {
   intensiteApplique: number;
 }
 
-/** Fortuna, la croupière : racine + tête et bras articulés (pivots posés dans Blender). */
+/** Fortuna, la croupière : squelette exporté de Blender (os « Fortuna_* »), posé au repos. */
 interface Fortuna {
   racine: Object3D;
   tete: Object3D;
+  cou: Object3D;
+  buste: Object3D;
   brasD: Object3D;
-  brasG: Object3D;
-  repos: { tete: Euler; brasD: Euler; brasG: Euler };
+  /** Rotation de repos de chaque os animé */
+  repos: Map<Object3D, Quaternion>;
+  /** Axe (monde) qui lève le bras droit vers le haut */
+  leverBras: Vector3;
+  /** Axe (monde) gauche → droite de Fortuna, pour hocher la tête */
+  cote: Vector3;
   /** Point d'accroche de la bulle de dialogue (repère du monde) */
   bulle: Vector3;
 }
@@ -145,24 +152,47 @@ interface Rotonde {
 
 function preparerFortuna(scene: Object3D): Fortuna | null {
   const racine = trouver(scene, "Croupiere");
-  const tete = trouver(scene, "Croupiere_Tete");
-  const brasD = trouver(scene, "Croupiere_BrasD");
-  const brasG = trouver(scene, "Croupiere_BrasG");
-  if (!racine || !tete || !brasD || !brasG) return null;
-  for (const o of [tete, brasD, brasG]) o.rotation.order = "YXZ"; // lacet puis tangage
+  const os = ["head", "neck_01", "spine_03", "upperarm_r", "lowerarm_r"].map((n) =>
+    trouver(scene, `Fortuna_${n}`),
+  );
+  const [tete, cou, buste, brasD, avantBrasD] = os;
+  if (!racine || !tete || !cou || !buste || !brasD || !avantBrasD) return null;
+  racine.traverse((o) => {
+    // squelette animé : la boîte englobante d'origine ne suit pas la pose
+    if ((o as SkinnedMesh).isSkinnedMesh) o.frustumCulled = false;
+  });
   scene.updateMatrixWorld(true);
+  const haut = new Vector3(0, 1, 0);
+  const directionBras = avantBrasD
+    .getWorldPosition(new Vector3())
+    .sub(brasD.getWorldPosition(new Vector3()))
+    .normalize();
   return {
     racine,
     tete,
+    cou,
+    buste,
     brasD,
-    brasG,
-    repos: {
-      tete: tete.rotation.clone(),
-      brasD: brasD.rotation.clone(),
-      brasG: brasG.rotation.clone(),
-    },
-    bulle: tete.getWorldPosition(new Vector3()).add(new Vector3(0, 0.42, 0)),
+    repos: new Map([tete, cou, buste, brasD].map((o) => [o, o.quaternion.clone()])),
+    leverBras: directionBras.clone().cross(haut).normalize(),
+    cote: new Vector3(1, 0, 0).applyQuaternion(racine.getWorldQuaternion(new Quaternion())),
+    bulle: tete.getWorldPosition(new Vector3()).add(new Vector3(0, 0.55, 0)),
   };
+}
+
+const qTmp = new Quaternion();
+const qParent = new Quaternion();
+const qMonde = new Quaternion();
+const HAUT = new Vector3(0, 1, 0);
+
+/**
+ * Tourne un os de son repos par une rotation exprimée dans le repère du monde
+ * (indépendant des axes propres aux os exportés).
+ */
+function tournerOs(os: Object3D, repos: Quaternion, rotationMonde: Quaternion, k: number) {
+  os.parent!.getWorldQuaternion(qParent);
+  qTmp.copy(qParent).invert().multiply(rotationMonde).multiply(qParent).multiply(repos);
+  os.quaternion.slerp(qTmp, k);
 }
 
 function preparerRotonde(scene: Object3D): Rotonde {
@@ -316,25 +346,42 @@ function Rotonde({ lancer, designee, animationsReduites, onArret, onPorte, repli
         : designee
           ? viseFortuna.set(...pointPorte(designee, 10, designee === "zero" ? 1.6 : 2.8))
           : viseFortuna.copy(camera.position);
-      f.racine.worldToLocal(cible).sub(f.tete.position);
-      const lacet = MathUtils.clamp(Math.atan2(cible.x, cible.z), -1.0, 1.0);
+      // direction du regard dans le repère de Fortuna (elle regarde vers +Z local)
+      f.racine.worldToLocal(cible).sub(f.racine.worldToLocal(f.tete.getWorldPosition(tmp)));
+      const lacet = MathUtils.clamp(Math.atan2(cible.x, cible.z), -1.1, 1.1);
       const tangage = MathUtils.clamp(
-        -Math.atan2(cible.y, Math.hypot(cible.x, cible.z)),
-        -0.45,
-        0.4,
+        Math.atan2(cible.y, Math.hypot(cible.x, cible.z)),
+        -0.5,
+        0.35,
       );
       const kf = animationsReduites ? 1 : 1 - Math.exp(-dt * 3.2);
-      f.tete.rotation.y += (f.repos.tete.y + lacet - f.tete.rotation.y) * kf;
-      f.tete.rotation.x += (f.repos.tete.x + tangage - f.tete.rotation.x) * kf;
-      // bras droit : geste de lancer au départ de la bille, puis il présente la porte désignée
+      // le cou prend 40 % du mouvement, la tête le reste
+      for (const [os, part] of [
+        [f.cou, 0.4],
+        [f.tete, 0.6],
+      ] as const) {
+        qMonde
+          .setFromAxisAngle(HAUT, lacet * part)
+          .multiply(qTmp.setFromAxisAngle(f.cote, tangage * part));
+        tournerOs(os, f.repos.get(os)!, qMonde, kf);
+      }
+      // respiration, et bras droit : geste au lancer de la bille, puis il présente la porte désignée
+      const respire = animationsReduites ? 0 : Math.sin(t * 1.1);
+      tournerOs(
+        f.buste,
+        f.repos.get(f.buste)!,
+        qMonde.setFromAxisAngle(f.cote, respire * 0.012),
+        1,
+      );
       const depuis = plan.current ? t - plan.current.debut : Infinity;
-      const geste = depuis < 0.9 && !animationsReduites ? Math.sin((Math.PI * depuis) / 0.9) : 0;
-      const respire = animationsReduites ? 0 : Math.sin(t * 0.8) * 0.03;
-      const brasX = f.repos.brasD.x - 0.6 * geste - (designee && !enJeu ? 0.3 : 0) + respire;
-      const brasY = f.repos.brasD.y + (designee && !enJeu ? lacet * 0.7 : 0);
-      f.brasD.rotation.x += (brasX - f.brasD.rotation.x) * kf;
-      f.brasD.rotation.y += (brasY - f.brasD.rotation.y) * kf;
-      f.brasG.rotation.x = f.repos.brasG.x - respire * 0.5;
+      const geste = depuis < 1.1 && !animationsReduites ? Math.sin((Math.PI * depuis) / 1.1) : 0;
+      const presente = designee && !enJeu ? 1 : 0;
+      qMonde
+        .setFromAxisAngle(HAUT, presente * lacet * 0.55)
+        .multiply(
+          qTmp.setFromAxisAngle(f.leverBras, 0.55 * geste + 0.35 * presente + respire * 0.01),
+        );
+      tournerOs(f.brasD, f.repos.get(f.brasD)!, qMonde, kf);
     }
 
     // 5. Caméra : libre (OrbitControls) tant qu'aucune pose n'est imposée

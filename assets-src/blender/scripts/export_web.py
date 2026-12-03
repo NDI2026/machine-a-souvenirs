@@ -18,7 +18,7 @@ demo = bpy.data.collections.get("Salle_Previsualisation")
 if demo and demo.name in scene.collection.children:
     scene.collection.children.unlink(demo)
 for o in scene.objects:
-    o.select_set(o.type in {"MESH", "LIGHT", "EMPTY"})
+    o.select_set(o.type in {"MESH", "LIGHT", "EMPTY", "ARMATURE"})
 bpy.ops.export_scene.gltf(
     filepath=sortie,
     export_format="GLB",

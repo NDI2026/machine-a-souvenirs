@@ -85,11 +85,17 @@ export function preparerMaquette(racine: Object3D) {
       mat.toneMapped = false;
     }
     if (nom.includes("Lustre")) mat.toneMapped = false; // bougies et cristaux : ils doivent briller
-    if (nom.includes("Masque")) {
-      // loup de Fortuna : détouré net, comme les logos
+    if (
+      ["Fortuna_Cheveux", "Fortuna_Yeux", "Fortuna_eyebrow", "Fortuna_eyelashes"].some((n) =>
+        nom.startsWith(n),
+      )
+    ) {
+      // mèches, cils, cornée : détourés (pas de tri de transparence)
       mat.transparent = false;
-      mat.alphaTest = 0.5;
+      mat.alphaTest = 0.3;
+      mat.side = DoubleSide;
     }
+    if (nom === "Fortuna_Or" || nom === "Fortuna_Sequins") mat.envMapIntensity = 0.9;
     if (nom.includes("Verre")) {
       // verrières : on voit le ciel au travers, sans masquer ce qui est derrière
       mat.transparent = true;

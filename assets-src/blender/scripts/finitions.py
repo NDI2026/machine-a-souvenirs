@@ -12,7 +12,7 @@ import math
 import bpy
 
 # déjà lisses, purement décoratives ou trop fines : on n'y touche pas
-EXCLUS = ("Ciel", "Coupole", "Croupiere", "Lustre", "Verriere_Anneau", "Verriere_Couronne", "Roulette_Logos",
+EXCLUS = ("Ciel", "Coupole", "Croupiere", "Fortuna", "Lustre", "Verriere_Anneau", "Verriere_Couronne", "Roulette_Logos",
           "Roulette_Bille", "Roulette_Rotor", "Tapis", "Couloir_Annee", "Couloir_Globe", "Galerie_Verre",
           "Demo_", "Sol", "Murs", "Oculus")
 
