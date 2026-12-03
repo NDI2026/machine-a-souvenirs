@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./roulette": "./src/roulette.ts",
-    "./rng": "./src/rng.ts"
+    "./rng": "./src/rng.ts",
+    "./ascii": "./src/ascii/index.ts"
   }
 }
