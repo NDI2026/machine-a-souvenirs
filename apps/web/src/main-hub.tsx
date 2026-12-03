@@ -59,7 +59,11 @@ function HubApp() {
     (t: Tirage) => {
       setTirage(t);
       setDesignee(t.salle);
-      setAnnonce(`La bille s'arrête : ${t.nom}.`);
+      setAnnonce(
+        t.salle === "zero"
+          ? "Zéro ! Une porte que personne n'avait remarquée s'entrouvre…"
+          : `La bille s'arrête sur ${t.nom}. Suivez la lumière : porte ${ROMAINS[t.salle] ?? ""}.`,
+      );
       allerDans(t.salle, DELAI_AVANT_SALLE_MS);
     },
     [allerDans],
@@ -69,7 +73,7 @@ function HubApp() {
     setEnCours(true);
     setTirage(null);
     setDesignee(null);
-    setAnnonce("Rien ne va plus…");
+    setAnnonce("Les jeux sont faits… Rien ne va plus !");
     try {
       const res = await api.roulette();
       const t = { salle: res.salle, nom: res.nom };
@@ -98,12 +102,15 @@ function HubApp() {
         return;
       }
       setDesignee(id);
+      const nom = salles.find((s) => s.id === id)?.nom ?? "";
+      setAnnonce(`Excellent choix : ${nom}. Bonne visite !`);
       allerDans(id, animationsReduites ? 0 : 900);
     },
-    [allerDans, enCours, animationsReduites],
+    [allerDans, enCours, animationsReduites, salles],
   );
 
   const publiques = salles.filter((s) => !s.secrete);
+  const accueil = `Bonsoir${pseudo && pseudo !== "Visiteur" ? `, ${pseudo}` : ""}. Je suis Fortuna, votre croupière. Faites vos jeux !`;
 
   return (
     <>
@@ -113,6 +120,7 @@ function HubApp() {
         animationsReduites={animationsReduites}
         onArret={surArret}
         onPorte={choisirPorte}
+        replique={pseudo ? annonce || accueil : undefined}
       />
 
       <header className="barre">
@@ -125,13 +133,20 @@ function HubApp() {
 
       <main className="hub-ui">
         <div className="hub-jeu">
-          <p className="hub-annonce" aria-live="assertive">
-            {annonce}
+          {/* Fortuna le dit dans sa bulle ; ce texte le lit aux lecteurs d'écran */}
+          <p className="sr-only" aria-live="assertive">
+            {annonce && `Fortuna : ${annonce}`}
           </p>
-          <button className="btn btn--principal" onClick={lancerLaRoue} disabled={enCours || !salles.length}>
+          <button
+            className="btn btn--principal"
+            onClick={lancerLaRoue}
+            disabled={enCours || !salles.length}
+          >
             Lancer la roue
           </button>
-          <p className="mention">Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.</p>
+          <p className="mention">
+            Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.
+          </p>
         </div>
 
         {tirage && (

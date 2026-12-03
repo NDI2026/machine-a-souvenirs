@@ -20,7 +20,7 @@ from mathutils import Matrix, Vector
 DOSSIER = os.path.join(os.path.dirname(bpy.data.filepath), "textures", "materiaux")
 M, O = bpy.data.materials, bpy.data.objects
 HUB, SALLE = bpy.data.scenes["Hub"], bpy.data.scenes["Salle"]
-R_VERRE = 5.2   # rayon horizontal de la verrière de la coupole (m)
+R_VERRE = 10.2  # rayon horizontal de la verrière de la coupole (m) ; la coupole va jusqu'à 10,9 m
 
 
 def supprimer(nom):
@@ -110,10 +110,18 @@ ciel_nocturne("Ciel_Nocturne_Salle", (0, 20, -2), 45, SALLE)
 
 # ------------------------------------------------------------------ rotonde : verrière de la coupole
 coupole = O["Coupole"]
-if "verriere" not in coupole:
+if coupole.get("verriere_r") != R_VERRE:
     mw = coupole.matrix_world
     bm = bmesh.new()
     bm.from_mesh(coupole.data)
+    ancien = O.get("Coupole_Verre")
+    if ancien and coupole.get("verriere"):
+        # relancé avec un autre rayon : on recolle l'ancienne calotte avant de redécouper
+        tmp = ancien.data.copy()
+        tmp.transform(mw.inverted() @ ancien.matrix_world)
+        bm.from_mesh(tmp)   # ajoute au bmesh existant
+        bpy.data.meshes.remove(tmp)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     haut = [f for f in bm.faces if (mw @ f.calc_center_median()).xy.length < R_VERRE]
     # la calotte de verre reprend exactement la forme de la coupole
     bm_verre = bmesh.new()
@@ -129,14 +137,15 @@ if "verriere" not in coupole:
     bm.to_mesh(coupole.data)
     bm.free()
     coupole["verriere"] = True
+    coupole["verriere_r"] = R_VERRE
     objet("Coupole_Verre", bm_verre, verre, HUB)
 supprimer("Oculus_Lumiere")
 
 
 def hauteur_coupole(r):
     """Hauteur de l'intrados de la coupole à un rayon donné (interpolée sur ses sommets)."""
-    pts = sorted(((coupole.matrix_world @ v.co).xy.length, (coupole.matrix_world @ v.co).z)
-                 for v in coupole.data.vertices)
+    pts = [((o.matrix_world @ v.co).xy.length, (o.matrix_world @ v.co).z)
+           for o in (coupole, O["Coupole_Verre"]) for v in o.data.vertices]
     proches = sorted(pts, key=lambda p: abs(p[0] - r))[:6]
     return sum(z for _, z in proches) / len(proches)
 
@@ -165,14 +174,36 @@ def anneau(nom, rayon, z, epaisseur, mat, scene, parent=None, segments=96):
 
 
 # anneaux de laiton de la verrière (le bord et un anneau intermédiaire) + couronne centrale
+for o in [o for o in O if o.name.startswith("Verriere_Anneau")]:
+    bpy.data.objects.remove(o, do_unlink=True)
 anneau("Verriere_Anneau_Bord", R_VERRE, hauteur_coupole(R_VERRE) - 0.02, 0.09, OR, HUB)
-anneau("Verriere_Anneau_Milieu", R_VERRE * 0.55, hauteur_coupole(R_VERRE * 0.55) - 0.03, 0.06, OR, HUB)
-anneau("Verriere_Couronne", 0.6, hauteur_coupole(0.6) - 0.04, 0.07, OR, HUB)
+anneau("Verriere_Anneau_Bas", 8.6, hauteur_coupole(8.6) - 0.03, 0.06, OR, HUB)
+anneau("Verriere_Anneau_Milieu", 6.4, hauteur_coupole(6.4) - 0.03, 0.06, OR, HUB)
+anneau("Verriere_Anneau_Haut", 4.0, hauteur_coupole(4.0) - 0.03, 0.06, OR, HUB)
+# oculus : la calotte est ouverte sous ~2,08 m de rayon, avec un col vertical.
+# Couronne de laiton sous le col, lanterneau de verre au sommet et croisillon où pend le lustre.
+col = [(O["Coupole_Verre"].matrix_world @ v.co) for v in O["Coupole_Verre"].data.vertices]
+r_oculus = min(p.xy.length for p in col)
+z_col = [p.z for p in col if p.xy.length < r_oculus + 0.05]
+Z_OCULUS_BAS, Z_OCULUS_HAUT = min(z_col), max(z_col)
+anneau("Verriere_Couronne", r_oculus, Z_OCULUS_BAS - 0.02, 0.08, OR, HUB)
+anneau("Verriere_Couronne_Haut", r_oculus, Z_OCULUS_HAUT, 0.05, OR, HUB)
+bm = bmesh.new()
+bmesh.ops.create_circle(bm, cap_ends=True, segments=64, radius=r_oculus)
+bmesh.ops.translate(bm, vec=(0, 0, Z_OCULUS_HAUT), verts=bm.verts)
+objet("Verriere_Lanterneau", bm, verre, HUB)
+bm = bmesh.new()
+for angle in (0, math.pi / 2):
+    tmp = bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.scale(bm, vec=(2 * r_oculus, 0.06, 0.08), verts=tmp["verts"])
+    bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(angle, 3, "Z"), verts=tmp["verts"])
+    bmesh.ops.translate(bm, vec=(0, 0, Z_OCULUS_HAUT - 0.04), verts=tmp["verts"])
+objet("Verriere_Croisillon", bm, OR, HUB)
 
 # ------------------------------------------------------------------ rotonde : lustre Art déco
 for o in [o for o in O if o.name.startswith("Lustre")]:
     bpy.data.objects.remove(o, do_unlink=True)
-z_haut = hauteur_coupole(0.0)
+z_haut = Z_OCULUS_HAUT - 0.06   # le lustre pend au croisillon de l'oculus
 Z_LUSTRE = 8.3
 racine = O.new("Lustre", None)
 HUB.collection.objects.link(racine)

@@ -5,6 +5,7 @@ import { FichePanel } from "./components/FichePanel";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { salleIdDepuisChemin } from "./logic/navigation";
+import { archivesZero } from "./logic/archives";
 import { ROMAINS, soclesUtilises } from "./logic/salles";
 import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
 import "./theme/fonts";
@@ -63,7 +64,11 @@ function SalleApp() {
   }
 
   const { salle } = etat;
-  const oeuvres = salle.oeuvres.slice(0, soclesUtilises(salle.oeuvres.length));
+  // salle zéro : toujours 6 écrans d'archives (les emplacements vides affichent une archive manquante)
+  const oeuvres =
+    salle.id === "zero"
+      ? archivesZero(salle.oeuvres)
+      : salle.oeuvres.slice(0, soclesUtilises(salle.oeuvres.length));
   const oeuvre = oeuvres[actif];
   const romain = ROMAINS[salle.id] ?? "";
 
@@ -117,7 +122,7 @@ function SalleApp() {
               <span key={o.id} className={i === actif ? "point point--actif" : "point"} />
             ))}
           </span>
-          Molette ou flèches : œuvre suivante
+          Molette ou flèches : {salle.id === "zero" ? "archive suivante" : "œuvre suivante"}
         </p>
       )}
     </div>
