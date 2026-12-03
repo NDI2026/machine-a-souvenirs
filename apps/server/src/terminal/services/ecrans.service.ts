@@ -1,5 +1,15 @@
-import type { Salle } from "@mas/content";
-import { cadre, centrer, COLONNES, completer, envelopper, largeur } from "@mas/core/ascii";
+import type { Oeuvre, Salle } from "@mas/content";
+import {
+  cadre,
+  centrer,
+  COLONNES,
+  completer,
+  envelopper,
+  jauge,
+  juxtaposer,
+  largeur,
+  tronquer,
+} from "@mas/core/ascii";
 import type { Contexte } from "../models/terminal.model";
 
 /**
@@ -10,11 +20,35 @@ import type { Contexte } from "../models/terminal.model";
 const MARGE = "  ";
 const LARGEUR_TEXTE = COLONNES - MARGE.length * 2;
 
+const LIBELLES_STATUT: Record<Oeuvre["statut"], string> = {
+  reel: "RÉEL",
+  futur: "FUTUR",
+  corrompu: "CORROMPU",
+};
+
+const LIBELLES_RARETE: Record<Oeuvre["carte"]["rarete"], string> = {
+  commune: "COMMUNE",
+  rare: "RARE",
+  epique: "ÉPIQUE",
+  legendaire: "LÉGENDAIRE",
+};
+
+/** Position des salles sur le plan, dans le sens de visite (voir PLAN-2D). */
+const DISPOSITION_PLAN = {
+  haut: "loisirs",
+  hautGauche: "planete",
+  hautDroite: "espace",
+  gauche: "zero",
+  droite: "mobilite",
+  basGauche: "societe",
+  basDroite: "numerique",
+} as const;
+
 type Ligne = string;
 
-/** Texte enveloppé à la largeur utile. */
-function paragraphe(texte: string): Ligne[] {
-  return envelopper(texte, LARGEUR_TEXTE).map((ligne) => MARGE + ligne);
+/** Texte enveloppé à la largeur utile ; la couleur est appliquée ligne par ligne. */
+function paragraphe(texte: string, peindre: (t: string) => string = (t) => t): Ligne[] {
+  return envelopper(texte, LARGEUR_TEXTE).map((ligne) => MARGE + peindre(ligne));
 }
 
 function titreSection(ctx: Contexte, titre: string): Ligne[] {
@@ -44,6 +78,11 @@ function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
 
 function curl(ctx: Contexte, chemin: string): string {
   return `curl -sL ${ctx.base}${chemin}`;
+}
+
+function etMaintenant(ctx: Contexte, liens: Lien[]): Ligne[] {
+  const commandes: Lien[] = liens.map(([chemin, description]) => [curl(ctx, chemin), description]);
+  return [...titreSection(ctx, "ET MAINTENANT ?"), ...blocCommandes(ctx, commandes), ""];
 }
 
 function enTete(ctx: Contexte, titre: string, sousTitre: string, couleur?: string): Ligne[] {
@@ -91,5 +130,157 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
     "",
     MARGE + ctx.palette.attenue("Dans un navigateur, la même adresse ouvre le musée en 3D."),
     "",
+  ]);
+}
+
+// ─── Plan ───────────────────────────────────────────────────────────────────
+
+const LARGEUR_BOITE = 18;
+
+export function boiteSalle(ctx: Contexte, salle: Salle | undefined): Ligne[] {
+  const interieur = LARGEUR_BOITE - 2;
+  const peindre = salle ? ctx.palette.hex(salle.couleur) : ctx.palette.attenue;
+  const texte = salle ? envelopper(nomPublic(salle), interieur) : [];
+  const [premiere = "", seconde = ""] =
+    texte.length > 2 ? [tronquer(texte.join(" "), interieur)] : texte;
+  const ligne = (contenu: string) =>
+    peindre("│") + centrer(peindre(contenu), interieur) + peindre("│");
+  return [
+    peindre(`┌${"─".repeat(interieur)}┐`),
+    ligne(premiere),
+    ligne(seconde),
+    peindre(`└${"─".repeat(interieur)}┘`),
+  ];
+}
+
+export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
+  const boite = (id: string) =>
+    boiteSalle(
+      ctx,
+      salles.find((s) => s.id === id),
+    );
+  const d = DISPOSITION_PLAN;
+  const roulette = [
+    "╭────────────────╮",
+    "│   ◎ ROULETTE   │",
+    "│    CENTRALE    │",
+    "╰────────────────╯",
+  ].map((l) => ctx.palette.accent(l));
+
+  return assembler([
+    ...enTete(ctx, "PLAN DE LA ROTONDE", "sens de visite : horaire, depuis l'entrée"),
+    "",
+    ...juxtaposer([{ colonne: 31, lignes: boite(d.haut) }]),
+    ...juxtaposer([
+      { colonne: 8, lignes: boite(d.hautGauche) },
+      { colonne: 54, lignes: boite(d.hautDroite) },
+    ]),
+    ...juxtaposer([
+      { colonne: 0, lignes: boite(d.gauche) },
+      { colonne: 31, lignes: roulette },
+      { colonne: 62, lignes: boite(d.droite) },
+    ]),
+    ...juxtaposer([
+      { colonne: 8, lignes: boite(d.basGauche) },
+      { colonne: 54, lignes: boite(d.basDroite) },
+    ]),
+    centrer("▲", COLONNES).trimEnd(),
+    centrer(ctx.palette.gras("ENTRÉE · vous êtes ici"), COLONNES).trimEnd(),
+    ...etMaintenant(ctx, [
+      ["/salle/planete", "commencer par la salle Planète"],
+      ["/", "retour à l'accueil"],
+    ]),
+  ]);
+}
+
+// ─── Salle ──────────────────────────────────────────────────────────────────
+
+function ligneOeuvre(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
+  const statut = completer(LIBELLES_STATUT[oeuvre.statut], 9);
+  const peindreStatut = oeuvre.statut === "reel" ? ctx.palette.succes : ctx.palette.accent;
+  const titre = tronquer(oeuvre.titre, LARGEUR_TEXTE - 16);
+  return [
+    `${MARGE}${ctx.palette.gras(String(oeuvre.annee))}  ${peindreStatut(statut)} ${titre}`,
+    `${MARGE}${" ".repeat(6)}${ctx.palette.attenue(curl(ctx, `/oeuvre/${oeuvre.id}`))}`,
+  ];
+}
+
+export function ecranSalle(ctx: Contexte, salle: Salle, oeuvres: Oeuvre[]): string {
+  return assembler([
+    ...enTete(
+      ctx,
+      `SALLE · ${salle.nom.toUpperCase()}`,
+      `machine de la salle : ${salle.machine}`,
+      salle.couleur,
+    ),
+    "",
+    ...paragraphe(salle.intro),
+    ...titreSection(ctx, `LES ŒUVRES (${oeuvres.length})`),
+    ...oeuvres.flatMap((oeuvre) => ligneOeuvre(ctx, oeuvre)),
+    ...etMaintenant(ctx, [
+      ["/plan", "le plan de la rotonde"],
+      ["/", "retour à l'accueil"],
+    ]),
+  ]);
+}
+
+// ─── Œuvre ──────────────────────────────────────────────────────────────────
+
+function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
+  const { carte } = oeuvre;
+  const peindre =
+    carte.rarete === "legendaire" || carte.rarete === "epique"
+      ? ctx.palette.accent
+      : ctx.palette.gras;
+  const interieur = 30;
+  const titre = ` CARTE · ${LIBELLES_RARETE[carte.rarete]} `;
+  const stat = (nom: string, valeur: number) =>
+    `${peindre("│")} ${completer(`${completer(nom, 7)} ${jauge(valeur, 10)} ${String(valeur).padStart(2)}`, interieur - 2)} ${peindre("│")}`;
+  return [
+    MARGE + peindre(`┌─${titre}${"─".repeat(interieur - 1 - largeur(titre))}┐`),
+    MARGE + stat("Impact", carte.impact),
+    MARGE + stat("Audace", carte.audace),
+    MARGE + stat("Éco", carte.eco),
+    MARGE + peindre(`└${"─".repeat(interieur)}┘`),
+  ];
+}
+
+export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefined): string {
+  const nomSalle = salle ? nomPublic(salle) : oeuvre.salle;
+  return assembler([
+    ...enTete(
+      ctx,
+      tronquer(oeuvre.titre.toUpperCase(), COLONNES - 4),
+      `${oeuvre.annee} · ${LIBELLES_STATUT[oeuvre.statut]} · salle ${nomSalle}`,
+      salle?.couleur,
+    ),
+    "",
+    ...paragraphe(oeuvre.resume, ctx.palette.gras),
+    "",
+    ...paragraphe(oeuvre.description),
+    ...titreSection(ctx, "POURQUOI C'EST UNE RÉUSSITE"),
+    ...paragraphe(oeuvre.pourquoi),
+    "",
+    MARGE + ctx.palette.attenue(tronquer(`Par : ${oeuvre.auteurs}`, LARGEUR_TEXTE)),
+    "",
+    ...carteTcg(ctx, oeuvre),
+    ...etMaintenant(ctx, [
+      [`/salle/${oeuvre.salle}`, `retour à la salle ${nomSalle}`],
+      ["/plan", "le plan de la rotonde"],
+    ]),
+  ]);
+}
+
+// ─── Introuvable ────────────────────────────────────────────────────────────
+
+export function ecranIntrouvable(ctx: Contexte, chemin: string): string {
+  return assembler([
+    ...enTete(ctx, "404 · LA BILLE EST SORTIE DU CYLINDRE", tronquer(chemin, COLONNES - 8)),
+    "",
+    ...paragraphe("Ce souvenir n'existe pas, ou il s'est déjà effacé."),
+    ...etMaintenant(ctx, [
+      ["/", "retour à l'accueil"],
+      ["/plan", "le plan de la rotonde"],
+    ]),
   ]);
 }

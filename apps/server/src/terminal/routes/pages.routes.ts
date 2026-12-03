@@ -11,6 +11,9 @@ export function creerRoutesPages(pages: PagesController) {
   const routes = new Hono<EnvTerminal>();
 
   routes.get("/", detectionTerminal, pages.accueil);
+  routes.get("/plan", detectionTerminal, pages.plan);
+  routes.get("/salle/:id", detectionTerminal, pages.salle);
+  routes.get("/oeuvre/:id", detectionTerminal, pages.oeuvre);
 
   return routes;
 }

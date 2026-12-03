@@ -44,5 +44,6 @@ export function creerApp(deps: Partial<Dependances> = {}) {
       roulette: creerRouletteController(roulette),
     }),
   );
+  app.notFound(terminal.introuvable);
   return app;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
+import { getOeuvres, getSalles } from "@mas/content";
 import { COLONNES, largeur, sansAnsi } from "@mas/core/ascii";
 import { creerApp } from "../../app";
 import { museeService } from "../../services/musee.service";
@@ -15,8 +16,15 @@ const BASE = "https://musee.test";
 const app = creerApp({ urlPublique: BASE });
 const lireEnCurl = (chemin: string) => app.request(chemin, { headers: CURL });
 
-/** Toutes les pages de la version terminal. */
-const TOUTES_LES_PAGES = ["/", "/?nocolor"];
+/** Toutes les pages de la version terminal : écrans fixes, chaque salle, chaque œuvre, une 404. */
+const TOUTES_LES_PAGES = [
+  "/",
+  "/plan",
+  "/?nocolor",
+  "/inconnue",
+  ...getSalles().map((s) => `/salle/${s.id}`),
+  ...getSalles().flatMap((s) => getOeuvres(s.id).map((o) => `/oeuvre/${o.id}`)),
+];
 
 describe("Navigateur → front, curl → texte, API inchangée", () => {
   // Même scénario que tests/terminalMiddleware.test.js du dépôt cURL_me.
@@ -42,6 +50,12 @@ describe("Navigateur → front, curl → texte, API inchangée", () => {
     expect(res.headers.get("content-type")).toMatch(/json/);
     expect(res.headers.get("vary")).toBeNull();
   });
+
+  it("une page inconnue reste un simple 404 pour le navigateur", async () => {
+    const res = await appAvecFront.request("/nulle-part", { headers: NAVIGATEUR });
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("404 Not Found");
+  });
 });
 
 describe("règles du défi sur toutes les pages", () => {
@@ -62,6 +76,36 @@ describe("écrans", () => {
     expect(texte).toContain(`curl -sL ${BASE}/salle/espace`);
     expect(texte).toContain("? ? ?");
     expect(texte).not.toContain("Archives Corrompues");
+  });
+
+  it("le plan place toutes les salles publiques autour de la roulette", async () => {
+    const texte = sansAnsi(await (await lireEnCurl("/plan")).text());
+    expect(texte).toContain("ROULETTE");
+    for (const salle of getSalles().filter((s) => !s.secrete)) {
+      expect(texte.replace(/\s+/g, " ")).toContain(salle.nom.split(" ")[0]);
+    }
+  });
+
+  it("une salle liste ses œuvres avec la commande pour les lire", async () => {
+    const texte = sansAnsi(await (await lireEnCurl("/salle/espace")).text());
+    expect(texte).toContain("SALLE · ESPACE");
+    expect(texte).toContain(`curl -sL ${BASE}/oeuvre/jwst-2021`);
+  });
+
+  it("une œuvre affiche sa fiche et sa carte", async () => {
+    const texte = sansAnsi(await (await lireEnCurl("/oeuvre/jwst-2021")).text());
+    expect(texte).toContain("LE TÉLESCOPE SPATIAL JAMES WEBB");
+    expect(texte).toContain("POURQUOI C'EST UNE RÉUSSITE");
+    expect(texte).toMatch(/CARTE · LÉGENDAIRE/);
+    expect(texte).toMatch(/Impact +█+/);
+  });
+
+  it("une salle ou une œuvre inconnue renvoie une 404 texte", async () => {
+    for (const chemin of ["/salle/nope", "/oeuvre/nope", "/inconnue"]) {
+      const res = await lireEnCurl(chemin);
+      expect(res.status).toBe(404);
+      expect(await res.text()).toContain("LA BILLE EST SORTIE DU CYLINDRE");
+    }
   });
 
   it("?nocolor retire tous les codes couleur", async () => {
