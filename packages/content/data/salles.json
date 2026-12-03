@@ -1,0 +1,52 @@
+[
+  {
+    "id": "zero",
+    "nom": "Archives Corrompues",
+    "couleur": "#22c55e",
+    "intro": "Ici reposent les souvenirs que le voyage a abîmés. Rien n'est sûr. Pas même vous.",
+    "machine": "Jackpot Maudit",
+    "secrete": true
+  },
+  {
+    "id": "planete",
+    "nom": "Planète & Énergie",
+    "couleur": "#10b981",
+    "intro": "Des océans soignés à l'énergie des étoiles : comment l'Humanité a appris à réparer sa maison.",
+    "machine": "Fusion Jackpot"
+  },
+  {
+    "id": "espace",
+    "nom": "Espace",
+    "couleur": "#8b5cf6",
+    "intro": "De Mars aux confins de l'univers observable : nos regards et nos pas toujours plus loin.",
+    "machine": "Plus haut / Plus bas"
+  },
+  {
+    "id": "mobilite",
+    "nom": "Mobilité",
+    "couleur": "#f97316",
+    "intro": "Se déplacer sans abîmer : hydrogène, vélos, trains… et un téléporteur un peu capricieux.",
+    "machine": "Plinko"
+  },
+  {
+    "id": "numerique",
+    "nom": "Numérique & IA",
+    "couleur": "#06b6d4",
+    "intro": "Du premier smartphone aux intelligences artificielles : le code qui a changé nos vies.",
+    "machine": "Vrai ou Bluff"
+  },
+  {
+    "id": "societe",
+    "nom": "Société & Droits",
+    "couleur": "#ef4444",
+    "intro": "Les combats gagnés pour l'égalité et la liberté, et ceux qui restaient à mener.",
+    "machine": "Memory"
+  },
+  {
+    "id": "loisirs",
+    "nom": "Sport & Loisirs",
+    "couleur": "#eab308",
+    "intro": "Grimper, glisser, jouer, créer : ce qui a fait vibrer l'Humanité entre 2006 et 2046.",
+    "machine": "Roue de la fortune"
+  }
+]

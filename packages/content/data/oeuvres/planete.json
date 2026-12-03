@@ -1,0 +1,37 @@
+[
+  {
+    "id": "fusion-nif-2022",
+    "salle": "planete",
+    "annee": 2022,
+    "titre": "Première ignition de fusion",
+    "statut": "reel",
+    "auteurs": "Lawrence Livermore National Laboratory (National Ignition Facility)",
+    "resume": "Pour la première fois, une réaction de fusion produit plus d'énergie que celle apportée au combustible par les lasers.",
+    "description": "En décembre 2022, 192 lasers concentrent leur énergie sur une minuscule capsule d'hydrogène. La réaction de fusion qui s'ensuit libère davantage d'énergie que celle reçue par la cible : c'est le « gain scientifique » recherché depuis des décennies. Un premier pas, encore loin d'une centrale, mais un pas historique.",
+    "pourquoi": "La fusion promet une énergie abondante, sans émission de CO₂ et avec peu de déchets durables. Cette expérience a prouvé que le principe fonctionne.",
+    "quiz": [
+      {
+        "q": "Combien de lasers ont été utilisés pour cette expérience ?",
+        "choix": ["12", "192", "1 000"],
+        "bonne": 1
+      }
+    ],
+    "carte": { "rarete": "epique", "impact": 9, "audace": 9, "eco": 10 },
+    "alt": "Une petite sphère dorée suspendue au centre d'une chambre hérissée de faisceaux lumineux.",
+    "aVerifier": true
+  },
+  {
+    "id": "recifs-regeneres-2035",
+    "salle": "planete",
+    "annee": 2035,
+    "titre": "Les récifs coralliens régénérés",
+    "statut": "futur",
+    "auteurs": "Un réseau mondial de biologistes marins et de plongeurs bénévoles",
+    "resume": "Grâce à des coraux résistants à la chaleur et à des pépinières sous-marines, la Grande Barrière retrouve ses couleurs.",
+    "description": "Souvenir du futur : après des décennies de blanchissement, des pépinières de coraux sélectionnés pour résister aux eaux chaudes sont replantées à grande échelle. En 2035, les premiers récifs entièrement régénérés accueillent à nouveau poissons, tortues et touristes émerveillés.",
+    "pourquoi": "Les récifs abritent un quart des espèces marines. Les sauver, c'est sauver une partie de la vie océanique.",
+    "quiz": [],
+    "carte": { "rarete": "rare", "impact": 8, "audace": 6, "eco": 10 },
+    "alt": "Un récif corallien multicolore entouré de petits poissons."
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "jwst-2021",
+    "salle": "espace",
+    "annee": 2021,
+    "titre": "Le télescope spatial James Webb",
+    "statut": "reel",
+    "auteurs": "NASA, ESA et CSA",
+    "resume": "Le plus grand télescope jamais envoyé dans l'espace observe les premières galaxies de l'univers en infrarouge.",
+    "description": "Lancé le 25 décembre 2021 par une fusée Ariane 5 depuis Kourou, le télescope James Webb déploie un miroir de 6,5 mètres en 18 segments dorés. Placé à 1,5 million de kilomètres de la Terre, il observe la lumière des toutes premières galaxies et l'atmosphère de planètes lointaines.",
+    "pourquoi": "Il permet de remonter le temps jusqu'aux débuts de l'univers et de chercher des signes d'habitabilité ailleurs.",
+    "quiz": [
+      {
+        "q": "Quelle fusée a lancé le télescope James Webb ?",
+        "choix": ["Falcon 9", "Ariane 5", "Soyouz"],
+        "bonne": 1
+      }
+    ],
+    "carte": { "rarete": "legendaire", "impact": 9, "audace": 10, "eco": 5 },
+    "alt": "Un télescope au grand miroir doré en nid d'abeille posé sur un pare-soleil argenté.",
+    "aVerifier": true
+  },
+  {
+    "id": "humains-sur-mars-2039",
+    "salle": "espace",
+    "annee": 2039,
+    "titre": "Premiers pas humains sur Mars",
+    "statut": "futur",
+    "auteurs": "Équipage international de la mission Ares",
+    "resume": "Après sept mois de voyage, quatre astronautes posent le pied sur la planète rouge.",
+    "description": "Souvenir du futur : en 2039, une mission internationale dépose quatre astronautes dans le cratère Jezero, là où les rovers avaient cherché des traces de vie. Leur premier message : « Il fait froid, mais la vue est incroyable. »",
+    "pourquoi": "Pour la première fois, l'Humanité devient une espèce qui marche sur deux planètes.",
+    "quiz": [],
+    "carte": { "rarete": "legendaire", "impact": 10, "audace": 10, "eco": 3 },
+    "alt": "Une silhouette en combinaison spatiale plantant un drapeau sur un sol rouge."
+  }
+]
