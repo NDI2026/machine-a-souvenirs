@@ -1,0 +1,367 @@
+/*
+ * ✏️ DIRECTION ARTISTIQUE — point d'entrée unique.
+ * Changez ici couleurs, polices, rayons, ombres : tout le site suit.
+ * Les couleurs propres à chaque salle sont dans packages/content/data/salles.json.
+ */
+:root {
+  /* Palette principale (rappel de l'affiche NDI 2026) */
+  --c-nuit: #0b1026;
+  --c-nuit-2: #141a3a;
+  --c-or: #f5c84c;
+  --c-or-pale: #fde7a6;
+  --c-texte: #f4f1ea;
+  --c-texte-doux: #b9b5c9;
+  --c-zero: #22c55e;
+
+  /* Typographies — remplacer par des polices auto-hébergées (public/fonts) */
+  --f-titre: "Georgia", "Times New Roman", serif;
+  --f-texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --rayon: 14px;
+  --ombre: 0 12px 40px rgb(0 0 0 / 45%);
+  --flou-panneau: blur(10px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--c-nuit);
+  color: var(--c-texte);
+  font-family: var(--f-texte);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-titre);
+  letter-spacing: 0.02em;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-or);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.canvas {
+  position: fixed;
+  inset: 0;
+}
+
+/* ---------- Boutons ---------- */
+.btn {
+  border: 2px solid var(--c-or);
+  background: rgb(11 16 38 / 75%);
+  color: var(--c-or-pale);
+  padding: 0.7rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  backdrop-filter: var(--flou-panneau);
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.btn:hover:not(:disabled) {
+  background: var(--c-or);
+  color: var(--c-nuit);
+  transform: translateY(-2px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.btn--jeu {
+  font-size: 1.2rem;
+  padding: 1rem 2.2rem;
+  box-shadow: 0 0 30px rgb(245 200 76 / 45%);
+}
+
+/* ---------- Barre du haut ---------- */
+.barre {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  pointer-events: none;
+  z-index: 10;
+}
+.barre > * {
+  pointer-events: auto;
+}
+.barre__titre {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--c-or);
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+}
+.barre__pseudo {
+  color: var(--c-texte-doux);
+  font-size: 0.9rem;
+}
+
+/* ---------- Hub ---------- */
+.hub-actions {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 10;
+}
+.hub-annonce {
+  min-height: 1.5em;
+  font-family: var(--f-titre);
+  font-size: 1.3rem;
+  color: var(--c-or-pale);
+  text-shadow: 0 0 12px rgb(0 0 0 / 80%);
+}
+
+.portes {
+  position: fixed;
+  top: 4.5rem;
+  left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  z-index: 10;
+}
+.portes__titre {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--c-texte-doux);
+  margin: 0 0 0.25rem;
+}
+.porte-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgb(11 16 38 / 70%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  color: var(--c-texte);
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  text-align: left;
+  backdrop-filter: var(--flou-panneau);
+}
+.porte-btn:hover {
+  border-color: var(--couleur-salle);
+}
+.porte-btn__pastille {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--couleur-salle);
+  box-shadow: 0 0 10px var(--couleur-salle);
+}
+
+/* ---------- Fiche d'œuvre ---------- */
+.fiche {
+  position: fixed;
+  right: 1.5rem;
+  top: 5rem;
+  bottom: 1.5rem;
+  width: min(420px, calc(100vw - 3rem));
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-radius: var(--rayon);
+  background: rgb(11 16 38 / 82%);
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-top: 4px solid var(--couleur-salle, var(--c-or));
+  backdrop-filter: var(--flou-panneau);
+  box-shadow: var(--ombre);
+  z-index: 10;
+}
+.fiche__annee {
+  font-family: var(--f-titre);
+  font-size: 2.4rem;
+  color: var(--couleur-salle, var(--c-or));
+  margin: 0;
+  line-height: 1;
+}
+.fiche__titre {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 1.6rem;
+}
+.fiche__auteurs {
+  color: var(--c-texte-doux);
+  margin: 0 0 1rem;
+}
+.fiche__resume {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.fiche__pourquoi {
+  border-left: 3px solid var(--c-or);
+  padding-left: 0.9rem;
+  color: var(--c-or-pale);
+}
+.fiche__nav {
+  color: var(--c-texte-doux);
+  font-size: 0.85rem;
+}
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.badge--reel {
+  background: var(--c-texte);
+  color: var(--c-nuit);
+}
+.badge--futur {
+  background: var(--c-or);
+  color: var(--c-nuit);
+}
+.badge--corrompu {
+  background: var(--c-zero);
+  color: var(--c-nuit);
+}
+
+.salle-entete {
+  position: fixed;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  max-width: min(420px, calc(100vw - 3rem));
+  z-index: 10;
+}
+.salle-entete__nom {
+  margin: 0;
+  font-size: 2rem;
+  color: var(--couleur-salle);
+}
+.salle-entete__intro {
+  color: var(--c-texte-doux);
+}
+.aide-scroll {
+  font-size: 0.85rem;
+  color: var(--c-texte-doux);
+}
+
+/* ---------- Intro ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 40%, var(--c-nuit-2), #000 75%);
+  text-align: center;
+  padding: 2rem;
+}
+.intro__boite {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.intro__titre {
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  margin: 0;
+  color: var(--c-or);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.intro__sous-titre {
+  margin: 0;
+  color: var(--c-texte-doux);
+}
+.intro__texte {
+  font-size: 1.15rem;
+}
+.intro label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--c-texte-doux);
+}
+.intro input {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  background: rgb(255 255 255 / 6%);
+  color: var(--c-texte);
+  text-align: center;
+}
+.lien-discret {
+  background: none;
+  border: none;
+  color: var(--c-texte-doux);
+  text-decoration: underline;
+}
+
+/* Effet glitch temporel (désactivé si l'utilisateur préfère moins d'animations) */
+.glitch {
+  position: relative;
+  animation: glitch 2.6s infinite steps(1);
+}
+@keyframes glitch {
+  0%,
+  92%,
+  100% {
+    text-shadow: none;
+    transform: none;
+  }
+  93% {
+    text-shadow:
+      -3px 0 #ff2bd6,
+      3px 0 #00e5ff;
+    transform: translateX(2px);
+  }
+  96% {
+    text-shadow:
+      3px 0 #ff2bd6,
+      -3px 0 #00e5ff;
+    transform: translateX(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch {
+    animation: none;
+  }
+  * {
+    transition: none !important;
+  }
+}
+
+/* Transitions entre pages (navigateurs compatibles) */
+@view-transition {
+  navigation: auto;
+}
