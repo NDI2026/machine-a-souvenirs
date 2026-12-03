@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seqRng } from "@mas/core";
-import { creerApp, type Session } from "./app";
+import { creerApp, type Session } from "../app";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lire = async (res: Response): Promise<any> => res.json();
@@ -38,7 +38,9 @@ describe("API contenu", () => {
 
   it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {
     expect((await app.request("/api/oeuvres/nope")).status).toBe(404);
-    expect((await app.request("/api/nope")).status).toBe(404);
+    const inconnue = await app.request("/api/nope");
+    expect(inconnue.status).toBe(404);
+    expect(await inconnue.json()).toEqual({ erreur: "Route inconnue" });
   });
 });
 
