@@ -1,0 +1,38 @@
+# Maquettes Blender
+
+| Fichier            | Contenu                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Musée3D_v1.blend` | La rotonde d'origine (v1, ne pas modifier : c'est la source de `build_v2.py`)                                                 |
+| `Musée3D_v2.blend` | **La maquette de référence** : scène `Hub` (rotonde) et scène `Salle` (couloir + galerie, gabarit commun à toutes les salles) |
+| `textures/`        | Logos de la roue (`roue_pictos.png`), atlas des médaillons (`pictos_atlas.png`), ordre des cases (`roue.json`)                |
+| `scripts/`         | `build_v2.py` (v1 → v2), `rendus.py` (images de contrôle), `export_web.py` (export glTF)                                      |
+
+## Je modifie la maquette
+
+1. Ouvrez `Musée3D_v2.blend`, modifiez, enregistrez.
+2. `npm run scenes:export` : met à jour `apps/web/public/scenes/hub.glb` et `salle.glb`.
+3. Rechargez le site.
+
+⚠️ **Gardez les noms des objets** : le site les retrouve par leur nom.
+
+- Rotonde : `Roulette_Rotor` (tourne), `Roulette_Bille`, `Roulette_Logos`, `Porte_<salle>`, `Porte_<salle>_halo`,
+  `Medaillon_<salle>`, `Applique_<salle>`, `Signal_<salle>`, `Spot_Roulette`.
+- Salle : `Socle_1` … `Socle_8` (ordre de visite) avec `Ancre_<n>` (point où l'œuvre est posée), `Spot_Socle_<n>`,
+  `Galerie_Medaillon_Logo`, `Galerie_Cartouche`.
+- Matériaux : les lunettes des portes doivent garder un nom qui commence par `CdH_Lunette`, les halos par `CdH_Halo`.
+
+La collection `Salle_Previsualisation` (œuvres provisoires) n'est pas exportée.
+
+## La roue
+
+37 cases sans numéros : chaque case porte le logo d'une salle (6 par salle, 3 rouges et 3 noires, jamais deux
+identiques à moins de 3 cases) et le zéro mène à la salle secrète. L'ordre est dans `textures/roue.json` et **doit
+rester identique** à `ROUE` dans `packages/core/src/roulette.ts` (le test de `@mas/core` vérifie la répartition).
+
+## Repartir de la v1 (rarement utile)
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b Musée3D_v1.blend --python scripts/build_v2.py
+```
+
+⚠️ Cela **écrase** `Musée3D_v2.blend` : ne le faites pas si vous avez retouché la v2 à la main.
