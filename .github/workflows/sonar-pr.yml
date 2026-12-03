@@ -1,0 +1,47 @@
+# Quality Gate SonarCloud sur chaque PR vers main.
+# Sert de "status check" requis par la protection de main : le workflow
+# Toyota ne tourne qu'au push sur main, il ne peut donc pas bloquer une PR.
+name: SonarCloud PR
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  quality-gate:
+    name: Quality Gate SonarCloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tests + couverture LCOV
+        run: npm test -- --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
+
+      - name: Scan SonarCloud (attend le Quality Gate, échoue s'il est rouge)
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          # Mêmes exclusions que celles imposées par l'usine Toyota (sonar.py)
+          args: >
+            -Dsonar.organization=redrumndi2026
+            -Dsonar.projectKey=NDI2026_machine-a-souvenirs
+            -Dsonar.sources=.
+            -Dsonar.exclusions=**/*.min.js,**/vendor/**,**/dist/**,**/node_modules/**,coverage/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**,coverage/**,**/dto/**,**/entity/**,**/model/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
