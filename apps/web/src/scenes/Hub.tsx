@@ -67,7 +67,7 @@ export function HubCanvas(props: Props) {
         <ChampDeVision />
         {qualite && (
           <EffectComposer multisampling={4}>
-            <Bloom luminanceThreshold={1} intensity={0.55} mipmapBlur />
+            <Bloom luminanceThreshold={1} intensity={0.4} mipmapBlur />
             <Vignette eskil={false} offset={0.25} darkness={0.6} />
             <ToneMapping mode={ToneMappingMode.NEUTRAL} />
           </EffectComposer>
@@ -257,8 +257,8 @@ function Rotonde({ lancer, designee, animationsReduites, onArret, onPorte }: Pro
   return (
     <>
       {/* l'oculus de la coupole (lumière de surface Blender, non exportable en glTF) */}
-      <pointLight position={[0, 10.6, 0]} intensity={70} color="#ffe0b3" />
-      <hemisphereLight args={["#f4efe6", "#0f3d2e", 0.12]} />
+      <pointLight position={[0, 10.6, 0]} intensity={110} color="#ffe0b3" />
+      <hemisphereLight args={["#f4efe6", "#0f3d2e", 0.3]} />
       <primitive
         object={scene}
         onClick={(e: ThreeEvent<MouseEvent>) => {

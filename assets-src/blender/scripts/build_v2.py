@@ -300,15 +300,30 @@ for salle, angle in PORTES.items():
     viser(sig, (10.2 * math.cos(a), 10.2 * math.sin(a), 1.4 if petite else 2.6))
 
 # --------------------------------------------------------- 3. tamisé
-bpy.data.objects["Lumiere_Oculus"].data.energy = 1100
+bpy.data.objects["Lumiere_Oculus"].data.energy = 1700
 for o in col_lum.objects:
     if o.name.startswith("Applique_"):
-        o.data.energy = 90
+        o.data.energy = 150
     elif o.name.startswith("Pilastre_"):
-        o.data.energy = 70
-bpy.data.objects["Spot_Roulette"].data.energy = 1500
+        o.data.energy = 120
+bpy.data.objects["Spot_Roulette"].data.energy = 2000
 bpy.data.objects["Spot_Roulette"].data.spot_blend = 0.5
-hub.world.node_tree.nodes["Background"].inputs[1].default_value = 0.08
+hub.world.node_tree.nodes["Background"].inputs[1].default_value = 0.18
+
+
+# matières plus mates (retour équipe : trop de reflets) — partagées par la rotonde et la salle
+for nom, rugosite in {
+    "CdH_OrPatine": 0.46,
+    "CdH_NoirLaque": 0.42,
+    "CdH_Sol_MarbreNoir": 0.36,
+    "CdH_Ecran": 0.45,
+    "CdH_IvoireMarbre": 0.5,
+    "CdH_RougeRoulette": 0.45,
+}.items():
+    if nom in M:
+        M[nom].node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = rugosite
+if "CdH_OrPatine" in M:
+    M["CdH_OrPatine"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.8
 
 
 def designer(salle, actif=True):
@@ -316,7 +331,7 @@ def designer(salle, actif=True):
     regler_emission(M[f"CdH_Lunette_{salle}"], 6.0 if actif else 0.06)
     regler_emission(M[f"CdH_Halo_{salle}"], 3.0 if actif else 0.0)
     bpy.data.objects[f"Signal_{salle}"].data.energy = 3000 if actif else 0.0
-    bpy.data.objects[f"Applique_{salle}"].data.energy = 380 if actif else 90
+    bpy.data.objects[f"Applique_{salle}"].data.energy = 520 if actif else 150
 
 
 hub["designer"] = "Voir scripts/rendus.py : designer(salle)"
@@ -327,7 +342,7 @@ salle.render.engine = hub.render.engine
 salle.view_settings.view_transform = hub.view_settings.view_transform
 salle.world = hub.world.copy()
 salle.world.name = "Monde_Salle"
-salle.world.node_tree.nodes["Background"].inputs[1].default_value = 0.05
+salle.world.node_tree.nodes["Background"].inputs[1].default_value = 0.2
 try:
     salle.eevee.use_raytracing = hub.eevee.use_raytracing
 except AttributeError:
@@ -413,7 +428,7 @@ for k, y in enumerate((1.0, 3.0, 5.0, 7.0, 9.0, 11.0)):
             x = sx * (L_C - 0.12)
             boite(f"Couloir_Applique_{k}_{sx}", (0.1, 0.16, 0.42), (x, y, 2.35), OR, C_COULOIR)
             cylindre(f"Couloir_Globe_{k}_{sx}", 0.07, 0.22, (x - sx * 0.05, y, 2.62), LAMPE, C_COULOIR, seg=16)
-            lumiere(f"Couloir_Lumiere_{k}", "POINT", 45, (x - sx * 0.3, y, 2.6), C_LUM, shadow_soft_size=0.2)
+            lumiere(f"Couloir_Lumiere_{k}", "POINT", 110, (x - sx * 0.3, y, 2.6), C_LUM, shadow_soft_size=0.2)
 
 # arche d'entrée de la galerie
 Y_G0, Y_G1, L_G, H_G = 12.0, 32.0, 6.0, 6.0
@@ -575,14 +590,14 @@ for n, i in enumerate(ordre, start=1):
     ancre.location = (0, 0, 1.06)
     ancre.parent = socle
     C_SOCLES.objects.link(ancre)
-    spot = lumiere(f"Spot_Socle_{n}", "SPOT", 1100, (x * 0.55, y, H_G - 0.4), C_LUM,
+    spot = lumiere(f"Spot_Socle_{n}", "SPOT", 1600, (x * 0.55, y, H_G - 0.4), C_LUM,
                    spot_size=math.radians(28), spot_blend=0.45, shadow_soft_size=0.1)
     viser(spot, (x, y, 1.2))
 
 # lumières d'ambiance (tamisé)
 for k, y in enumerate((Y_G0 + 3, Y_G0 + 10, Y_G0 + 17)):
-    lumiere(f"Galerie_Ambiance_{k}", "POINT", 420, (0, y, H_G - 1.0), C_LUM, shadow_soft_size=1.0)
-lumiere("Galerie_Fond", "SPOT", 500, (0, Y_G1 - 5, H_G - 0.3), C_LUM, spot_size=math.radians(45), spot_blend=0.6)
+    lumiere(f"Galerie_Ambiance_{k}", "POINT", 1150, (0, y, H_G - 1.0), C_LUM, shadow_soft_size=1.0)
+lumiere("Galerie_Fond", "SPOT", 700, (0, Y_G1 - 5, H_G - 0.3), C_LUM, spot_size=math.radians(45), spot_blend=0.6)
 viser(bpy.data.objects["Galerie_Fond"], (0, Y_G1, 2.6))
 
 # œuvres provisoires pour les rendus (non exportées)

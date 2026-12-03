@@ -69,11 +69,8 @@ export function preparerMaquette(racine: Object3D) {
     if (!m.isMesh) return;
     const mat = m.material as MeshStandardMaterial;
     const nom = mat.name;
-    if (nom.includes("OrPatine")) {
-      mat.envMapIntensity = 1.3;
-      mat.roughness = 0.3;
-    }
-    if (nom.includes("NoirLaque") || nom.includes("Sol_Marbre")) mat.envMapIntensity = 0.6;
+    // reflets de l'environnement modérés (la rugosité vient de la maquette Blender)
+    mat.envMapIntensity = nom.includes("OrPatine") ? 0.85 : 0.3;
     if (nom.includes("Pictos")) {
       // logos détourés : on coupe net plutôt que de mélanger (pas de problème de tri)
       mat.transparent = false;

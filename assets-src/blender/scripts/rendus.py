@@ -26,7 +26,7 @@ def designer(salle, actif=True):
     regler(f"CdH_Lunette_{salle}", 6.0 if actif else 0.06)
     regler(f"CdH_Halo_{salle}", 3.0 if actif else 0.0)
     bpy.data.objects[f"Signal_{salle}"].data.energy = 3000 if actif else 0.0
-    bpy.data.objects[f"Applique_{salle}"].data.energy = 380 if actif else 90
+    bpy.data.objects[f"Applique_{salle}"].data.energy = 520 if actif else 150
 
 
 def poser_bille(index):

@@ -72,11 +72,12 @@ export function RoomScene(props: Props) {
           <Lightformer intensity={1.2} color="#ffe2b3" position={[0, 6, -22]} rotation-x={Math.PI / 2} scale={[2, 18, 1]} />
           <Lightformer intensity={0.4} color="#c8a04b" position={[0, 3, 0]} scale={[12, 3, 1]} />
         </Environment>
+        <hemisphereLight args={["#f4efe6", "#0f3d2e", 0.5]} />
         <Galerie {...props} />
         <Cadrage />
         {qualite && (
           <EffectComposer multisampling={4}>
-            <Bloom luminanceThreshold={1} intensity={0.5} mipmapBlur />
+            <Bloom luminanceThreshold={1} intensity={0.4} mipmapBlur />
             <Vignette eskil={false} offset={0.25} darkness={0.65} />
             <ToneMapping mode={ToneMappingMode.NEUTRAL} />
           </EffectComposer>
