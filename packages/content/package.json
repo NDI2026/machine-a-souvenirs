@@ -1,0 +1,14 @@
+{
+  "name": "@mas/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./utils": "./src/utils.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@mas/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./roulette": "./src/roulette.ts",
+    "./rng": "./src/rng.ts"
+  }
+}

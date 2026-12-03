@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rust-1-0-2015",
+    "salle": "numerique",
+    "annee": 2015,
+    "titre": "Rust 1.0",
+    "statut": "reel",
+    "auteurs": "Mozilla et la communauté Rust",
+    "resume": "Un langage de programmation qui promet la vitesse du C sans ses failles mémoire.",
+    "description": "En mai 2015 sort la version 1.0 de Rust. Son compilateur vérifie à l'avance que la mémoire est utilisée correctement, éliminant toute une famille de bugs et de failles de sécurité. Il est ensuite adopté jusque dans les systèmes d'exploitation.",
+    "pourquoi": "Des logiciels plus sûrs pour tout le monde, sans sacrifier la performance.",
+    "quiz": [
+      {
+        "q": "Quelle organisation a lancé le développement de Rust ?",
+        "choix": ["Mozilla", "Google", "Microsoft"],
+        "bonne": 0
+      }
+    ],
+    "carte": { "rarete": "rare", "impact": 7, "audace": 8, "eco": 6 },
+    "alt": "Un crabe orange stylisé tenant un engrenage.",
+    "aVerifier": true
+  }
+]

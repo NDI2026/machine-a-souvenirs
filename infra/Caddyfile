@@ -1,0 +1,9 @@
+# HTTPS automatique (Let's Encrypt) pour le domaine fourni dans $DOMAIN.
+# Pas de protection anti-bot : le défi « curl-moi ça » doit pouvoir lire le site en ligne de commande.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000 {
+		# Pas de mise en tampon : nécessaire pour les animations curl et le flux SSE
+		flush_interval -1
+	}
+}

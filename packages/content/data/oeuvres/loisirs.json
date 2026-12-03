@@ -1,0 +1,17 @@
+[
+  {
+    "id": "escalade-jo-2021",
+    "salle": "loisirs",
+    "annee": 2021,
+    "titre": "L'escalade entre aux Jeux olympiques",
+    "statut": "reel",
+    "auteurs": "Fédération internationale d'escalade et les grimpeuses et grimpeurs du monde entier",
+    "resume": "Aux Jeux de Tokyo, l'escalade devient olympique : bloc, difficulté et vitesse.",
+    "description": "Longtemps pratiquée sur les falaises et dans les salles de quartier, l'escalade fait son entrée aux Jeux olympiques de Tokyo, disputés en 2021. Des millions de spectateurs découvrent ce sport de force, de souplesse et de réflexion.",
+    "pourquoi": "Un sport accessible, venu de la nature et des salles associatives, reconnu au plus haut niveau.",
+    "quiz": [],
+    "carte": { "rarete": "commune", "impact": 5, "audace": 7, "eco": 7 },
+    "alt": "Une prise d'escalade colorée sur un mur incliné.",
+    "aVerifier": true
+  }
+]
