@@ -23,6 +23,21 @@
 
 La collection `Salle_Previsualisation` (œuvres provisoires) n'est pas exportée.
 
+## Matières
+
+| Matériau             | Où                                      | Source (CC0)                                          |
+| -------------------- | --------------------------------------- | ----------------------------------------------------- |
+| `CdH_IvoireMarbre`   | pilastres, corniches, dessus des socles | ambientCG Marble014                                   |
+| `CdH_Sol_MarbreNoir` | sols, estrade de la rotonde             | ambientCG Marble016                                   |
+| `CdH_Chene`          | vantaux des portes, fûts des socles     | Poly Haven oak_veneer_01 (teinte fumée)               |
+| `CdH_Acajou`         | cuvette de la roulette                  | Poly Haven dark_wood                                  |
+| `CdH_VertProfond`    | fonds des niches, porte du zéro         | Poly Haven velour_velvet (teint au vert de la charte) |
+| `CdH_OrPatine`       | laiton brossé (rugosité générée)        | —                                                     |
+| `CdH_Stuc`           | coupole, voûte, plafonds                | aplat                                                 |
+
+Les UV sont projetées à l'échelle réelle par `matieres.py` (même taille de grain partout). Les rugosités sont
+recalées pour rester satinées (pas d'effet miroir).
+
 ## La roue
 
 37 cases sans numéros : chaque case porte le logo d'une salle (6 par salle, 3 rouges et 3 noires, jamais deux
@@ -33,6 +48,7 @@ rester identique** à `ROUE` dans `packages/core/src/roulette.ts` (le test de `@
 
 ```bash
 /Applications/Blender.app/Contents/MacOS/Blender -b Musée3D_v1.blend --python scripts/build_v2.py
+/Applications/Blender.app/Contents/MacOS/Blender -b Musée3D_v2.blend --python scripts/matieres.py
 ```
 
 ⚠️ Cela **écrase** `Musée3D_v2.blend` : ne le faites pas si vous avez retouché la v2 à la main.
