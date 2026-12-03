@@ -40,7 +40,8 @@ npm run dev
 | **Modèles 3D (Blender)**                         | Export `.glb` nommé `<id-de-l-oeuvre>.glb` dans `assets-src/models/`, puis `npm run models:optimize`. Conventions : [`assets-src/models/README.md`](assets-src/models/README.md)                                                                                              | Sur le socle de l'œuvre (remplace la forme violette provisoire)                                             |
 | **3D (rotonde, couloir, salle)**                 | La maquette Blender `assets-src/blender/Musée3D_v2.blend` (scènes `Hub` et `Salle`), puis `npm run scenes:export`. **Gardez les noms des objets** : [`assets-src/blender/README.md`](assets-src/blender/README.md). Animation et interactions : `apps/web/src/scenes/Hub.tsx` | Page d'accueil                                                                                              |
 | **Animation des salles**                         | `apps/web/src/scenes/RoomScene.tsx` (couloir puis rail de socle en socle, gabarit unique pour toutes les salles)                                                                                                                                                              | `/salle/<id>`                                                                                               |
-| **API / serveur**                                | `apps/server/src/app.ts` (+ tests dans `app.test.ts`)                                                                                                                                                                                                                         | `/api/...`                                                                                                  |
+| **API / serveur**                                | `apps/server/src/` : `routes/` → `controllers/` → `services/` (+ `models/`, `middlewares/`). Tests à côté de chaque fichier (`*.test.ts`)                                                                                                                                     | `/api/...`                                                                                                  |
+| **Version terminal (curl)**                      | Module à part `apps/server/src/terminal/` (écrans : `services/ecrans.service.ts`). Moteur ASCII : `packages/core/src/ascii/`                                                                                                                                                  | `curl -sL <site>/` (mêmes chemins que le web)                                                               |
 | **Logique de jeu**                               | `packages/core/src/` (pur, sans DOM, **toujours testé**)                                                                                                                                                                                                                      | Partout                                                                                                     |
 
 ### Format d'une œuvre
@@ -70,9 +71,17 @@ npm run dev
 ```
 packages/
   content/   Salles et œuvres (JSON validé par zod) : LA source unique du contenu
-  core/      Logique pure et testée : hasard (crypto), roulette…
+  core/      Logique pure et testée : hasard (crypto), roulette, moteur ASCII (curl)…
 apps/
-  server/    Hono : /api, sert le front en production
+  server/    Hono : /api, version terminal (curl), sert le front en production
+    src/app.ts        assemblage : dépendances → services → controllers → routes
+    src/routes/       déclaration des routes de l'API (api.routes)
+    src/controllers/  lecture de la requête, validation, réponse HTTP
+    src/services/     logique métier (musée, sessions, roulette)
+    src/models/       types et schémas zod des entrées
+    src/middlewares/  lecture du corps JSON
+    src/terminal/     MODULE À PART : version curl (routes, controllers, services,
+                      models, middlewares), ne dépend que du service musée
   web/       Vite + React Three Fiber : index.html (arrivée + hub), salle.html (/salle/<id>)
 infra/       Dockerfile, docker-compose, Caddyfile (HTTPS) pour le VPS
 docs/plan/   Specs du sujet et des défis
@@ -83,6 +92,7 @@ Principes :
 - **Le serveur décide** de tout ce qui est aléatoire (roulette). Le client ne fait qu'animer vers le résultat reçu.
 - **Une URL = une vraie page** (`/`, `/salle/espace`…), avec des transitions animées entre les pages.
 - **La 3D n'est jamais le seul accès à l'information** : fiches en HTML, portes accessibles au clavier (Tab + Entrée), flèches pour parcourir une salle, `prefers-reduced-motion` respecté.
+- **Même adresse, deux clients** : un navigateur reçoit le musée 3D, `curl` reçoit la version texte (80 colonnes). Le middleware de détection n'est posé que sur les routes de pages, jamais sur `/api`.
 - **Pas de `Math.random`** pour le jeu (Security Hotspot SonarCloud) : utiliser `Rng` de `@mas/core`.
 
 ---

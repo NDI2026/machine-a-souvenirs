@@ -1,0 +1,13 @@
+import type { Rng } from "@mas/core";
+import type { Session } from "./session.model";
+
+/** Tout ce que l'application reçoit de l'extérieur : remplaçable dans les tests. */
+export interface Dependances {
+  rng: Rng;
+  /** Stockage des sessions (en mémoire pour l'instant, SQLite plus tard). */
+  sessions: Map<string, Session>;
+  genererId: () => string;
+  maintenant: () => number;
+  /** URL publique du site, affichée dans les commandes de la version terminal. */
+  urlPublique: string | undefined;
+}
