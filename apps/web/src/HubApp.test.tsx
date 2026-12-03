@@ -81,6 +81,25 @@ describe("HubApp", () => {
       expect(sessionStorage.getItem("mas:pseudo")).toBe("Grace");
     });
 
+    it("ignore un pseudo mémorisé non conforme et rouvre l'intro", async () => {
+      sessionStorage.setItem("mas:pseudo", "<img src=x onerror=alert(1)>");
+      await afficher();
+
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      expect(screen.queryByText(/onerror/)).toBeNull();
+    });
+
+    it("ne mémorise pas un pseudo non conforme renvoyé par le serveur", async () => {
+      sessionStorage.clear();
+      vi.spyOn(api, "session").mockResolvedValue({ pseudo: "<b>pirate</b>" });
+      await afficher();
+
+      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
+      await terminerPromesses();
+
+      expect(sessionStorage.getItem("mas:pseudo")).toBeNull();
+    });
+
     it("saute l'intro avec ?intro=non", async () => {
       sessionStorage.clear();
       window.history.replaceState(null, "", "/?intro=non");

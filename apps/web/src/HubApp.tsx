@@ -5,13 +5,19 @@ import { api } from "./api";
 import { Intro } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
-import { urlSalle } from "./logic/navigation";
+import { pseudoValide, urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
 import { HubCanvas, type Lancer } from "./scenes/Hub";
 
 const CLE_PSEUDO = "mas:pseudo";
 /** Temps laissé pour admirer la porte désignée avant d'y entrer. */
 const DELAI_AVANT_SALLE_MS = 3200;
+
+/** Pseudo mémorisé pour la session, ignoré s'il a été modifié à la main. */
+function pseudoMemorise(): string | null {
+  const stocke = sessionStorage.getItem(CLE_PSEUDO);
+  return stocke !== null && pseudoValide(stocke) ? stocke : null;
+}
 
 /** Aléa d'animation (n'influence pas le résultat, tiré par le serveur). */
 const alea = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
@@ -33,7 +39,7 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
   // ?intro=non permet d'arriver directement dans la rotonde (liens directs, démo)
   const [pseudo, setPseudo] = useState<string | null>(
     () =>
-      sessionStorage.getItem(CLE_PSEUDO) ??
+      pseudoMemorise() ??
       (new URLSearchParams(window.location.search).get("intro") === "non" ? "Visiteur" : null),
   );
   const [salles, setSalles] = useState<Salle[]>([]);
@@ -192,7 +198,8 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
       {!pseudo && (
         <Intro
           onEntrer={(p) => {
-            sessionStorage.setItem(CLE_PSEUDO, p);
+            // On ne mémorise que des pseudos conformes à la règle partagée avec le serveur.
+            if (pseudoValide(p)) sessionStorage.setItem(CLE_PSEUDO, p.trim());
             setPseudo(p);
           }}
         />
