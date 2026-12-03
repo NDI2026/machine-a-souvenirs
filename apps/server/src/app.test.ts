@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { seqRng } from "@mas/core";
+import { creerApp, type Session } from "./app";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const lire = async (res: Response): Promise<any> => res.json();
+
+const json = (body: unknown): RequestInit => ({
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(body),
+});
+
+describe("API contenu", () => {
+  const app = creerApp();
+
+  it("liste les 7 salles", async () => {
+    const res = await app.request("/api/salles");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toHaveLength(7);
+  });
+
+  it("renvoie une salle avec ses œuvres", async () => {
+    const res = await app.request("/api/salles/espace");
+    const salle = await lire(res);
+    expect(salle.nom).toBe("Espace");
+    expect(salle.oeuvres.length).toBeGreaterThan(0);
+  });
+
+  it("renvoie 404 pour une salle inconnue", async () => {
+    expect((await app.request("/api/salles/nope")).status).toBe(404);
+  });
+
+  it("renvoie une œuvre", async () => {
+    const res = await app.request("/api/oeuvres/jwst-2021");
+    expect((await lire(res)).titre).toMatch(/James Webb/);
+  });
+
+  it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {
+    expect((await app.request("/api/oeuvres/nope")).status).toBe(404);
+    expect((await app.request("/api/nope")).status).toBe(404);
+  });
+});
+
+describe("API session", () => {
+  it("crée une session avec pseudo et la relit via le cookie", async () => {
+    const sessions = new Map<string, Session>();
+    const app = creerApp({ sessions, genererId: () => "abc", maintenant: () => 1 });
+
+    const res = await app.request("/api/session", json({ pseudo: "  Clem  " }));
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ pseudo: "Clem" });
+    expect(res.headers.get("set-cookie")).toMatch(/sid=abc/);
+    expect(sessions.get("abc")).toEqual({ id: "abc", pseudo: "Clem", creeeLe: 1 });
+
+    const me = await app.request("/api/me", { headers: { cookie: "sid=abc" } });
+    expect(await me.json()).toEqual({ pseudo: "Clem" });
+  });
+
+  it("donne un pseudo par défaut sans corps", async () => {
+    const res = await creerApp().request("/api/session", { method: "POST" });
+    expect((await lire(res)).pseudo).toBe("Visiteur anonyme");
+  });
+
+  it("refuse un pseudo invalide ou un JSON cassé", async () => {
+    const app = creerApp();
+    expect((await app.request("/api/session", json({ pseudo: "<script>" }))).status).toBe(400);
+    expect((await app.request("/api/session", { method: "POST", body: "{oups" })).status).toBe(400);
+  });
+
+  it("répond 401 sans session", async () => {
+    expect((await creerApp().request("/api/me")).status).toBe(401);
+  });
+});
+
+describe("API roulette", () => {
+  it("tire la case décidée par le serveur", async () => {
+    const app = creerApp({ rng: seqRng([2, 0]) });
+
+    const premier = await (await app.request("/api/roulette", json({}))).json();
+    expect(premier).toEqual({ case: 2, salle: "espace", nom: "Espace" });
+
+    const second = await (await app.request("/api/roulette", { method: "POST" })).json();
+    expect(second).toEqual({ case: 0, salle: "zero", nom: "Archives Corrompues" });
+  });
+
+  it("accepte un pari et une mise valides", async () => {
+    const res = await creerApp().request("/api/roulette", json({ pari: "espace", mise: 10 }));
+    expect(res.status).toBe(200);
+  });
+
+  it("refuse un pari inconnu ou une mise négative", async () => {
+    const app = creerApp();
+    expect((await app.request("/api/roulette", json({ pari: "mars" }))).status).toBe(400);
+    expect((await app.request("/api/roulette", json({ mise: -5 }))).status).toBe(400);
+  });
+});
