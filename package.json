@@ -15,7 +15,7 @@
     "dev": "concurrently -k -n server,web -c magenta,cyan \"npm run dev -w @mas/server\" \"npm run dev -w @mas/web\"",
     "build": "npm run build -w @mas/web",
     "start": "npm run start -w @mas/server",
-    "test": "vitest run --coverage",
+    "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p apps/server && tsc -p apps/web",
