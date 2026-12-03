@@ -20,7 +20,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p apps/server && tsc -p apps/web",
     "format": "prettier --write .",
-    "models:optimize": "node scripts/optimize-models.mjs"
+    "models:optimize": "node scripts/optimize-models.mjs",
+    "scenes:export": "node scripts/export-scenes.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

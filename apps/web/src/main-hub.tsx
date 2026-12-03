@@ -1,17 +1,28 @@
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Salle } from "@mas/content";
+import { probabilite } from "@mas/core/roulette";
 import { api } from "./api";
 import { Intro } from "./components/Intro";
+import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { urlSalle } from "./logic/navigation";
-import { HubCanvas } from "./scenes/Hub";
-import { Portes3D, PortesOverlay } from "./scenes/Doors";
-import { Roulette, type Lancer } from "./scenes/Roulette";
+import { ROMAINS } from "./logic/salles";
+import { HubCanvas, type Lancer } from "./scenes/Hub";
+import "./theme/fonts";
 import "./theme/tokens.css";
 
 const CLE_PSEUDO = "mas:pseudo";
-const DELAI_AVANT_SALLE_MS = 1400;
+/** Temps laissé pour admirer la porte désignée avant d'y entrer. */
+const DELAI_AVANT_SALLE_MS = 3200;
+
+/** Aléa d'animation (n'influence pas le résultat, tiré par le serveur). */
+const alea = () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32;
+
+interface Tirage {
+  salle: string;
+  nom: string;
+}
 
 function HubApp() {
   // ?intro=non permet d'arriver directement dans la rotonde (liens directs, démo)
@@ -22,9 +33,12 @@ function HubApp() {
   );
   const [salles, setSalles] = useState<Salle[]>([]);
   const [lancer, setLancer] = useState<Lancer | null>(null);
-  const [resultat, setResultat] = useState<{ salle: string; nom: string } | null>(null);
+  const [tirage, setTirage] = useState<Tirage | null>(null);
+  const [designee, setDesignee] = useState<string | null>(null);
   const [annonce, setAnnonce] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const enAttente = useRef<Tirage | null>(null);
+  const minuteur = useRef<number | undefined>(undefined);
   const compteur = useRef(0);
   const animationsReduites = usePrefersReducedMotion();
 
@@ -33,65 +47,133 @@ function HubApp() {
       .salles()
       .then(setSalles)
       .catch(() => setAnnonce("Impossible de charger les salles. Le serveur est-il lancé ?"));
+    return () => window.clearTimeout(minuteur.current);
   }, []);
 
   const allerDans = useCallback((id: string, delai = 0) => {
-    window.setTimeout(() => window.location.assign(urlSalle(id)), delai);
+    window.clearTimeout(minuteur.current);
+    minuteur.current = window.setTimeout(() => window.location.assign(urlSalle(id)), delai);
   }, []);
 
-  async function faireVosJeux() {
+  const revelerTirage = useCallback(
+    (t: Tirage) => {
+      setTirage(t);
+      setDesignee(t.salle);
+      setAnnonce(`La bille s'arrête : ${t.nom}.`);
+      allerDans(t.salle, DELAI_AVANT_SALLE_MS);
+    },
+    [allerDans],
+  );
+
+  async function lancerLaRoue() {
     setEnCours(true);
-    setAnnonce("Les jeux sont faits… rien ne va plus !");
+    setTirage(null);
+    setDesignee(null);
+    setAnnonce("Rien ne va plus…");
     try {
       const res = await api.roulette();
-      setResultat({ salle: res.salle, nom: res.nom });
+      const t = { salle: res.salle, nom: res.nom };
       if (animationsReduites) {
-        setAnnonce(`La bille s'arrête sur : ${res.nom}`);
-        allerDans(res.salle, DELAI_AVANT_SALLE_MS);
+        revelerTirage(t);
       } else {
+        enAttente.current = t;
         compteur.current += 1;
-        setLancer({ index: res.case, id: compteur.current });
+        setLancer({ index: res.case, id: compteur.current, alea: alea() });
       }
     } catch {
-      setAnnonce("La roulette est coincée… réessayez.");
+      setAnnonce("La roue est coincée… réessayez.");
       setEnCours(false);
     }
   }
 
   const surArret = useCallback(() => {
-    if (!resultat) return;
-    setAnnonce(`La bille s'arrête sur : ${resultat.nom}`);
-    allerDans(resultat.salle, DELAI_AVANT_SALLE_MS);
-  }, [resultat, allerDans]);
+    if (enAttente.current) revelerTirage(enAttente.current);
+  }, [revelerTirage]);
 
-  const choisirPorte = useCallback((salle: Salle) => allerDans(salle.id), [allerDans]);
+  const choisirPorte = useCallback(
+    (id: string) => {
+      if (enCours) return;
+      if (id === "zero") {
+        setAnnonce("Cette porte est verrouillée. Seul le zéro l'ouvre…");
+        return;
+      }
+      setDesignee(id);
+      allerDans(id, animationsReduites ? 0 : 900);
+    },
+    [allerDans, enCours, animationsReduites],
+  );
+
+  const publiques = salles.filter((s) => !s.secrete);
 
   return (
     <>
-      <HubCanvas>
-        <Roulette salles={salles} lancer={lancer} onArret={surArret} />
-        <Portes3D salles={salles} onChoisir={choisirPorte} />
-      </HubCanvas>
+      <HubCanvas
+        lancer={lancer}
+        designee={designee}
+        animationsReduites={animationsReduites}
+        onArret={surArret}
+        onPorte={choisirPorte}
+      />
 
       <header className="barre">
-        <h1 className="barre__titre">Machine à Souvenirs</h1>
-        {pseudo && <span className="barre__pseudo">Visiteur : {pseudo}</span>}
+        <span className="marque">
+          <Logo />
+          <span className="marque__nom">Machine à Souvenirs</span>
+        </span>
+        {pseudo && <span className="barre__pseudo">Visiteur · {pseudo}</span>}
       </header>
 
-      <PortesOverlay salles={salles} onChoisir={choisirPorte} />
+      <main className="hub-ui">
+        <div className="hub-jeu">
+          <p className="hub-annonce" aria-live="assertive">
+            {annonce}
+          </p>
+          <button className="btn btn--principal" onClick={lancerLaRoue} disabled={enCours || !salles.length}>
+            Lancer la roue
+          </button>
+          <p className="mention">Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.</p>
+        </div>
 
-      <div className="hub-actions">
-        <p className="hub-annonce" aria-live="assertive">
-          {annonce}
-        </p>
-        <button
-          className="btn btn--jeu"
-          onClick={faireVosJeux}
-          disabled={enCours || !salles.length}
-        >
-          🎲 Faites vos jeux
-        </button>
-      </div>
+        {tirage && (
+          <article className="cartel cartel--tirage" aria-labelledby="tirage-titre">
+            <p className="cartel__surtitre">Tirage</p>
+            <h2 id="tirage-titre" className="cartel__titre">
+              <Picto salle={tirage.salle} taille={28} /> La bille s'arrête sur {tirage.nom}
+            </h2>
+            <p className="cartel__texte">
+              {tirage.salle === "zero"
+                ? "Le zéro. Une porte que personne n'avait remarquée s'entrouvre…"
+                : `La lumière désigne la porte ${ROMAINS[tirage.salle]}. Bonne visite.`}
+            </p>
+            <p className="cartel__pied">
+              <span>Salle {ROMAINS[tirage.salle]}</span>
+              <span>Chance : {Math.round(probabilite(tirage.salle) * 37)} / 37</span>
+            </p>
+            <a className="btn btn--principal" href={urlSalle(tirage.salle)}>
+              Entrer maintenant
+            </a>
+          </article>
+        )}
+
+        <nav className="portes" aria-label="Pousser directement une porte">
+          <p className="portes__titre">Ou poussez une porte</p>
+          <ul>
+            {publiques.map((salle) => (
+              <li key={salle.id}>
+                <button
+                  className={`porte-btn ${designee === salle.id ? "porte-btn--active" : ""}`}
+                  onClick={() => choisirPorte(salle.id)}
+                  disabled={enCours}
+                >
+                  <Picto salle={salle.id} taille={22} />
+                  <span className="porte-btn__num">{ROMAINS[salle.id]}</span>
+                  <span>{salle.nom}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </main>
 
       {!pseudo && (
         <Intro

@@ -38,7 +38,7 @@ export function Intro({ onEntrer }: Props) {
   return (
     <div className="intro" role="dialog" aria-modal="true" aria-labelledby="intro-titre">
       <form className="intro__boite" onSubmit={soumettre}>
-        <h1 id="intro-titre" className="intro__titre glitch">
+        <h1 id="intro-titre" className="intro__titre">
           Machine à Souvenirs
         </h1>
         <p className="intro__sous-titre">Le musée des réussites de l'Humanité · 2006 → 2046</p>
@@ -66,7 +66,7 @@ export function Intro({ onEntrer }: Props) {
             {erreur}
           </p>
         )}
-        <button className="btn btn--jeu" type="submit" disabled={envoi}>
+        <button className="btn btn--principal" type="submit" disabled={envoi}>
           Entrer dans la machine
         </button>
         <button

@@ -75,10 +75,10 @@ describe("API session", () => {
 
 describe("API roulette", () => {
   it("tire la case décidée par le serveur", async () => {
-    const app = creerApp({ rng: seqRng([2, 0]) });
+    const app = creerApp({ rng: seqRng([6, 0]) });
 
     const premier = await (await app.request("/api/roulette", json({}))).json();
-    expect(premier).toEqual({ case: 2, salle: "espace", nom: "Espace" });
+    expect(premier).toEqual({ case: 6, salle: "espace", nom: "Espace" });
 
     const second = await (await app.request("/api/roulette", { method: "POST" })).json();
     expect(second).toEqual({ case: 0, salle: "zero", nom: "Archives Corrompues" });

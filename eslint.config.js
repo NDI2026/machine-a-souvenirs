@@ -19,4 +19,10 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  {
+    // Scènes 3D : React Three Fiber modifie les objets three.js (caméra, maquette) image par image,
+    // c'est son fonctionnement normal (hors du rendu React).
+    files: ["apps/web/src/scenes/**/*.tsx"],
+    rules: { "react-hooks/immutability": "off" },
+  },
 );

@@ -6,7 +6,7 @@ import type { Mesh } from "three";
 interface Props {
   /** Nom du fichier dans public/models (ex. "jwst-2021.glb") */
   fichier: string;
-  couleur: string;
+  couleur?: string;
   /** Hauteur visée de l'objet, en mètres */
   taille?: number;
 }
@@ -15,13 +15,13 @@ interface Props {
  * Affiche le modèle 3D d'une œuvre s'il existe dans public/models,
  * sinon une forme colorée : la salle fonctionne avant que les modèles Blender soient prêts.
  */
-export function ModelOrFallback({ fichier, couleur, taille = 1.4 }: Props) {
+export function ModelOrFallback({ fichier, couleur = "#C8A04B", taille = 1.4 }: Props) {
   const url = `/models/${fichier}`;
   const disponible = useModeleDisponible(url);
   const forme = <FormeProvisoire couleur={couleur} />;
 
   return (
-    <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.4}>
+    <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.25} floatingRange={[0, 0.08]}>
       {disponible ? (
         <Suspense fallback={forme}>
           <Modele url={url} taille={taille} />
@@ -53,16 +53,9 @@ function FormeProvisoire({ couleur }: { couleur: string }) {
     if (ref.current) ref.current.rotation.y += dt * 0.6;
   });
   return (
-    <mesh ref={ref} position={[0, 0.7, 0]} castShadow>
-      <icosahedronGeometry args={[0.55, 0]} />
-      <meshStandardMaterial
-        color={couleur}
-        emissive={couleur}
-        emissiveIntensity={0.6}
-        flatShading
-        metalness={0.3}
-        roughness={0.4}
-      />
+    <mesh ref={ref} position={[0, 0.42, 0]}>
+      <icosahedronGeometry args={[0.3, 0]} />
+      <meshStandardMaterial color={couleur} flatShading metalness={0.9} roughness={0.3} />
     </mesh>
   );
 }
