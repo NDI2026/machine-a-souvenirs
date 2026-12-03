@@ -10,6 +10,7 @@ import { creerRoutesApi } from "./routes/api.routes";
 import { museeService } from "./services/musee.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
+import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Session } from "./models";
 
@@ -23,13 +24,17 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     sessions: new Map(),
     genererId: randomUUID,
     maintenant: Date.now,
+    urlPublique: process.env.PUBLIC_URL,
     ...deps,
   };
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
+  const terminal = creerModuleTerminal(museeService, { urlPublique: config.urlPublique });
 
   const app = new Hono();
+  // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.
+  app.route("/", terminal.routes);
   app.route(
     "/api",
     creerRoutesApi({

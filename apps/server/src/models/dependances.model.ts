@@ -8,4 +8,6 @@ export interface Dependances {
   sessions: Map<string, Session>;
   genererId: () => string;
   maintenant: () => number;
+  /** URL publique du site, affichée dans les commandes de la version terminal. */
+  urlPublique: string | undefined;
 }
