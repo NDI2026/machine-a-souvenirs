@@ -5,31 +5,43 @@ interface Props {
   oeuvre: Oeuvre;
   index: number;
   total: number;
+  /** « Salle II » : affiché dans le pied du cartel */
+  salle: string;
   onNaviguer: (delta: number) => void;
 }
 
-/** Fiche d'une œuvre, en HTML (accessible, sélectionnable, lisible par un lecteur d'écran). */
-export function FichePanel({ oeuvre, index, total, onNaviguer }: Props) {
+/** Cartel-jeton d'une œuvre (charte) : en HTML, accessible et lisible par un lecteur d'écran. */
+export function FichePanel({ oeuvre, index, total, salle, onNaviguer }: Props) {
   return (
-    <article className="fiche" aria-live="polite" aria-labelledby="fiche-titre">
-      <p className="fiche__annee">{oeuvre.annee}</p>
-      <span className={`badge badge--${oeuvre.statut}`}>{LIBELLES_STATUT[oeuvre.statut]}</span>
-      <h2 id="fiche-titre" className="fiche__titre">
+    <article className="cartel cartel--oeuvre" aria-live="polite" aria-labelledby="fiche-titre">
+      <div className="cartel__tete">
+        <span className="cartel__annee">{oeuvre.annee}</span>
+        <span className={`badge badge--${oeuvre.statut}`}>{LIBELLES_STATUT[oeuvre.statut]}</span>
+      </div>
+      <h2 id="fiche-titre" className="cartel__titre">
         {oeuvre.titre}
       </h2>
-      <p className="fiche__auteurs">{oeuvre.auteurs}</p>
-      <p className="fiche__resume">{oeuvre.resume}</p>
-      <p>{oeuvre.description}</p>
-      <h3>Pourquoi c'est une réussite</h3>
-      <p className="fiche__pourquoi">{oeuvre.pourquoi}</p>
-      <p className="fiche__nav">
-        Œuvre {index + 1} / {total}
+      <p className="cartel__auteurs">{oeuvre.auteurs}</p>
+      <div className="cartel__corps">
+        <p>{oeuvre.description}</p>
+        <h3>Pourquoi c'est une réussite</h3>
+        <p>{oeuvre.pourquoi}</p>
+      </div>
+      <p className="cartel__pied">
+        <span>
+          {salle} · N° {index + 1} / {total}
+        </span>
+        <span>Inv. MAS.{oeuvre.annee}</span>
       </p>
-      <div style={{ display: "flex", gap: "0.5rem" }}>
+      <div className="cartel__nav">
         <button className="btn" onClick={() => onNaviguer(-1)} disabled={index === 0}>
           ← Précédente
         </button>
-        <button className="btn" onClick={() => onNaviguer(1)} disabled={index >= total - 1}>
+        <button
+          className="btn btn--principal"
+          onClick={() => onNaviguer(1)}
+          disabled={index >= total - 1}
+        >
           Suivante →
         </button>
       </div>

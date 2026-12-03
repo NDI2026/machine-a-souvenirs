@@ -1,10 +1,13 @@
-import { StrictMode, useEffect, useState, type CSSProperties } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, type SalleDetaillee } from "./api";
 import { FichePanel } from "./components/FichePanel";
+import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { salleIdDepuisChemin } from "./logic/navigation";
-import { EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
+import { ROMAINS, soclesUtilises } from "./logic/salles";
+import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
+import "./theme/fonts";
 import "./theme/tokens.css";
 
 type Etat =
@@ -21,6 +24,7 @@ function SalleApp() {
     ID_SALLE ? { type: "chargement" } : { type: "introuvable" },
   );
   const [actif, setActif] = useState(0);
+  const [couloir, setCouloir] = useState(true);
   const animationsReduites = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -34,14 +38,24 @@ function SalleApp() {
       .catch(() => setEtat({ type: "introuvable" }));
   }, []);
 
+  // le carton de salle s'efface quand on arrive au bout du couloir
+  useEffect(() => {
+    if (etat.type !== "ok") return;
+    const id = window.setTimeout(
+      () => setCouloir(false),
+      animationsReduites ? 800 : DUREE_COULOIR * 1000 - 300,
+    );
+    return () => window.clearTimeout(id);
+  }, [etat.type, animationsReduites]);
+
   if (etat.type === "chargement") return <p className="sr-only">Chargement de la salle…</p>;
 
   if (etat.type === "introuvable") {
     return (
-      <main style={{ padding: "3rem", textAlign: "center" }}>
+      <main className="page-vide">
         <h1>La bille est sortie du cylindre</h1>
         <p>Cette salle n'existe pas… ou plus.</p>
-        <a className="btn" href="/">
+        <a className="btn btn--principal" href="/">
           Retour à la rotonde
         </a>
       </main>
@@ -49,41 +63,62 @@ function SalleApp() {
   }
 
   const { salle } = etat;
-  const oeuvre = salle.oeuvres[actif];
-  const style = { "--couleur-salle": salle.couleur } as CSSProperties;
+  const oeuvres = salle.oeuvres.slice(0, soclesUtilises(salle.oeuvres.length));
+  const oeuvre = oeuvres[actif];
+  const romain = ROMAINS[salle.id] ?? "";
 
   return (
-    <div style={style}>
+    <div className={salle.secrete ? "salle salle--secrete" : "salle"}>
       <RoomScene
-        oeuvres={salle.oeuvres}
-        couleur={salle.couleur}
+        salleId={salle.id}
+        nomSalle={salle.nom}
+        oeuvres={oeuvres}
         actif={actif}
         onActif={setActif}
         animationsReduites={animationsReduites}
       />
 
       <header className="barre">
-        <a className="btn" href="/">
-          ← Rotonde
+        <a className="lien-retour" href="/">
+          ← La rotonde
         </a>
-        <span className="barre__titre">Machine à Souvenirs</span>
+        <span className="barre__salle">
+          <Picto salle={salle.id} taille={26} />
+          Salle {romain} : {salle.nom}
+        </span>
+        <span className="marque marque--petite">
+          <Logo taille={26} />
+          <span className="marque__nom">Machine à Souvenirs</span>
+        </span>
       </header>
 
-      <section className="salle-entete" aria-labelledby="salle-nom">
-        <h1 id="salle-nom" className="salle-entete__nom">
-          {salle.nom}
-        </h1>
-        <p className="salle-entete__intro">{salle.intro}</p>
-        <p className="aide-scroll">Molette ou flèches du clavier pour parcourir les œuvres.</p>
-      </section>
+      <div className={`carton ${couloir ? "" : "carton--parti"}`} aria-hidden={!couloir}>
+        <Picto salle={salle.id} taille={44} className="carton__picto" />
+        <p className="carton__num">{romain}</p>
+        <h1 className="carton__nom">{salle.nom}</h1>
+        <span className="carton__filet" />
+        <p className="carton__intro">{salle.intro}</p>
+      </div>
 
-      {oeuvre && (
+      {!couloir && oeuvre && (
         <FichePanel
           oeuvre={oeuvre}
           index={actif}
-          total={salle.oeuvres.length}
+          total={oeuvres.length}
+          salle={`Salle ${romain}`}
           onNaviguer={naviguer}
         />
+      )}
+
+      {!couloir && oeuvres.length > 1 && (
+        <p className="aide-rail">
+          <span className="aide-rail__points" aria-hidden="true">
+            {oeuvres.map((o, i) => (
+              <span key={o.id} className={i === actif ? "point point--actif" : "point"} />
+            ))}
+          </span>
+          Molette ou flèches : œuvre suivante
+        </p>
       )}
     </div>
   );
