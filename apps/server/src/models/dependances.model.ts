@@ -1,4 +1,5 @@
 import type { Rng } from "@mas/core";
+import type { Croupiere } from "@mas/core/fortuna";
 import type { Limites } from "./limites.model";
 import type { Session } from "./session.model";
 
@@ -13,4 +14,9 @@ export interface Dependances {
   urlPublique: string | undefined;
   /** Garde-fous : débit, taille des corps, nombre de sessions. */
   limites: Limites;
+  /**
+   * Fortuna, la croupière IA (défi All in). Par défaut : Azure si configuré, avec repli
+   * sans LLM ; sinon directement le repli sans LLM.
+   */
+  croupiere: Croupiere;
 }
