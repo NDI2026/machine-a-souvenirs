@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { uneOeuvre } from "../test/fixtures";
 import { FichePanel } from "./FichePanel";
 
-function afficher(index: number, total: number, onNaviguer = vi.fn()) {
+function afficher(index: number, total: number, onNaviguer = vi.fn(), oeuvre = uneOeuvre()) {
   render(
     <FichePanel
-      oeuvre={uneOeuvre()}
+      oeuvre={oeuvre}
       index={index}
       total={total}
       salle="Salle II"
@@ -28,6 +28,28 @@ describe("FichePanel", () => {
     expect(screen.getByText("NASA, ESA et CSA")).toBeTruthy();
     expect(screen.getByText("Salle II · N° 2 / 3")).toBeTruthy();
     expect(screen.getByText("Inv. MAS.2021")).toBeTruthy();
+  });
+
+  it("crédite le tableau, avec un lien vers son origine", () => {
+    const source = "https://commons.wikimedia.org/wiki/File:Black_hole.jpg";
+    afficher(0, 1, vi.fn(), uneOeuvre({ credit: { auteur: "EHT", licence: "CC BY 4.0", source } }));
+
+    const lien = screen.getByRole("link", { name: "EHT · CC BY 4.0" });
+    expect(lien.getAttribute("href")).toBe(source);
+    expect(lien.getAttribute("rel")).toBe("noreferrer");
+  });
+
+  it("crédite une affiche du projet sans lien", () => {
+    afficher(0, 1, vi.fn(), uneOeuvre({ credit: { auteur: "Affiche MAS", licence: "originale" } }));
+
+    expect(screen.getByText(/Affiche MAS · originale/)).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("n'affiche aucun crédit sans tableau", () => {
+    afficher(0, 1);
+
+    expect(document.querySelector(".cartel__credit")).toBeNull();
   });
 
   it("navigue vers l'œuvre précédente et la suivante", async () => {

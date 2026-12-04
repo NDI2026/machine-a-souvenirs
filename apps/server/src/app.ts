@@ -1,6 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
+import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
 import { creerSallesController } from "./controllers/salles.controller";
@@ -8,11 +10,18 @@ import { creerSessionController } from "./controllers/session.controller";
 import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
 import { museeService } from "./services/musee.service";
+import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
 import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
+
+/**
+ * Contenu de l'équipe (packages/content/data/salle.json), même source que le site 3D,
+ * validé une seule fois au chargement du module.
+ */
+const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
 
 /**
  * Assemble l'application : dépendances → services → controllers → routes.
@@ -25,6 +34,7 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     genererId: randomUUID,
     maintenant: Date.now,
     urlPublique: process.env.PUBLIC_URL,
+    jetonAdmin: process.env.ADMIN_TOKEN,
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
   };
@@ -32,7 +42,14 @@ export function creerApp(deps: Partial<Dependances> = {}) {
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
-  const terminal = creerModuleTerminal(museeService, { urlPublique: config.urlPublique });
+  // Une instance par application : chaque test repart du contenu, sans état partagé.
+  const catalogue = creerCatalogueService(CATALOGUE_INITIAL);
+  const terminal = creerModuleTerminal(museeService, {
+    urlPublique: config.urlPublique,
+    rng: config.rng,
+    maintenant: config.maintenant,
+    ...(config.dormir ? { dormir: config.dormir } : {}),
+  });
 
   const app = new Hono();
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.
@@ -45,8 +62,14 @@ export function creerApp(deps: Partial<Dependances> = {}) {
         oeuvres: creerOeuvresController(museeService),
         session: creerSessionController(sessions),
         roulette: creerRouletteController(roulette),
+        catalogue: creerCatalogueController(catalogue),
       },
-      { limites: config.limites, maintenant: config.maintenant, demarreLe },
+      {
+        limites: config.limites,
+        maintenant: config.maintenant,
+        demarreLe,
+        jetonAdmin: config.jetonAdmin,
+      },
     ),
   );
   app.notFound(terminal.introuvable);

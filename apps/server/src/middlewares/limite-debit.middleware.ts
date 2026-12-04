@@ -16,6 +16,8 @@ export interface OptionsLimiteDebit extends RegleDebit {
   cle?: (c: Context) => string;
   /** Nombre maximal de clients suivis en mémoire. */
   clesMax?: number;
+  /** Réponse en cas de refus (JSON par défaut ; du texte pour curl). */
+  refus?: (c: Context) => Response;
 }
 
 /**
@@ -38,6 +40,7 @@ export function creerLimiteDebit({
   maintenant,
   cle = adresseClient,
   clesMax = CLES_MAX,
+  refus = (c) => c.json({ erreur: "Trop de requêtes, réessayez plus tard" }, 429),
 }: OptionsLimiteDebit) {
   const compteurs = new Map<string, Compteur>();
 
@@ -69,7 +72,7 @@ export function creerLimiteDebit({
 
     if (compteur.compte > max) {
       c.header("Retry-After", String(reinitSecondes));
-      return c.json({ erreur: "Trop de requêtes, réessayez plus tard" }, 429);
+      return refus(c);
     }
     await next();
   });

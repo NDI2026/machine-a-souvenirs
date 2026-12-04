@@ -1,5 +1,5 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
-import { Group, Mesh, type BufferGeometry, type MeshStandardMaterial, type Object3D } from "three";
+import { Group, Mesh, type Object3D } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModelOrFallback } from "./ModelOrFallback";
 
@@ -33,6 +33,8 @@ async function afficher(props: Parameters<typeof ModelOrFallback>[0]): Promise<R
 
 const formeProvisoire = (rendu: Rendu) =>
   rendu.scene.findAll((n) => n.type === "Mesh" && n.props.position?.[1] === 0.42);
+const statuette = (rendu: Rendu, type: string) =>
+  rendu.scene.findAll((n) => n.instance.name === `Statuette:${type}`)[0];
 
 describe("ModelOrFallback", () => {
   let rendu: Rendu | undefined;
@@ -53,9 +55,9 @@ describe("ModelOrFallback", () => {
   it("vérifie l'existence du modèle par une requête HEAD", async () => {
     const fetchSimule = simulerHead(reponseHead(404, "text/plain"));
 
-    rendu = await afficher({ fichier: "jwst-2021.glb" });
+    rendu = await afficher({ fichier: "trou-noir-2019.glb" });
 
-    expect(fetchSimule).toHaveBeenCalledWith("/models/jwst-2021.glb", { method: "HEAD" });
+    expect(fetchSimule).toHaveBeenCalledWith("/models/trou-noir-2019.glb", { method: "HEAD" });
   });
 
   it.each([
@@ -65,35 +67,29 @@ describe("ModelOrFallback", () => {
       () => reponseHead(200, "text/html; charset=utf-8"),
     ],
     ["le réseau échoue", () => Promise.reject(new Error("hors ligne"))],
-  ])("affiche la forme provisoire quand %s", async (_cas, repondre) => {
+  ])("affiche la statuette de l'événement quand %s", async (_cas, repondre) => {
     simulerHead(repondre());
 
-    rendu = await afficher({ fichier: "absent.glb", couleur: "#123456" });
+    rendu = await afficher({ fichier: "absent.glb", artefact: "globe" });
 
-    const [forme] = formeProvisoire(rendu);
-    expect(forme).toBeDefined();
-    const materiau = (forme?.instance as Mesh<BufferGeometry, MeshStandardMaterial>).material;
-    expect(materiau.color.getHexString()).toBe("123456");
+    expect(statuette(rendu, "globe")).toBeDefined();
     expect(gltf.urls).toEqual([]);
   });
 
-  it("fait tourner la forme provisoire à chaque image", async () => {
+  it("garde une forme provisoire pour une œuvre sans statuette", async () => {
     simulerHead(reponseHead(404, "text/plain"));
+
     rendu = await afficher({ fichier: "absent.glb" });
-    const forme = formeProvisoire(rendu)[0]?.instance as Mesh;
-    const avant = forme.rotation.y;
 
-    await ReactThreeTestRenderer.act(async () => rendu?.advanceFrames(2, 0.5));
-
-    expect(forme.rotation.y).toBeCloseTo(avant + 2 * 0.5 * 0.6);
+    expect(formeProvisoire(rendu)).toHaveLength(1);
   });
 
   it("charge le modèle 3D quand il existe, sur une copie de la maquette", async () => {
     simulerHead(reponseHead(200, "model/gltf-binary"));
 
-    rendu = await afficher({ fichier: "jwst-2021.glb", taille: 2 });
+    rendu = await afficher({ fichier: "trou-noir-2019.glb", taille: 2 });
 
-    expect(gltf.urls).toContain("/models/jwst-2021.glb");
+    expect(gltf.urls).toContain("/models/trou-noir-2019.glb");
     const copie = rendu.scene.find((n) => n.instance.name === "Maquette").instance;
     expect(copie).not.toBe(gltf.scene);
     expect(rendu.scene.find((n) => n.type === "Group" && n.props.scale === 2)).toBeDefined();

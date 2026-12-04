@@ -1,6 +1,7 @@
 import type { MuseeService } from "../services/musee.service";
 import { creerPagesController } from "./controllers/pages.controller";
-import type { OptionsTerminal } from "./models/terminal.model";
+import { creerRouletteTerminalController } from "./controllers/roulette.controller";
+import { LIMITES_ROULETTE_PAR_DEFAUT, type OptionsTerminal } from "./models/terminal.model";
 import { creerRoutesPages } from "./routes/pages.routes";
 
 export type { OptionsTerminal } from "./models/terminal.model";
@@ -14,5 +15,10 @@ export type { OptionsTerminal } from "./models/terminal.model";
  */
 export function creerModuleTerminal(musee: MuseeService, options: OptionsTerminal = {}) {
   const pages = creerPagesController(musee, options);
-  return { routes: creerRoutesPages(pages), introuvable: pages.introuvable };
+  const roulette = creerRouletteTerminalController(musee, options);
+  const routes = creerRoutesPages(pages, roulette, {
+    limites: options.limitesRoulette ?? LIMITES_ROULETTE_PAR_DEFAUT,
+    maintenant: options.maintenant ?? Date.now,
+  });
+  return { routes, introuvable: pages.introuvable };
 }
