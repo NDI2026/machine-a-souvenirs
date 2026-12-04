@@ -12,12 +12,45 @@ if (!entreeLite) throw new Error("Entrée de bundle Three.js absente du manifest
 const salles = JSON.parse(
   readFileSync(resolve(root, "packages/content/data/salles.json"), "utf8"),
 );
-const fichiersOeuvres = ["zero", "planete", "espace", "mobilite", "numerique", "societe", "loisirs"];
+const contenuEquipes = JSON.parse(
+  readFileSync(resolve(root, "packages/content/data/salle.json"), "utf8"),
+);
+const carteParDefaut = { rarete: "rare", impact: 5, audace: 5, eco: 5 };
+const resumeDe = (description) => {
+  const phrase = /^.+?[.!?…](?=\s|$)/.exec(description)?.[0] ?? description;
+  if (phrase.length <= 280) return phrase;
+  const coupe = phrase.slice(0, 279);
+  const espace = coupe.lastIndexOf(" ");
+  return `${(espace > 0 ? coupe.slice(0, espace) : coupe).trimEnd()}…`;
+};
 const oeuvres = Object.fromEntries(
-  fichiersOeuvres.map((id) => [
-    id,
-    JSON.parse(readFileSync(resolve(root, `packages/content/data/oeuvres/${id}.json`), "utf8")),
-  ]),
+  contenuEquipes.map(({ nom, oeuvres }) => {
+    const salle = nom.normalize("NFD").replaceAll(/[̀-ͯ]/g, "").trim().toLowerCase();
+    return [
+      salle,
+      oeuvres.map((oeuvre) => {
+        const image = oeuvre["chemin de l'image"];
+        return {
+          id: image.replace(/\.[a-z]+$/, ""),
+          salle,
+          annee: oeuvre.annee,
+          titre: oeuvre.nom,
+          statut: oeuvre.statut,
+          auteurs: oeuvre.auteurs ?? "Équipe du musée",
+          resume: oeuvre.resume ?? resumeDe(oeuvre.description),
+          description: oeuvre.description,
+          pourquoi: oeuvre.pourquoi,
+          quiz: oeuvre.quiz,
+          carte: oeuvre.carte ?? carteParDefaut,
+          alt: oeuvre.alt ?? oeuvre.nom,
+          aVerifier: oeuvre.aVerifier ?? false,
+          image,
+          artefact: oeuvre.artefact,
+          credit: oeuvre.credit,
+        };
+      }),
+    ];
+  }),
 );
 
 function fichierGzipOctets(fichier) {
