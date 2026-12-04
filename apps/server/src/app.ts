@@ -1,6 +1,8 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { Hono } from "hono";
 import { creerCryptoRng } from "@mas/core";
+import fichierCatalogue from "../data/salles.json";
+import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
 import { creerSallesController } from "./controllers/salles.controller";
@@ -8,11 +10,15 @@ import { creerSessionController } from "./controllers/session.controller";
 import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
 import { museeService } from "./services/musee.service";
+import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
 import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
+
+/** data/salles.json, validé une seule fois au chargement du module. */
+const CATALOGUE_INITIAL = lireFichierCatalogue(fichierCatalogue);
 
 /**
  * Assemble l'application : dépendances → services → controllers → routes.
@@ -25,6 +31,7 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     genererId: randomUUID,
     maintenant: Date.now,
     urlPublique: process.env.PUBLIC_URL,
+    jetonAdmin: process.env.ADMIN_TOKEN,
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
   };
@@ -32,6 +39,8 @@ export function creerApp(deps: Partial<Dependances> = {}) {
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
+  // Une instance par application : chaque test repart du fichier, sans état partagé.
+  const catalogue = creerCatalogueService(CATALOGUE_INITIAL);
   const terminal = creerModuleTerminal(museeService, { urlPublique: config.urlPublique });
 
   const app = new Hono();
@@ -45,8 +54,14 @@ export function creerApp(deps: Partial<Dependances> = {}) {
         oeuvres: creerOeuvresController(museeService),
         session: creerSessionController(sessions),
         roulette: creerRouletteController(roulette),
+        catalogue: creerCatalogueController(catalogue),
       },
-      { limites: config.limites, maintenant: config.maintenant, demarreLe },
+      {
+        limites: config.limites,
+        maintenant: config.maintenant,
+        demarreLe,
+        jetonAdmin: config.jetonAdmin,
+      },
     ),
   );
   app.notFound(terminal.introuvable);

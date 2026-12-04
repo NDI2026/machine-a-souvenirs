@@ -11,6 +11,8 @@ export interface Dependances {
   maintenant: () => number;
   /** URL publique du site, affichée dans les commandes de la version terminal. */
   urlPublique: string | undefined;
+  /** Jeton des écritures du catalogue (ADMIN_TOKEN). Absent : catalogue en lecture seule. */
+  jetonAdmin: string | undefined;
   /** Garde-fous : débit, taille des corps, nombre de sessions. */
   limites: Limites;
 }
