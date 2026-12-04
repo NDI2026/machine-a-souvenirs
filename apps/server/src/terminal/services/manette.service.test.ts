@@ -31,7 +31,11 @@ describe("manette.sh : règles du ticket CURL-13", () => {
     // Seules redirections admises : vers /dev/null, depuis /dev/tty, et les here-docs.
     const redirections = code.match(/\d?>>?\s*\S+/g) ?? [];
     for (const r of redirections) expect(r).toMatch(/>\s*\/dev\/null|>&[12]/);
-    expect(code).not.toMatch(/curl[^\n]*\s-(o|O|X)\b/);
+    // Chaque appel de curl (en début de commande) : ni fichier écrit, ni envoi de données.
+    // Ses options vont jusqu'au premier « | » ou « ; » : au-delà, c'est une autre commande.
+    const appels = code.match(/(?:^|\$\(|[|;&])\s*curl\s[^\n|;]*/gm) ?? [];
+    expect(appels.length).toBeGreaterThanOrEqual(2);
+    for (const appel of appels) expect(appel).not.toMatch(/\s-(o|O|X|T|F|d)\b|--data/);
   });
 
   it("restaure le terminal : stty -g, trap, écran alternatif et curseur", () => {

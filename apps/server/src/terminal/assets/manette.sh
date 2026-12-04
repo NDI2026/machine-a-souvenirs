@@ -17,7 +17,7 @@
 SITE='__SITE__'
 ESC=$(printf '\033')
 LIGNES=()      # la page affichée, ligne par ligne
-LIENS=()       # les chemins cités dans la page (/plan, /salle/…)
+LIENS=()       # les adresses citées dans la page (/salle/…, /?roulette…)
 HISTORIQUE=()  # les pages précédentes, pour « b »
 CHEMIN=/
 DECALAGE=0
@@ -29,16 +29,30 @@ restaurer() {
   if [ -n "$ETAT_TTY" ]; then stty "$ETAT_TTY"; fi
 }
 
-# Garde un chemin du musée, et rien d'autre (pas d'option, pas de « ? »).
+# Garde une adresse du musée, les mêmes que celles du site, et rien d'autre.
 lien_valide() {
   case "$1" in
-    / | /plan | /roulette | /roulette/live* | /salle/* | /oeuvre/*) ;;
+    / | /salle/* | '/?roulette' | '/?roulette='*) ;;
     *) return 1 ;;
   esac
   case "$1" in
-    *[!a-z0-9/-]*) return 1 ;;
+    *[!a-z0-9/?=-]*) return 1 ;;
   esac
   return 0
+}
+
+# Les liens de la page, un par ligne, couleurs retirées :
+# - les adresses nues du plan de la rotonde (« /salle/espace » dans une boîte) ;
+# - les commandes, sous la forme « curl -sL URL » ; « curl -sLG URL \ » suivie
+#   de « -d param » est recollée en URL?param, comme le fait curl -G.
+commandes() {
+  local propre
+  propre=$(printf '%s\n' "$1" | sed "s/$ESC\[[0-9;]*m//g")
+  printf '%s\n' "$propre" | grep -v 'curl' | grep -o '/salle/[a-z0-9-]*'
+  printf '%s\n' "$propre" |
+    sed -e ':a' -e '/\\$/N' -e 's/ *\\\n */ /' -e 'ta' |
+    sed 's#curl -sLG \([^ ]*\) -d \([^ ]*\)#curl -sL \1?\2#' |
+    grep -o 'curl -sL "\{0,1\}[^ "]*'
 }
 
 charger() {
@@ -53,7 +67,9 @@ $texte
 FIN
   LIENS=()
   while IFS= read -r lien; do
-    lien=${lien#"curl -sL $SITE"}
+    lien=${lien#curl -sL }
+    lien=${lien#\"}
+    lien=${lien#"$SITE"}
     lien_valide "$lien" || continue
     deja=0
     for vu in "${LIENS[@]}"; do
@@ -61,7 +77,7 @@ FIN
     done
     if [ "$deja" = 0 ]; then LIENS[${#LIENS[@]}]=$lien; fi
   done <<FIN
-$(printf '%s\n' "$texte" | sed "s/$ESC\[[0-9;]*m//g" | grep -o 'curl -sL [^ ]*')
+$(commandes "$texte")
 FIN
   CHEMIN=$1
   DECALAGE=0
@@ -128,7 +144,7 @@ manette() {
       '')
         case "${LIENS[$CHOIX]:-}" in
           '') ;;
-          /roulette/live*) jouer_roulette "${LIENS[$CHOIX]}" ;;
+          '/?roulette'*) jouer_roulette "${LIENS[$CHOIX]}" ;;
           *)
             HISTORIQUE[${#HISTORIQUE[@]}]=$CHEMIN
             charger "${LIENS[$CHOIX]}" ;;
