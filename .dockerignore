@@ -24,6 +24,11 @@
 !packages/core/tsconfig.json
 !packages/core/src/
 
+# Serveur MCP (monté sur /mcp par apps/server)
+!MCP/package.json
+!MCP/tsconfig.json
+!MCP/src/
+
 # Applications
 !apps/server/package.json
 !apps/server/tsconfig.json
