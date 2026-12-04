@@ -18,6 +18,7 @@ import {
 import type { Oeuvre } from "@mas/content";
 import { fichierModele } from "@mas/content/utils";
 import { ModelOrFallback } from "../components/ModelOrFallback";
+import { Tableau } from "../components/Tableau";
 import { indexActif } from "../logic/navigation";
 import {
   ATLAS_ORDRE,
@@ -213,8 +214,16 @@ export function Galerie({ salleId, nomSalle, oeuvres, actif, onActif, animations
         oeuvres.slice(0, nb).map((oeuvre, n) => {
           const a = maquette.ancres[n]!;
           return (
-            <group key={oeuvre.id} position={[a.x, a.y, a.z]}>
-              <ModelOrFallback fichier={fichierModele(oeuvre)} taille={0.8} />
+            <group key={oeuvre.id}>
+              <group position={[a.x, a.y, a.z]}>
+                <ModelOrFallback
+                  fichier={fichierModele(oeuvre)}
+                  artefact={oeuvre.artefact}
+                  animationsReduites={animationsReduites}
+                  taille={0.8}
+                />
+              </group>
+              {oeuvre.image && <Tableau image={oeuvre.image} cote={a.x < 0 ? -1 : 1} z={a.z} />}
             </group>
           );
         })}

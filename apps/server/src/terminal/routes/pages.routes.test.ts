@@ -89,12 +89,12 @@ describe("écrans", () => {
   it("une salle liste ses œuvres avec la commande pour les lire", async () => {
     const texte = sansAnsi(await (await lireEnCurl("/salle/espace")).text());
     expect(texte).toContain("SALLE · ESPACE");
-    expect(texte).toContain(`curl -sL ${BASE}/oeuvre/jwst-2021`);
+    expect(texte).toContain(`curl -sL ${BASE}/oeuvre/trou-noir-2019`);
   });
 
   it("une œuvre affiche sa fiche et sa carte", async () => {
-    const texte = sansAnsi(await (await lireEnCurl("/oeuvre/jwst-2021")).text());
-    expect(texte).toContain("LE TÉLESCOPE SPATIAL JAMES WEBB");
+    const texte = sansAnsi(await (await lireEnCurl("/oeuvre/trou-noir-2019")).text());
+    expect(texte).toContain("LA PREMIÈRE IMAGE D'UN TROU NOIR");
     expect(texte).toContain("POURQUOI C'EST UNE RÉUSSITE");
     expect(texte).toMatch(/CARTE · LÉGENDAIRE/);
     expect(texte).toMatch(/Impact +█+/);

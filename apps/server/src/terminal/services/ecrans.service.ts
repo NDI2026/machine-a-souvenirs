@@ -124,7 +124,7 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
     ...blocCommandes(ctx, [
       [curl(ctx, "/plan"), "le plan de la rotonde"],
       [curl(ctx, "/salle/espace"), "visiter une salle"],
-      [curl(ctx, "/oeuvre/jwst-2021"), "lire une œuvre et sa carte"],
+      [curl(ctx, "/oeuvre/trou-noir-2019"), "lire une œuvre et sa carte"],
       [`${curl(ctx, "/")}?nocolor`, "tout écran sans couleurs"],
     ]),
     "",

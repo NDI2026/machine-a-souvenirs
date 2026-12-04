@@ -1,27 +1,15 @@
 import { z } from "zod";
-import { OeuvreSchema, SalleSchema, type Oeuvre, type Salle, type SalleId } from "./schema";
+import { OeuvreSchema, SalleSchema, type Oeuvre, type Salle } from "./schema";
+import { depuisFichierEquipe } from "./equipe";
 import sallesJson from "../data/salles.json";
-import zero from "../data/oeuvres/zero.json";
-import planete from "../data/oeuvres/planete.json";
-import espace from "../data/oeuvres/espace.json";
-import mobilite from "../data/oeuvres/mobilite.json";
-import numerique from "../data/oeuvres/numerique.json";
-import societe from "../data/oeuvres/societe.json";
-import loisirs from "../data/oeuvres/loisirs.json";
+import contenuJson from "../data/salle.json";
 
 export * from "./schema";
 export * from "./utils";
+export * from "./equipe";
 
-/** Un fichier JSON par salle : data/oeuvres/<salle>.json */
-export const OEUVRES_BRUTES: Record<SalleId, unknown> = {
-  zero,
-  planete,
-  espace,
-  mobilite,
-  numerique,
-  societe,
-  loisirs,
-};
+/** Contenu rédigé par l'équipe : toutes les salles et leurs œuvres (data/salle.json). */
+export const CONTENU_BRUT: unknown = contenuJson;
 
 export interface Catalogue {
   salles: Salle[];
@@ -30,32 +18,14 @@ export interface Catalogue {
 
 /**
  * Valide tout le contenu et vérifie sa cohérence.
- * Lève une erreur lisible (fichier + champ) si quelque chose ne va pas.
+ * Lève une erreur lisible (salle, œuvre, champ) si quelque chose ne va pas.
  */
 export function chargerCatalogue(
   sallesBrutes: unknown = sallesJson,
-  oeuvresBrutes: Record<string, unknown> = OEUVRES_BRUTES,
+  contenuBrut: unknown = CONTENU_BRUT,
 ): Catalogue {
   const salles = z.array(SalleSchema).parse(sallesBrutes);
-  const oeuvres: Oeuvre[] = [];
-
-  for (const [fichier, contenu] of Object.entries(oeuvresBrutes)) {
-    const resultat = z.array(OeuvreSchema).safeParse(contenu);
-    if (!resultat.success) {
-      const details = resultat.error.issues
-        .map((i) => `  - [${i.path.join(".")}] ${i.message}`)
-        .join("\n");
-      throw new Error(`Contenu invalide dans data/oeuvres/${fichier}.json :\n${details}`);
-    }
-    for (const oeuvre of resultat.data) {
-      if (oeuvre.salle !== fichier) {
-        throw new Error(
-          `L'œuvre « ${oeuvre.id} » est dans ${fichier}.json mais déclare la salle « ${oeuvre.salle} »`,
-        );
-      }
-      oeuvres.push(oeuvre);
-    }
-  }
+  const oeuvres: Oeuvre[] = depuisFichierEquipe(contenuBrut).map((o) => OeuvreSchema.parse(o));
 
   const ids = new Set<string>();
   for (const oeuvre of oeuvres) {

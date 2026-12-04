@@ -1,6 +1,6 @@
 import type { Oeuvre } from "@mas/content";
 import { cadre, centrer, envelopper, jauge, tronquer } from "@mas/core/ascii";
-import { SOCLES_MAX } from "./salles";
+import { TABLEAUX } from "./salles";
 
 /**
  * Salle zéro : les « archives corrompues ». Elles s'affichent sur 6 écrans (3 par mur).
@@ -12,8 +12,8 @@ export const PREFIXE_MANQUANTE = "archive-manquante-";
 export const estManquante = (o: Pick<Oeuvre, "id">) => o.id.startsWith(PREFIXE_MANQUANTE);
 
 export function archivesZero(oeuvres: Oeuvre[]): Oeuvre[] {
-  const reelles = oeuvres.slice(0, SOCLES_MAX);
-  const manquantes = Array.from({ length: SOCLES_MAX - reelles.length }, (_, i): Oeuvre => {
+  const reelles = oeuvres.slice(0, TABLEAUX.length);
+  const manquantes = Array.from({ length: TABLEAUX.length - reelles.length }, (_, i): Oeuvre => {
     const n = reelles.length + i + 1;
     return {
       id: `${PREFIXE_MANQUANTE}${n}`,
