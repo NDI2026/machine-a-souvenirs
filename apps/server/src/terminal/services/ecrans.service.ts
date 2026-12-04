@@ -195,13 +195,27 @@ export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
 
 // ─── Salle ──────────────────────────────────────────────────────────────────
 
+/**
+ * Commande pour lire l'œuvre, alignée sous son titre si elle tient en 80 colonnes,
+ * sinon contre la marge. Une commande ne se coupe jamais (elle doit rester copiable) :
+ * si même ainsi elle déborde (URL du site très longue), on n'affiche que le chemin.
+ */
+function commandeOeuvre(ctx: Contexte, oeuvre: Oeuvre): string {
+  const chemin = `/oeuvre/${oeuvre.id}`;
+  const commande = curl(ctx, chemin);
+  for (const retrait of [MARGE + " ".repeat(6), MARGE]) {
+    if (largeur(retrait + commande) <= COLONNES) return retrait + ctx.palette.attenue(commande);
+  }
+  return `${MARGE}${" ".repeat(6)}${ctx.palette.attenue(`→ ${chemin}`)}`;
+}
+
 function ligneOeuvre(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   const statut = completer(LIBELLES_STATUT[oeuvre.statut], 9);
   const peindreStatut = oeuvre.statut === "reel" ? ctx.palette.succes : ctx.palette.accent;
   const titre = tronquer(oeuvre.titre, LARGEUR_TEXTE - 16);
   return [
     `${MARGE}${ctx.palette.gras(String(oeuvre.annee))}  ${peindreStatut(statut)} ${titre}`,
-    `${MARGE}${" ".repeat(6)}${ctx.palette.attenue(curl(ctx, `/oeuvre/${oeuvre.id}`))}`,
+    commandeOeuvre(ctx, oeuvre),
   ];
 }
 

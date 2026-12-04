@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { getOeuvre, getSalles } from "@mas/content";
+import { getOeuvre, getOeuvres, getSalles } from "@mas/content";
 import { COLONNES, creerPalette, largeur } from "@mas/core/ascii";
 import type { Contexte } from "../models/terminal.model";
-import { boiteSalle, ecranOeuvre, ecranPlan } from "./ecrans.service";
+import { boiteSalle, ecranOeuvre, ecranPlan, ecranSalle } from "./ecrans.service";
 
 const BASE = "https://musee.test";
 
@@ -26,5 +26,27 @@ describe("écrans du terminal (cas limites)", () => {
     expect(
       ecranOeuvre(ctx, { ...oeuvre, carte: { ...oeuvre.carte, rarete: "commune" } }, undefined),
     ).toContain("salle espace");
+  });
+});
+
+describe("commandes des œuvres dans une salle", () => {
+  const salle = getSalles().find((s) => s.id === "planete")!;
+  const oeuvres = getOeuvres("planete");
+  const lignesCommande = (base: string) =>
+    ecranSalle({ base, palette: creerPalette(false) }, salle, oeuvres)
+      .split("\n")
+      .filter((l) => l.includes("/oeuvre/"));
+
+  it("restent alignées sous le titre quand elles tiennent", () => {
+    for (const ligne of lignesCommande("https://a.fr")) expect(ligne).toMatch(/^ {8}curl -sL /);
+  });
+
+  it("se collent à la marge, puis se réduisent au chemin, sans dépasser 80 colonnes", () => {
+    const moyenne = lignesCommande(`https://${"m".repeat(30)}.org`);
+    expect(moyenne.some((l) => /^ {2}curl -sL /.test(l))).toBe(true);
+    const longue = lignesCommande(`https://${"l".repeat(70)}.org`);
+    expect(longue.every((l) => /^ {8}→ \/oeuvre\//.test(l))).toBe(true);
+    for (const ligne of [...moyenne, ...longue])
+      expect(largeur(ligne)).toBeLessThanOrEqual(COLONNES);
   });
 });
