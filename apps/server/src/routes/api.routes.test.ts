@@ -78,6 +78,39 @@ describe("API session", () => {
     });
   });
 
+  it("réutilise la session existante sans effacer la progression EROOM", async () => {
+    const sessions = new Map<string, Session>();
+    const ids = ["premiere", "seconde"];
+    const app = creerApp({ sessions, genererId: () => ids.shift()!, maintenant: () => 1 });
+    const cookie = "sid=premiere";
+
+    await app.request("/api/session", { method: "POST" });
+    await app.request("/api/eroom/mesure", {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ poids: 6_000_000 }),
+    });
+
+    const res = await app.request("/api/session", { method: "POST", headers: { cookie } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ active: true });
+    expect(res.headers.get("set-cookie")).toBeNull();
+    expect([...sessions.keys()]).toEqual(["premiere"]);
+    expect(sessions.get("premiere")?.eroom).toMatchObject({ dernierPoids: 6_000_000, pages: 1 });
+  });
+
+  it("crée une nouvelle session si le cookie ne correspond à aucune session", async () => {
+    const sessions = new Map<string, Session>();
+    const app = creerApp({ sessions, genererId: () => "neuve", maintenant: () => 1 });
+
+    const res = await app.request("/api/session", {
+      method: "POST",
+      headers: { cookie: "sid=inconnue" },
+    });
+    expect(res.status).toBe(201);
+    expect(res.headers.get("set-cookie")).toMatch(/sid=neuve/);
+  });
+
   it("refuse un JSON cassé", async () => {
     const res = await creerApp().request("/api/session", { method: "POST", body: "{oups" });
     expect(res.status).toBe(400);

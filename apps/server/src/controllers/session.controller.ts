@@ -10,8 +10,13 @@ function estMesure(corps: unknown): corps is { poids: unknown } {
 
 export function creerSessionController(sessions: SessionService) {
   return {
-    /** POST /api/session : crée une session anonyme et pose le cookie. */
+    /**
+     * POST /api/session : ouvre une session anonyme et pose le cookie.
+     * Une session encore valide est conservée : la recréer effacerait la progression EROOM
+     * (dernier palier servi, dernier poids) et laisserait la page suivante repartir en T0.
+     */
     creer: (c: Context) => {
+      if (sessions.lire(getCookie(c, COOKIE_SESSION))) return c.json({ active: true }, 200);
       const session = sessions.creer();
       setCookie(c, COOKIE_SESSION, session.id, {
         httpOnly: true,
