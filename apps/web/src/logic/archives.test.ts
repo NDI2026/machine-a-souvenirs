@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { largeur } from "@mas/core/ascii";
 import {
   archivesZero,
@@ -10,7 +10,7 @@ import {
   hacher,
 } from "./archives";
 
-const bug: Oeuvre = {
+const bug: OeuvrePublique = {
   id: "bug-2038",
   salle: "zero",
   annee: 2038,

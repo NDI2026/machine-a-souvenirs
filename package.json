@@ -19,11 +19,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p MCP && tsc -p apps/server && tsc -p apps/web",
+    "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p MCP && tsc -p apps/server && tsc -p apps/web && tsc -p scripts",
     "format": "prettier --write .",
     "models:optimize": "node scripts/optimize-models.mjs",
     "scenes:export": "node scripts/export-scenes.mjs",
-    "mcp:stdio": "npm run stdio -w @mas/mcp"
+    "mcp:stdio": "npm run stdio -w @mas/mcp",
+    "questions:generer": "tsx --env-file-if-exists=.env scripts/generer-questions.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

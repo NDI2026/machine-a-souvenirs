@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Group, Mesh, MeshStandardMaterial, Object3D, SpotLight, Texture } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { SOCLES_MAQUETTE, TABLEAUX } from "../logic/salles";
 import { uneOeuvre } from "../test/fixtures";
 import { DUREE_COULOIR, EVT_NAVIGUER, Galerie } from "./RoomScene";
@@ -55,7 +55,7 @@ describe("Galerie", () => {
   let maquette: Group;
   const onActif = vi.fn();
 
-  async function afficher(salleId: string, oeuvres: Oeuvre[], animationsReduites = false) {
+  async function afficher(salleId: string, oeuvres: OeuvrePublique[], animationsReduites = false) {
     rendu = await ReactThreeTestRenderer.create(
       <Galerie
         salleId={salleId}
@@ -155,6 +155,41 @@ describe("Galerie", () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp" }));
     await avancer(0.2);
     expect(onActif).toHaveBeenLastCalledWith(0);
+  });
+
+  it("laisse les flèches aux champs de saisie : la caméra ne bouge pas", async () => {
+    await afficher("espace", oeuvres, true);
+    await avancer(0.2);
+    const champ = document.body.appendChild(document.createElement("input"));
+
+    champ.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await avancer(0.2);
+
+    champ.remove();
+    expect(onActif).not.toHaveBeenCalledWith(1);
+  });
+
+  it("ne bouge pas derrière une fenêtre modale (clavier, molette, doigt)", async () => {
+    await afficher("espace", oeuvres, true);
+    await avancer(0.2);
+    const fond = document.body.appendChild(document.createElement("div"));
+    fond.appendChild(document.createElement("section")).setAttribute("aria-modal", "true");
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    window.dispatchEvent(new WheelEvent("wheel", { deltaY: 120 }));
+    window.dispatchEvent(
+      new TouchEvent("touchstart", { touches: [{ clientX: 0, clientY: 300 } as Touch] }),
+    );
+    window.dispatchEvent(
+      new TouchEvent("touchend", { changedTouches: [{ clientX: 0, clientY: 100 } as Touch] }),
+    );
+    await avancer(0.2);
+    expect(onActif).not.toHaveBeenCalledWith(1);
+
+    fond.remove();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    await avancer(0.2);
+    expect(onActif).toHaveBeenLastCalledWith(1);
   });
 
   it("suit le glissé du doigt, et reste dans les bornes du rail", async () => {

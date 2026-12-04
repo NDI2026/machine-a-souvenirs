@@ -1,4 +1,5 @@
 import type { Rng } from "@mas/core";
+import type { Juge } from "./questionnaire.model";
 import type { Limites } from "./limites.model";
 import type { Session } from "./session.model";
 
@@ -17,6 +18,8 @@ export interface Dependances {
   secretMcp?: string;
   /** Attente entre deux images de la roulette animée (instantanée dans les tests). */
   dormir?: (ms: number) => Promise<void>;
+  /** Vérifie les réponses du questionnaire de sortie (Azure). Absent : vérification indisponible. */
+  juge: Juge | undefined;
   /** Garde-fous : débit, taille des corps, nombre de sessions. */
   limites: Limites;
 }

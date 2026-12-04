@@ -5,14 +5,19 @@ import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
 import { creerMachineMcp } from "@mas/mcp";
 import { creerCatalogueController } from "./controllers/catalogue.controller";
+import { creerQuestionnaireController } from "./controllers/questionnaire.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
 import { creerSallesController } from "./controllers/salles.controller";
 import { creerSessionController } from "./controllers/session.controller";
-import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
+import { LIMITES_PAR_DEFAUT, type Dependances, type Juge } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
 import { creerRoutesMcp } from "./routes/mcp.routes";
+import { configAzureDepuisEnv, creerClientAzure } from "./services/azure.client";
+import { creerJugeIa } from "./services/juge-ia.service";
+import { creerJugeLocal } from "./services/juge-local.service";
 import { museeService } from "./services/musee.service";
+import { creerQuestionnaireService } from "./services/questionnaire.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
@@ -26,6 +31,15 @@ export type { Dependances, Limites, Session } from "./models";
  * validé une seule fois au chargement du module.
  */
 const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
+
+/**
+ * Le juge Azure si `AZURE_OPENAI_*` est renseigné, sinon le juge local (sans IA) : le
+ * questionnaire de sortie est posé à chaque sortie de salle, même sans Azure.
+ */
+function jugeDepuisEnv(): Juge {
+  const config = configAzureDepuisEnv();
+  return config ? creerJugeIa(creerClientAzure(config), randomUUID) : creerJugeLocal();
+}
 
 /**
  * Assemble l'application : dépendances → services → controllers → routes.
@@ -42,6 +56,8 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     secretMcp: process.env.MCP_SECRET?.trim() || randomBytes(32).toString("hex"),
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
+    // Lu seulement si les tests n'en fournissent pas.
+    juge: "juge" in deps ? deps.juge : jugeDepuisEnv(),
   };
   const demarreLe = config.maintenant();
 
@@ -77,6 +93,9 @@ export function creerApp(deps: Partial<Dependances> = {}) {
         session: creerSessionController(sessions),
         roulette: creerRouletteController(roulette),
         catalogue: creerCatalogueController(catalogue),
+        questionnaire: creerQuestionnaireController(
+          creerQuestionnaireService(museeService, config.rng, config.juge),
+        ),
       },
       {
         limites: config.limites,
