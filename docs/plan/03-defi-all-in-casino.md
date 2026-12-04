@@ -120,7 +120,7 @@ Tu rappelles que les Chronos sont fictifs. Tu n'encourages jamais à jouer sans 
 - **RNG** : `core/rng.ts` exporte `type Rng = (maxExclusive: number) => number`. En prod, c'est `crypto.randomInt`. En test, une séquence fixée. C'est **déterministe et testable**, et **pas de hotspot Sonar** `Math.random`.
 - **Serveur qui fait foi** : le client envoie l'intention (mise, pari), le serveur tire, calcule, enregistre et renvoie le résultat. Le client **anime vers le résultat connu**.
 - **Tests** : RTP des slots calculé exactement et comparé à la valeur affichée, simulation de 100 000 tirages pour vérifier les taux des boosters (± tolérance), invariants (le solde n'est jamais négatif).
-- **Tables SQLite** : `sessions(id, pseudo, chronos, palier)`, `cartes(session_id, carte_id, nb)`, `transactions(id, session_id, type, montant, ts)`, `bluffs_cache(oeuvre_id, niveau, json)`.
+- **Tables SQLite** : `sessions(id, chronos, palier)`, `cartes(session_id, carte_id, nb)`, `transactions(id, session_id, type, montant, ts)`, `bluffs_cache(oeuvre_id, niveau, json)`.
 
 ## 7. Bonus casino : les références supplémentaires (+1 chacune)
 
