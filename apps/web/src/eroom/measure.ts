@@ -15,8 +15,7 @@ function tailleCompressee(entree: PerformanceResourceTiming): number {
 
 export function mesurerPage(): MesureEroom {
   const navigation = performance.getEntriesByType("navigation")[0] as
-    | PerformanceNavigationTiming
-    | undefined;
+    PerformanceNavigationTiming | undefined;
   const ressources = performance
     .getEntriesByType("resource")
     .filter((entree) => entree.entryType === "resource")

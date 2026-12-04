@@ -40,14 +40,11 @@ describe("mesurerPage", () => {
     vi.stubGlobal("window", {
       location: { href: "https://museum.test/salle/espace", pathname: "/salle/espace" },
     });
-    vi.stubGlobal(
-      "performance",
-      {
-        getEntriesByType: vi.fn((type: string) =>
-          type === "navigation" ? [navigation] : ressources,
-        ),
-      },
-    );
+    vi.stubGlobal("performance", {
+      getEntriesByType: vi.fn((type: string) =>
+        type === "navigation" ? [navigation] : ressources,
+      ),
+    });
 
     const mesure = mesurerPage();
 
