@@ -14,3 +14,5 @@
 - [ ] Fusion en **merge commit** (pas de squash : chaque commit compte pour le défi Toyota)
 
 - [ ] `.github/workflows/appeler-tps-challenge.yml` n'est pas modifié (contrôlé par empreinte)
+
+- [ ] Vers `main` : le check « Quality Gate SonarCloud » est vert avant la fusion
