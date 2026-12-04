@@ -18,7 +18,7 @@ const conflit = (message: string) => ({ ok: false, raison: "conflit", message })
 
 /**
  * Catalogue éditable des salles et œuvres, gardé en mémoire (comme les sessions) :
- * un redémarrage revient au contenu de data/salles.json.
+ * un redémarrage revient au contenu de l'équipe (@mas/content).
  * Les identifiants d'œuvre sont uniques dans tout le musée.
  */
 export interface CatalogueService {

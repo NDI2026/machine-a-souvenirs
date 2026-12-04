@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { creerApp } from "../app";
 import { LIMITES_PAR_DEFAUT } from "../models";
-import fichier from "../../data/salles.json";
+import { CONTENU_BRUT } from "@mas/content";
+
+const fichier = CONTENU_BRUT as Array<{ nom: string; oeuvres: unknown[] }>;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lire = async (res: Response): Promise<any> => res.json();
@@ -28,7 +30,7 @@ const OEUVRE = {
   quiz: [{ q: "Que signifie ARN ?", choix: ["Acide ribonucléique", "Autre réponse"], bonne: 0 }],
 };
 
-describe("catalogue : lecture (data/salles.json)", () => {
+describe("catalogue : lecture (contenu de l'équipe, @mas/content)", () => {
   const app = creer();
 
   it("charge toutes les salles et œuvres du fichier, avec des id stables", async () => {
@@ -53,7 +55,7 @@ describe("catalogue : lecture (data/salles.json)", () => {
       id: "trou-noir-2019",
       salle: "espace",
       nom: "La première image d'un trou noir",
-      image: "trou-noir-2019.png",
+      image: "trou-noir-2019.webp",
       annee: 2019,
       statut: "reel",
     });

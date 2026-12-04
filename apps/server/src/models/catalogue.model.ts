@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Catalogue éditable du musée (routes CRUD /api/catalogue).
- * Format d'entrée : data/salles.json, où chaque œuvre porte un « chemin de l'image ».
+ * Format d'entrée : le contenu de l'équipe (@mas/content), où chaque œuvre porte un « chemin de l'image ».
  * Côté API, ce champ s'appelle `image` et chaque élément reçoit un `id` stable.
  */
 
@@ -65,7 +65,7 @@ export interface SalleCatalogue {
 /** Renommage partiel d'une salle (PATCH). */
 export const MajSalleCatalogueSchema = z.object({ nom: texte(60) });
 
-/** Format du fichier data/salles.json fourni par l'équipe contenu. */
+/** Format du fichier de l'équipe contenu (packages/content/data/salle.json). */
 export const FichierCatalogueSchema = z.array(
   z.object({
     nom: z.string(),

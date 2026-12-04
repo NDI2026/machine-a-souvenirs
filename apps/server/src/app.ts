@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
-import fichierCatalogue from "../data/salles.json";
 import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
@@ -17,8 +17,11 @@ import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
 
-/** data/salles.json, validé une seule fois au chargement du module. */
-const CATALOGUE_INITIAL = lireFichierCatalogue(fichierCatalogue);
+/**
+ * Contenu de l'équipe (packages/content/data/salle.json), même source que le site 3D,
+ * validé une seule fois au chargement du module.
+ */
+const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
 
 /**
  * Assemble l'application : dépendances → services → controllers → routes.
@@ -39,7 +42,7 @@ export function creerApp(deps: Partial<Dependances> = {}) {
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
-  // Une instance par application : chaque test repart du fichier, sans état partagé.
+  // Une instance par application : chaque test repart du contenu, sans état partagé.
   const catalogue = creerCatalogueService(CATALOGUE_INITIAL);
   const terminal = creerModuleTerminal(museeService, {
     urlPublique: config.urlPublique,
