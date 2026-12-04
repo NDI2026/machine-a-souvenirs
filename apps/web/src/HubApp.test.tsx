@@ -113,6 +113,19 @@ describe("HubApp", () => {
       expect(boutonLancer()).toBeTruthy();
     });
 
+    it("affiche la jauge EROOM dès l'intro, sans la remonter à l'entrée dans la rotonde", async () => {
+      sessionStorage.clear();
+      vi.spyOn(api, "session").mockResolvedValue({ active: true });
+      await afficher();
+
+      const jauge = screen.getByRole("complementary", { name: "Mesure EROOM" });
+      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
+      await terminerPromesses();
+
+      expect(propsScene().intro).toBeNull();
+      expect(screen.getByRole("complementary", { name: "Mesure EROOM" })).toBe(jauge);
+    });
+
     it("entre dans le casino même si la session anonyme échoue", async () => {
       sessionStorage.clear();
       vi.spyOn(api, "session").mockRejectedValue(new Error("hors ligne"));

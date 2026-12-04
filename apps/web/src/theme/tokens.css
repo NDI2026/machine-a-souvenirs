@@ -225,6 +225,11 @@ button {
   line-height: 1.4;
 }
 
+/* Pendant l'intro (z-index 20), la jauge passe devant les bandes cinéma. */
+.jauge-hub--intro .eroom-jauge {
+  z-index: 21;
+}
+
 .eroom-jauge__titre {
   color: var(--or);
   font-family: var(--f-titre);

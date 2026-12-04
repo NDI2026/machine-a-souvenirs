@@ -164,6 +164,12 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
         onIntro={surIntro}
       />
 
+      {/* Jauge montée dès l'intro, à la même place : la mesure de la page T0 est enregistrée
+          même si le visiteur part avant la rotonde, et le poids reste affiché tout du long. */}
+      <div className={intro ? "jauge-hub jauge-hub--intro" : "jauge-hub"}>
+        <EroomMeter />
+      </div>
+
       {intro ? (
         <Intro
           etape={intro}
@@ -180,7 +186,6 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
               <span className="marque__nom">Machine à Souvenirs</span>
             </span>
           </header>
-          <EroomMeter />
 
           <main className="hub-ui">
             <div className="hub-jeu">
