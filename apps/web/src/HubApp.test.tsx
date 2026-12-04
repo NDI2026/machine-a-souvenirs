@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { HubApp } from "./HubApp";
 import { REPLIQUES_INTRO } from "./components/Intro";
+import { SON_LANCER, SON_ROULETTE, arreterSon, jouerSon } from "./logic/sons";
 import type { HubCanvas } from "./scenes/Hub";
 import { simulerMatchMedia } from "./test/media";
 import { uneSalle, terminerPromesses } from "./test/fixtures";
@@ -18,6 +19,17 @@ vi.mock("./scenes/Hub", () => ({
     return null;
   },
 }));
+
+// Les sons sont testés à part (logic/sons) : ici, on vérifie seulement quand ils partent et s'arrêtent.
+vi.mock("./logic/sons", async (original) => ({
+  ...(await original<typeof import("./logic/sons")>()),
+  jouerSon: vi.fn(),
+  arreterSon: vi.fn(),
+}));
+beforeEach(() => {
+  vi.mocked(jouerSon).mockClear();
+  vi.mocked(arreterSon).mockClear();
+});
 
 const SALLES = [
   uneSalle({ id: "espace", nom: "L'Espace" }),
@@ -244,6 +256,9 @@ describe("HubApp", () => {
 
       fireEvent.click(boutonLancer());
       expect(annonce()).toBe("Rien ne va plus…");
+      // Chuchotement et rotation partent dès le clic, avant la réponse du serveur.
+      expect(vi.mocked(jouerSon).mock.calls).toEqual([[SON_LANCER], [SON_ROULETTE]]);
+      expect(arreterSon).not.toHaveBeenCalled();
       await terminerPromesses();
 
       const { lancer } = propsScene();
@@ -256,6 +271,7 @@ describe("HubApp", () => {
 
       act(() => arreterLaRoue());
 
+      expect(arreterSon).toHaveBeenCalledExactlyOnceWith(SON_ROULETTE);
       expect(annonce()).toBe("La bille s'arrête : L'Espace.");
       expect(screen.getByRole("heading", { name: /La bille s'arrête sur L'Espace/ })).toBeTruthy();
       expect(screen.getByText(/La lumière désigne la porte II/)).toBeTruthy();
@@ -304,6 +320,8 @@ describe("HubApp", () => {
 
       expect(propsScene().lancer).toBeNull();
       expect(annonce()).toBe("La bille s'arrête : L'Espace.");
+      // la roue ne tourne pas : chuchotement seul, sans bruit de rotation
+      expect(vi.mocked(jouerSon).mock.calls).toEqual([[SON_LANCER]]);
     });
 
     it("annonce l'ouverture de la salle secrète quand la bille tombe sur le zéro", async () => {
@@ -340,6 +358,7 @@ describe("HubApp", () => {
 
       expect(annonce()).toBe("La roue est coincée… réessayez.");
       expect(boutonLancer().disabled).toBe(false);
+      expect(arreterSon).toHaveBeenCalledExactlyOnceWith(SON_ROULETTE);
     });
   });
 });

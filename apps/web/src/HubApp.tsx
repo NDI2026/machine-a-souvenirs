@@ -3,11 +3,13 @@ import type { Salle } from "@mas/content";
 import { probabilite } from "@mas/core/roulette";
 import { api } from "./api";
 import { Intro, REPLIQUES_INTRO } from "./components/Intro";
+import { BoutonMusique, useMusiqueAmbiance } from "./components/Musique";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { EroomMeter, naviguerAvecEroom } from "./eroom/EroomMeter";
 import { urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
+import { SON_LANCER, SON_ROULETTE, arreterSon, jouerSon } from "./logic/sons";
 import { HubCanvas, type EtapeIntro, type Lancer } from "./scenes/Hub";
 
 /** Marqueur de session : l'écran d'arrivée a déjà été passé (valeur constante, aucune donnée du visiteur). */
@@ -66,6 +68,7 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
   const minuteur = useRef<number | undefined>(undefined);
   const compteur = useRef(0);
   const animationsReduites = usePrefersReducedMotion();
+  const musique = useMusiqueAmbiance();
 
   useEffect(() => {
     api
@@ -98,6 +101,10 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
     setTirage(null);
     setDesignee(null);
     setAnnonce("Rien ne va plus…");
+    // Avant le await : la lecture doit suivre directement le clic du visiteur.
+    jouerSon(SON_LANCER);
+    // Sans animation, la roue ne tourne pas : pas de bruit de rotation.
+    if (!animationsReduites) jouerSon(SON_ROULETTE);
     try {
       const res = await api.roulette();
       const t = { salle: res.salle, nom: res.nom };
@@ -109,12 +116,14 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
         setLancer({ index: res.case, id: compteur.current, alea: alea() });
       }
     } catch {
+      arreterSon(SON_ROULETTE);
       setAnnonce("La roue est coincée… réessayez.");
       setEnCours(false);
     }
   }
 
   const surArret = useCallback(() => {
+    arreterSon(SON_ROULETTE);
     if (enAttente.current) revelerTirage(enAttente.current);
   }, [revelerTirage]);
 
@@ -163,6 +172,8 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
         ligne={ligne}
         onIntro={surIntro}
       />
+
+      <BoutonMusique active={musique.active} onBasculer={musique.basculer} />
 
       {intro ? (
         <Intro
