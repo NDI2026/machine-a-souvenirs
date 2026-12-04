@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { formaterPoids } from "@mas/core/eroom";
 import { corpsMesure, mesurerPage } from "./measure";
 
 interface Salle {
@@ -54,7 +55,7 @@ function afficherPoids(): void {
   const { octets } = mesurerPage();
   const total = etatEroom.poidsTotal + octets;
   const palier = document.documentElement.dataset.eroomPalier ?? "T1";
-  element.textContent = `Mémoire ${palier} · Page ${Math.ceil(octets / 1024)} Ko · Session ${Math.ceil(total / 1024)} Ko · ${etatEroom.pages + 1} page(s) · `;
+  element.textContent = `Mémoire ${palier} · Page ${formaterPoids(octets)} · Session ${formaterPoids(total)} · ${etatEroom.pages + 1} page(s) · `;
   // textContent vient d'effacer le contenu : le lien vers la méthode est remis à chaque fois
   ajouterLien(element, "/memoire", "méthode");
 }

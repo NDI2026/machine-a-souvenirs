@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { Hono } from "hono";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SEUIL_EROOM_OCTETS } from "@mas/core";
+import { FORMATER_POIDS_JS, SEUIL_EROOM_OCTETS } from "@mas/core";
 import { LIMITES_PAR_DEFAUT } from "../models";
 import { creerSessionService } from "../services/session.service";
 import { museeService, type MuseeService } from "../services/musee.service";
@@ -142,6 +142,9 @@ describe("pages EROOM", () => {
       expect(memoire).toContain('data-eroom-numero="3"');
       // Le script de mesure de la page renvoie ce numéro avec le poids.
       expect(memoire).toContain("dataset.eroomNumero");
+      // Même format de poids que les jauges T0/T1 : hub (4,7 Mo) + salle (133 Ko) closes.
+      expect(memoire).toContain('data-precedent="4835000">4,6 Mo</span>');
+      expect(memoire).toContain(`const fmt=${FORMATER_POIDS_JS};`);
     });
 
     it("compte une page quittée avant la fin de ses téléchargements pour ses ressources nécessaires", async () => {

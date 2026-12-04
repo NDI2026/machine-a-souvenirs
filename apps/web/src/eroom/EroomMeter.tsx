@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formaterPoids } from "@mas/core/eroom";
 import { corpsMesure, mesurerPage, type RessourceEroom } from "./measure";
 
 interface EtatEroom {
@@ -12,12 +13,6 @@ interface Props {
 }
 
 const ETAT_INITIAL: EtatEroom = { dernierPoids: null, poidsTotal: 0, pages: 0 };
-
-function formater(octets: number): string {
-  return octets < 1024
-    ? `${octets} o`
-    : `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(octets / 1024)} Ko`;
-}
 
 async function reponseJson<T>(reponse: Response): Promise<T> {
   if (!reponse.ok) throw new Error(`Le serveur EROOM répond ${reponse.status}.`);
@@ -33,7 +28,7 @@ function DetailsRessources({ ressources }: Readonly<{ ressources: RessourceEroom
           <ul>
             {ressources.map((ressource, index) => (
               <li key={`${ressource.nom}-${index}`}>
-                {ressource.nom} · {formater(ressource.octets)}
+                {ressource.nom} · {formaterPoids(ressource.octets)}
               </li>
             ))}
           </ul>
@@ -190,7 +185,7 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
         <aside className="eroom-jauge eroom-jauge--compact" aria-label="Mesure EROOM">
           <p className="eroom-jauge__titre">EROOM · DEV</p>
           <p>
-            Page : <strong>{poidsPage > 0 ? formater(poidsPage) : "mesure en cours"}</strong>
+            Page : <strong>{poidsPage > 0 ? formaterPoids(poidsPage) : "mesure en cours"}</strong>
           </p>
           <DetailsRessources ressources={ressources} />
         </aside>
@@ -201,7 +196,8 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
       <aside className="eroom-jauge" aria-label="Mesure EROOM">
         <p className="eroom-jauge__titre">EROOM · diagnostic local (DEV)</p>
         <p>
-          Cette page : <strong>{poidsPage > 0 ? formater(poidsPage) : "mesure en cours"}</strong>
+          Cette page :{" "}
+          <strong>{poidsPage > 0 ? formaterPoids(poidsPage) : "mesure en cours"}</strong>
         </p>
         <p>
           Mesure indicative des ressources Vite; elle ne compte pas pour les paliers de production.
@@ -216,8 +212,8 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
       <aside className="eroom-jauge eroom-jauge--compact" aria-label="Mesure EROOM">
         <p className="eroom-jauge__titre">Mémoire · {palier}</p>
         <p>
-          Page : <strong>{poidsPage > 0 ? formater(poidsPage) : "mesure en cours"}</strong> ·
-          Session : <strong>{formater(cumul)}</strong> · {etat.pages + 1} page
+          Page : <strong>{poidsPage > 0 ? formaterPoids(poidsPage) : "mesure en cours"}</strong> ·
+          Session : <strong>{formaterPoids(cumul)}</strong> · {etat.pages + 1} page
           {etat.pages === 0 ? "" : "s"}
         </p>
         {erreur && (
@@ -234,10 +230,10 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     <aside className="eroom-jauge" aria-label="Mesure EROOM">
       <p className="eroom-jauge__titre">Mémoire · {palier}</p>
       <p>
-        Cette page : <strong>{poidsPage > 0 ? formater(poidsPage) : "mesure en cours"}</strong>
+        Cette page : <strong>{poidsPage > 0 ? formaterPoids(poidsPage) : "mesure en cours"}</strong>
       </p>
       <p>
-        Session : <strong>{formater(cumul)}</strong> · {etat.pages + 1} page
+        Session : <strong>{formaterPoids(cumul)}</strong> · {etat.pages + 1} page
         {etat.pages === 0 ? "" : "s"}
       </p>
       {erreur && (
