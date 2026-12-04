@@ -44,10 +44,10 @@ describe("Navigateur → front, curl → texte, API inchangée", () => {
     expect(res.headers.get("content-type")).toMatch(/^text\/html/);
   });
 
-  it("l'API reste en JSON, sans Vary, même pour curl", async () => {
+  it("l'API reste en JSON, sans Vary User-Agent, même pour curl", async () => {
     const res = await appAvecFront.request("/api/salles", { headers: CURL });
     expect(res.headers.get("content-type")).toMatch(/json/);
-    expect(res.headers.get("vary")).toBeNull();
+    expect(res.headers.get("vary") ?? "").not.toMatch(/user-agent/i);
   });
 
   it("même adresse que le site : une œuvre est /salle/<id>?oeuvre=<id>, pour les deux clients", async () => {

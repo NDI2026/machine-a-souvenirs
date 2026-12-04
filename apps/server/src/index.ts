@@ -12,7 +12,8 @@ if (process.env.NODE_ENV === "production") {
   const dist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
   const racine = relative(process.cwd(), dist) || ".";
 
-  app.use("/*", serveStatic({ root: racine }));
+  // precompressed : sert les .gz produits au build (scripts/precompresser-dist.mjs).
+  app.use("/*", serveStatic({ root: racine, precompressed: true }));
 }
 
 const serveur = serve({ fetch: app.fetch, port }, (info) => {

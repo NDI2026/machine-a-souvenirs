@@ -1,6 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
+import { compress } from "hono/compress";
 import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
 import { creerMachineMcp } from "@mas/mcp";
@@ -68,6 +69,8 @@ export function creerApp(deps: Partial<Dependances> = {}) {
   app.route("/", creerRoutesMcp(mcp, { urlPublique: config.urlPublique }));
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.
   app.route("/", terminal.routes);
+  // JSON compressé : le manifeste EROOM compte les données d'API en octets gzip.
+  app.use("/api/*", compress({ encoding: "gzip" }));
   app.route(
     "/api",
     creerRoutesApi(

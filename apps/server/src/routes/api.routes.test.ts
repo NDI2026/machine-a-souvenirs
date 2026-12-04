@@ -21,6 +21,13 @@ describe("API contenu", () => {
     expect(await res.json()).toHaveLength(7);
   });
 
+  it("compresse le JSON en gzip pour les navigateurs qui l'acceptent (poids EROOM)", async () => {
+    const res = await app.request("/api/salles", { headers: { "accept-encoding": "gzip" } });
+    expect(res.headers.get("content-encoding")).toBe("gzip");
+    const brut = await app.request("/api/salles");
+    expect(brut.headers.get("content-encoding")).toBeNull();
+  });
+
   it("renvoie une salle avec ses œuvres", async () => {
     const res = await app.request("/api/salles/espace");
     const salle = await lire(res);
