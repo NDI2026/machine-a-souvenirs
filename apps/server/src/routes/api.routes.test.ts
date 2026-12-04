@@ -157,6 +157,14 @@ describe("API session", () => {
       body: JSON.stringify({ poids: -1 }),
     });
     expect(second.status).toBe(400);
+    for (const numero of [0, 1.5, "1", -3]) {
+      const invalide = await app.request("/api/eroom/mesure", {
+        method: "POST",
+        headers: { cookie, "content-type": "application/json" },
+        body: JSON.stringify({ poids: 1_000, numero }),
+      });
+      expect(invalide.status).toBe(400);
+    }
 
     const sansSession = await app.request("/api/eroom/mesure", json({ poids: 1_000 }));
     expect(sansSession.status).toBe(401);

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { Hono } from "hono";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SEUIL_EROOM_OCTETS } from "@mas/core";
 import { LIMITES_PAR_DEFAUT } from "../models";
 import { creerSessionService } from "../services/session.service";
@@ -94,6 +94,77 @@ describe("pages EROOM", () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+
+  describe("poids retenu pour une page", () => {
+    const SALLES = Object.fromEntries(
+      museeService.listerSalles().map((salle) => [salle.id, { T0: 3_500_000, T1: 135_000 }]),
+    );
+    // Les gabarits T0/T1 sont relus à chaque requête : le dossier vit jusqu'à la fin du test.
+    const dossiers: string[] = [];
+    afterEach(() => {
+      for (const dossier of dossiers.splice(0)) rmSync(dossier, { recursive: true, force: true });
+    });
+
+    function monterParcours() {
+      const dossier = mkdtempSync(join(tmpdir(), "eroom-poids-"));
+      dossiers.push(dossier);
+      writeFileSync(
+        join(dossier, "eroom-manifest.json"),
+        JSON.stringify({ hub: { T0: 4_700_000, T1: 133_000 }, salle: SALLES }),
+      );
+      for (const fichier of ["index.html", "hub-lite.html", "salle.html", "salle-lite.html"]) {
+        writeFileSync(
+          join(dossier, fichier),
+          '<!doctype html><html lang="fr"><body></body></html>',
+        );
+      }
+      const sessions = creerSessionService({
+        sessions: new Map(),
+        genererId: () => "eroom-poids",
+        maintenant: Date.now,
+        limites: { ...LIMITES_PAR_DEFAUT },
+      });
+      const app = new Hono();
+      ajouterPagesEroom(app, sessions, museeService, dossier);
+      return { app, sessions, cookie: "sid=eroom-poids" };
+    }
+
+    it("numérote chaque page servie dans son HTML", async () => {
+      const { app, cookie } = monterParcours();
+      const hub = await (await app.request("/")).text();
+      expect(hub).toContain('data-eroom-palier="T0" data-eroom-numero="1"');
+      const salle = await (await app.request("/salle/zero", { headers: { cookie } })).text();
+      expect(salle).toContain('data-eroom-palier="T1" data-eroom-numero="2"');
+      const memoire = gunzipSync(
+        Buffer.from(await (await app.request("/memoire", { headers: { cookie } })).arrayBuffer()),
+      ).toString("utf8");
+      expect(memoire).toContain('data-eroom-numero="3"');
+    });
+
+    it("compte une page quittée avant la fin de ses téléchargements pour ses ressources nécessaires", async () => {
+      const { app, sessions, cookie } = monterParcours();
+      await app.request("/");
+      // Clic pendant le téléchargement de la scène : la page n'a vu passer que 550 Ko.
+      expect(sessions.mesurerEroom("eroom-poids", 550_000, 1)?.dernierPoids).toBe(4_700_000);
+      await app.request("/salle/zero", { headers: { cookie } });
+      expect(sessions.lireEroom("eroom-poids")).toMatchObject({ poidsTotal: 4_700_000, pages: 1 });
+    });
+
+    it("compte une page quittée sans mesure (balise perdue) avant de choisir la suivante", async () => {
+      const { app, sessions, cookie } = monterParcours();
+      await app.request("/");
+      const salle = await (await app.request("/salle/zero", { headers: { cookie } })).text();
+
+      expect(salle).toContain('data-eroom-palier="T1"');
+      expect(sessions.lireEroom("eroom-poids")).toMatchObject({
+        dernierPoids: 4_700_000,
+        poidsTotal: 4_700_000,
+        pages: 1,
+      });
+      // La balise tardive de la rotonde arrive après coup : elle ne compte pas deux fois.
+      expect(sessions.mesurerEroom("eroom-poids", 4_400_000, 1)?.pages).toBe(1);
+    });
   });
 
   describe("pages en erreur", () => {

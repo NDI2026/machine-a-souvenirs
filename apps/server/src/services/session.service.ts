@@ -6,8 +6,31 @@ export interface SessionService {
   creer(): Session;
   lire(id: string | undefined): Session | undefined;
   lireEroom(id: string | undefined): EtatEroom | undefined;
-  mesurerEroom(id: string | undefined, poids: number): EtatEroom | undefined;
-  definirPalierEroom(id: string | undefined, palier: PalierEroom): EtatEroom | undefined;
+  /**
+   * Enregistre le poids mesuré par la page `numero`. Le poids retenu n'est jamais inférieur
+   * aux ressources nécessaires à la page (un clic avant la fin d'un téléchargement ne fait pas
+   * maigrir la page). La mesure d'une page déjà close, ou d'une autre page, est ignorée.
+   */
+  mesurerEroom(id: string | undefined, poids: number, numero?: number): EtatEroom | undefined;
+  /** Clôt la page ouverte restée sans mesure (sortie sans JavaScript, balise perdue). */
+  cloturerPageEroom(id: string | undefined): EtatEroom | undefined;
+  /** Note la page servie (palier, poids nécessaire) et renvoie son numéro. */
+  ouvrirPageEroom(
+    id: string | undefined,
+    palier: PalierEroom,
+    poidsNecessaire: number,
+  ): number | undefined;
+}
+
+function enregistrer(session: Session, poids: number): EtatEroom {
+  session.pageOuverte = null;
+  session.eroom = {
+    dernierPoids: poids,
+    dernierPalier: session.eroom.dernierPalier,
+    poidsTotal: session.eroom.poidsTotal + poids,
+    pages: session.eroom.pages + 1,
+  };
+  return session.eroom;
 }
 
 const DUREE_SESSION_MS = DUREE_SESSION_SECONDES * 1000;
@@ -53,22 +76,32 @@ export function creerSessionService({
     lireEroom(id) {
       return this.lire(id)?.eroom;
     },
-    mesurerEroom(id, poids) {
+    mesurerEroom(id, poids, numero) {
       const session = this.lire(id);
       if (!session) return undefined;
-      session.eroom = {
-        dernierPoids: poids,
-        dernierPalier: session.eroom.dernierPalier,
-        poidsTotal: session.eroom.poidsTotal + poids,
-        pages: session.eroom.pages + 1,
-      };
-      return session.eroom;
+      const page = session.pageOuverte;
+      if (!page) {
+        // Aucune page servie par le serveur (client d'API) : la mesure fait foi.
+        // Sinon, la page est déjà close : une seconde mesure ne compte pas.
+        return session.pagesServies ? session.eroom : enregistrer(session, poids);
+      }
+      if (numero !== undefined && numero !== page.numero) return session.eroom;
+      return enregistrer(session, Math.max(poids, page.poidsNecessaire));
     },
-    definirPalierEroom(id, palier) {
+    cloturerPageEroom(id) {
       const session = this.lire(id);
       if (!session) return undefined;
+      const page = session.pageOuverte;
+      return page ? enregistrer(session, page.poidsNecessaire) : session.eroom;
+    },
+    ouvrirPageEroom(id, palier, poidsNecessaire) {
+      const session = this.lire(id);
+      if (!session) return undefined;
+      const numero = (session.pagesServies ?? 0) + 1;
+      session.pagesServies = numero;
+      session.pageOuverte = { numero, poidsNecessaire };
       session.eroom = { ...session.eroom, dernierPalier: palier };
-      return session.eroom;
+      return numero;
     },
   };
 }

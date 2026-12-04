@@ -14,9 +14,21 @@ export interface EtatEroom {
   pages: number;
 }
 
+/**
+ * Page EROOM servie et pas encore mesurée : son numéro (repris par la page dans sa mesure)
+ * et le poids compressé des ressources qu'elle nécessite, connu du serveur au moment du rendu.
+ */
+export interface PageEroomOuverte {
+  numero: number;
+  poidsNecessaire: number;
+}
+
 /** Session anonyme : un identifiant, une date et des mesures techniques de navigation. */
 export interface Session {
   id: string;
   creeeLe: number;
   eroom: EtatEroom;
+  /** Nombre de pages EROOM servies : le numéro de la prochaine page est `pagesServies + 1`. */
+  pagesServies?: number;
+  pageOuverte?: PageEroomOuverte | null;
 }

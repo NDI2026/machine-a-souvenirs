@@ -10,7 +10,7 @@ import {
 } from "@mas/core";
 import { creerPalette } from "@mas/core/ascii";
 import type { Salle } from "@mas/content";
-import { COOKIE_SESSION, DUREE_SESSION_SECONDES } from "../models";
+import { COOKIE_SESSION, DUREE_SESSION_SECONDES, type Session } from "../models";
 import type { MuseeService } from "../services/musee.service";
 import type { SessionService } from "../services/session.service";
 import { ecranAccueil, ecranOeuvre, ecranSalle } from "../terminal/services/ecrans.service";
@@ -133,17 +133,31 @@ function contenuPage(page: PageMusee, palier: PalierEroom, musee: MuseeService, 
   return `<h1>${echapper(salle.nom)}</h1><p>${echapper(salle.intro)}</p>${illustration(page.type, palier)}<p>${oeuvres.length} souvenirs à découvrir</p>${details}`;
 }
 
+/** Ce que la page affiche et renvoie du suivi de session : cumul, rang, numéro de page. */
+interface SuiviPage {
+  cumul: number;
+  pages: number;
+  numero: number;
+}
+
+function suiviDe(session: Session): SuiviPage {
+  return {
+    cumul: session.eroom.poidsTotal,
+    pages: session.eroom.pages + 1,
+    numero: (session.pagesServies ?? 0) + 1,
+  };
+}
+
 function htmlPage(
   page: PageMusee,
   palier: PalierEroom,
   musee: MuseeService,
   ctx: Contexte,
-  cumul: number,
-  pages: number,
+  suivi: SuiviPage,
 ): string {
   const titre = `${page.titre} · Machine à Souvenirs`;
   const titrePalier = LIBELLES[palier];
-  return `<!doctype html><html lang="fr" data-eroom-palier="${palier}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${echapper(titre)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>${STYLES}</style></head><body><main><header><a href="/">Machine à Souvenirs</a><a href="/memoire">Méthode EROOM</a></header><aside class="jauge" aria-label="Mesure EROOM"><strong>Mémoire · ${titrePalier} (${palier})</strong><span>Cette page : <span id="poids-page">mesure en cours</span> · Session : <span id="poids-session" data-precedent="${cumul}">${cumul} o</span> · ${pages} page(s) · seuil 20 Ko</span><span role="status" aria-live="polite"></span></aside>${contenuPage(page, palier, musee, ctx)}<nav aria-label="Navigation du musée"><a href="/">Retour à la rotonde</a><a href="/memoire">Comprendre le poids de page</a></nav></main><script>${SCRIPT}</script></body></html>`;
+  return `<!doctype html><html lang="fr" data-eroom-palier="${palier}" data-eroom-numero="${suivi.numero}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${echapper(titre)}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>${STYLES}</style></head><body><main><header><a href="/">Machine à Souvenirs</a><a href="/memoire">Méthode EROOM</a></header><aside class="jauge" aria-label="Mesure EROOM"><strong>Mémoire · ${titrePalier} (${palier})</strong><span>Cette page : <span id="poids-page">mesure en cours</span> · Session : <span id="poids-session" data-precedent="${suivi.cumul}">${suivi.cumul} o</span> · ${suivi.pages} page(s) · seuil 20 Ko</span><span role="status" aria-live="polite"></span></aside>${contenuPage(page, palier, musee, ctx)}<nav aria-label="Navigation du musée"><a href="/">Retour à la rotonde</a><a href="/memoire">Comprendre le poids de page</a></nav></main><script>${SCRIPT}</script></body></html>`;
 }
 
 function rendreCompresse(
@@ -151,40 +165,17 @@ function rendreCompresse(
   palier: PalierEroom,
   musee: MuseeService,
   ctx: Contexte,
-  cumulPrecedent: number,
-  pagesPrecedentes: number,
+  suivi: SuiviPage,
 ): RenduPage {
-  const html = htmlPage(
-    page,
-    palier,
-    musee,
-    ctx,
-    cumulPrecedent,
-    pagesPrecedentes + 1,
-  );
-  const corps = gzipSync(html);
+  const corps = gzipSync(htmlPage(page, palier, musee, ctx, suivi));
   return { corps, poids: corps.byteLength };
 }
 
-function poidsPage(
-  page: PageMusee,
-  palier: PalierEroom,
-  musee: MuseeService,
-  ctx: Contexte,
-  session: ReturnType<SessionService["lire"]>,
-): number {
-  return rendreCompresse(
-    page,
-    palier,
-    musee,
-    ctx,
-    session?.eroom.poidsTotal ?? 0,
-    session?.eroom.pages ?? 0,
-  ).poids;
-}
-
-function htmlPalierHtml(html: string, palier: PalierEroom): string {
-  return html.replace("<html lang=\"fr\">", `<html lang="fr" data-eroom-palier="${palier}">`);
+function htmlPalierHtml(html: string, palier: PalierEroom, numero: number): string {
+  return html.replace(
+    '<html lang="fr">',
+    `<html lang="fr" data-eroom-palier="${palier}" data-eroom-numero="${numero}">`,
+  );
 }
 
 export function ajouterPagesEroom(
@@ -210,6 +201,10 @@ export function ajouterPagesEroom(
       });
     }
 
+    // La page précédente restée sans mesure compte pour ses ressources nécessaires.
+    sessions.cloturerPageEroom(session.id);
+    const suivi = suiviDe(session);
+
     const url = new URL(c.req.url);
     const ctx: Contexte = { base: url.origin, palette: creerPalette(false) };
     const poids = page.type === "salle" ? manifeste.salle[pageId] : manifeste.hub;
@@ -221,7 +216,7 @@ export function ajouterPagesEroom(
           ? poids.T0
           : palier === "T1"
             ? poids.T1
-            : poidsPage(page, palier, musee, ctx, session),
+            : rendreCompresse(page, palier, musee, ctx, suivi).poids,
       ]),
     ) as Record<PalierEroom, number>;
 
@@ -253,25 +248,18 @@ export function ajouterPagesEroom(
             ? "salle-lite.html"
             : "hub-lite.html";
       const html = readFileSync(`${dossierDist}/${fichier}`, "utf8");
-      sessions.definirPalierEroom(session.id, palier);
+      sessions.ouvrirPageEroom(session.id, palier, poidsPaliers[palier]);
       c.header("Vary", "Cookie");
       c.header("Cache-Control", "private, no-store");
-      return c.html(htmlPalierHtml(html, palier));
+      return c.html(htmlPalierHtml(html, palier, suivi.numero));
     }
 
-    const rendu = rendreCompresse(
-      page,
-      palier,
-      musee,
-      ctx,
-      session.eroom.poidsTotal,
-      session.eroom.pages,
-    );
+    const rendu = rendreCompresse(page, palier, musee, ctx, suivi);
     if (rendu.poids > SEUIL_EROOM_OCTETS && palier === "T8") {
       console.error(`T8 dépasse le seuil EROOM (${pageId} : ${rendu.poids} o).`);
       return c.text("La page ASCII dépasse le seuil EROOM configuré.", 500);
     }
-    sessions.definirPalierEroom(session.id, palier);
+    sessions.ouvrirPageEroom(session.id, palier, rendu.poids);
     c.header("Vary", "Cookie");
     c.header("Content-Encoding", "gzip");
     c.header("Content-Type", "text/html; charset=utf-8");

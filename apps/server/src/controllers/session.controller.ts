@@ -4,7 +4,7 @@ import { COOKIE_SESSION, DUREE_SESSION_SECONDES } from "../models";
 import type { SessionService } from "../services/session.service";
 import type { EnvCorpsJson } from "../middlewares/corps-json.middleware";
 
-function estMesure(corps: unknown): corps is { poids: unknown } {
+function estMesure(corps: unknown): corps is { poids: unknown; numero?: unknown } {
   return typeof corps === "object" && corps !== null && "poids" in corps;
 }
 
@@ -42,10 +42,16 @@ export function creerSessionController(sessions: SessionService) {
       return c.json(etat);
     },
 
-    /** POST /api/eroom/mesure : enregistre le poids compressé de la page quittée. */
+    /**
+     * POST /api/eroom/mesure : enregistre le poids compressé de la page quittée.
+     * `numero` (facultatif) désigne la page mesurée, tel que le serveur l'a inscrit dans son HTML.
+     */
     mesurerEroom: (c: Context<EnvCorpsJson>) => {
       if (!estMesure(c.var.corps)) return c.json({ erreur: "Poids de page invalide" }, 400);
-      const { poids } = c.var.corps;
+      const { poids, numero } = c.var.corps;
+      if (numero !== undefined && !(Number.isSafeInteger(numero) && (numero as number) >= 1)) {
+        return c.json({ erreur: "Numéro de page invalide" }, 400);
+      }
       if (
         typeof poids !== "number" ||
         !Number.isFinite(poids) ||
@@ -54,7 +60,11 @@ export function creerSessionController(sessions: SessionService) {
       ) {
         return c.json({ erreur: "Poids de page invalide" }, 400);
       }
-      const etat = sessions.mesurerEroom(getCookie(c, COOKIE_SESSION), poids);
+      const etat = sessions.mesurerEroom(
+        getCookie(c, COOKIE_SESSION),
+        poids,
+        numero as number | undefined,
+      );
       if (!etat) return c.json({ erreur: "Pas de session" }, 401);
       return c.json(etat);
     },
