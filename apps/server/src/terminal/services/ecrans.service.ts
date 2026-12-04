@@ -68,18 +68,19 @@ export type Lien = [commande: Commande, description: string];
 const RETRAIT_COMMANDE = MARGE.length + 2;
 
 /**
- * Commandes à copier, alignées en colonne. Si une description ne tient pas à droite
- * de sa commande sur 80 colonnes (ou si la commande tient sur plusieurs lignes),
- * elle passe au-dessus.
+ * Commandes à copier, alignées en colonne, la description à droite. Si une seule ne tient
+ * pas ainsi sur 80 colonnes (ou tient sur plusieurs lignes), toutes les descriptions passent
+ * au-dessus de leur commande : un bloc garde une seule mise en page.
  */
 export function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
   const simples = liens.flatMap(([cmd]) => (typeof cmd === "string" ? [largeur(cmd)] : []));
   const colonne = Math.max(0, ...simples);
+  const enColonne = liens.every(
+    ([cmd, description]) =>
+      typeof cmd === "string" && largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES,
+  );
   return liens.flatMap(([cmd, description]) => {
-    if (
-      typeof cmd === "string" &&
-      largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES
-    ) {
+    if (enColonne && typeof cmd === "string") {
       return [
         `${MARGE}${completer(ctx.palette.succes(cmd), colonne)}  ${ctx.palette.attenue(description)}`,
       ];
