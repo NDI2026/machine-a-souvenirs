@@ -30,8 +30,9 @@ if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue)) {
   exit 2
 }
 
-function Lire([string]$Chemin) {
-  $lignes = & curl.exe -sL --max-time 10 -w "`n@@%{http_code} %{time_total} %{content_type}" "$Site$Chemin"
+function Lire([string]$Chemin, [string]$Formulaire = '') {
+  $poster = if ($Formulaire) { @('-d', $Formulaire) } else { @() }
+  $lignes = & curl.exe -sL --max-time 10 @poster -w "`n@@%{http_code} %{time_total} %{content_type}" "$Site$Chemin"
   $meta = ($lignes | Select-Object -Last 1) -replace '^@@', ''
   $corps = @($lignes | Select-Object -SkipLast 1)
   $parties = $meta.Split(' ', 3)
@@ -43,8 +44,9 @@ function Lire([string]$Chemin) {
   }
 }
 
-function Verifier([string]$Chemin, [string]$Attendu, [double]$SeuilRoute = $Seuil) {
-  $r = Lire $Chemin
+function Verifier([string]$Chemin, [string]$Attendu, [double]$SeuilRoute = $Seuil, [string]$Formulaire = '') {
+  $r = Lire $Chemin $Formulaire
+  $nom = if ($Formulaire) { "POST $Chemin ($Formulaire)" } else { $Chemin }
   $raisons = @()
   if ($r.Code -ne $Attendu) { $raisons += "HTTP $($r.Code) (attendu $Attendu)" }
   if ($r.Type -notlike 'text/plain*') { $raisons += "type « $($r.Type) »" }
@@ -59,15 +61,15 @@ function Verifier([string]$Chemin, [string]$Attendu, [double]$SeuilRoute = $Seui
   $script:Total++
   $temps = $r.Temps.ToString('0.000', $Invariant)
   if ($raisons.Count -eq 0) {
-    Write-Host ("OK    {0,7} s  {1,3} col  {2}" -f $temps, $max, $Chemin)
+    Write-Host ("OK    {0,7} s  {1,3} col  {2}" -f $temps, $max, $nom)
   } else {
     $script:Echecs++
-    Write-Host ("ÉCHEC {0,7} s  {1,3} col  {2} : {3}" -f $temps, $max, $Chemin, ($raisons -join ', ')) -ForegroundColor Red
+    Write-Host ("ÉCHEC {0,7} s  {1,3} col  {2} : {3}" -f $temps, $max, $nom, ($raisons -join ', ')) -ForegroundColor Red
   }
 }
 
-function CheminsCites([string[]]$Texte) {
-  ($Texte -join "`n" | Select-String -Pattern '/(salle|oeuvre)/[a-z0-9-]+' -AllMatches).Matches |
+function Cites([string[]]$Texte, [string]$Motif) {
+  ($Texte -join "`n" | Select-String -Pattern $Motif -AllMatches).Matches |
     ForEach-Object { $_.Value } | Sort-Object -Unique
 }
 
@@ -79,19 +81,24 @@ if ($accueil.Count -eq 0) {
   Write-Error "L'accueil ne répond pas (réseau, DNS ou anti-bot ?)"
   exit 1
 }
-$plan = (Lire '/plan?nocolor').Corps
-$salles = @(CheminsCites ($accueil + $plan) | Where-Object { $_ -like '/salle/*' })
-$pagesSalles = @()
-foreach ($salle in $salles) { $pagesSalles += (Lire "${salle}?nocolor").Corps }
-$oeuvres = @(CheminsCites ($accueil + $pagesSalles) | Where-Object { $_ -like '/oeuvre/*' })
+# Mêmes adresses que le site : les salles du plan, puis chaque œuvre (/salle/<id>?oeuvre=<id>).
+$salles = @(Cites $accueil '/salle/[a-z0-9-]+')
+$oeuvres = @()
+foreach ($salle in $salles) {
+  foreach ($oeuvre in @(Cites (Lire "${salle}?nocolor").Corps 'oeuvre=[a-z0-9-]+')) {
+    $oeuvres += "${salle}?$oeuvre"
+  }
+}
 
-foreach ($chemin in @('/', '/?nocolor', '/plan') + $salles + $oeuvres + @('/roulette', '/manette.sh')) {
+foreach ($chemin in @('/', '/?nocolor') + $salles + $oeuvres + @('/manette.sh')) {
   Verifier $chemin '200'
 }
-# L'animation dure environ 6 s : le défi demande moins de 8 s.
-Verifier '/roulette/live' '200' 8
-Verifier '/roulette/live/espace' '200' 8
+# L'animation dure environ 6 s : le jury coupe à 10 s.
+Verifier '/?roulette' '200' 8
+Verifier '/?roulette=espace' '200' 8
+Verifier '/' '200' $Seuil 'pari=espace'
 Verifier '/page-qui-n-existe-pas' '404'
+Verifier '/salle/espace?oeuvre=inconnue' '404'
 
 Write-Host ''
 Write-Host "$($script:Total - $script:Echecs) / $($script:Total) routes conformes."

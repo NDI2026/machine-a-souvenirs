@@ -5,11 +5,12 @@
 # Usage :  apps/server/scripts/verifier-curl.sh https://SITE
 #          SEUIL=0.8 apps/server/scripts/verifier-curl.sh https://SITE
 #
-# Pour chaque route (accueil, plan, salles et œuvres trouvées dans les pages,
-# manette, page inconnue), il contrôle :
-#   - le code HTTP (200, ou 404 pour la page inconnue) et le type text/plain ;
+# Mêmes adresses que le site : le hall (/), chaque salle et chaque œuvre
+# (/salle/<id>?oeuvre=<id>) trouvées dans les pages, la roulette (/?roulette,
+# POST /), la manette et des pages inconnues. Pour chacune, il contrôle :
+#   - le code HTTP (200, ou 404 pour une page inconnue) et le type text/plain ;
 #   - le temps total de la requête, sous SEUIL secondes (1 s par défaut),
-#     et sous 8 s pour l'animation /roulette/live ;
+#     et sous 8 s pour l'animation de la roulette (le jury coupe à 10 s) ;
 #   - chaque ligne, couleurs retirées : au plus 80 colonnes.
 #
 # Ticket CURL-12 : lancez-le depuis un autre réseau que le serveur, en partage
@@ -30,11 +31,19 @@ for locale in "${LC_ALL:-}" "${LANG:-}" C.UTF-8 en_US.UTF-8; do
   case "$locale" in *UTF-8* | *utf8*) export LC_ALL=$locale && break ;; esac
 done
 
-# $1 chemin, $2 code HTTP attendu, $3 seuil (SEUIL par défaut).
+# $1 chemin, $2 code HTTP attendu, $3 seuil (SEUIL par défaut),
+# $4 formulaire à poster (facultatif : sinon, GET).
 verifier() {
   local seuil=${3:-$SEUIL}
-  local reponse corps meta code temps type ligne large max=0 raisons=
-  reponse=$(curl -sL --max-time 10 \
+  local reponse corps meta code temps type ligne large max=0 raisons= nom=$1
+  local poster=
+  if [ -n "${4:-}" ]; then
+    poster="-d $4"
+    nom="POST $1 ($4)"
+  fi
+  # $poster sans guillemets : vide, il disparaît ; sinon « -d » et sa valeur, sans espace.
+  # shellcheck disable=SC2086
+  reponse=$(curl -sL --max-time 10 $poster \
     -w "$(printf '\n@@')%{http_code} %{time_total} %{content_type}" \
     "$SITE$1")
   corps=${reponse%$'\n'@@*}
@@ -59,16 +68,21 @@ FIN
 
   TOTAL=$((TOTAL + 1))
   if [ -z "$raisons" ]; then
-    printf 'OK    %6s s  %3s col  %s\n' "$temps" "$max" "$1"
+    printf 'OK    %6s s  %3s col  %s\n' "$temps" "$max" "$nom"
   else
     ECHECS=$((ECHECS + 1))
-    printf 'ÉCHEC %6s s  %3s col  %s :%s\n' "$temps" "$max" "$1" "$raisons"
+    printf 'ÉCHEC %6s s  %3s col  %s :%s\n' "$temps" "$max" "$nom" "$raisons"
   fi
 }
 
-# Chemins des salles et des œuvres cités dans un texte.
-chemins_cites() {
-  printf '%s\n' "$1" | grep -oE '/(salle|oeuvre)/[a-z0-9-]+' | sort -u
+# Salles citées dans un texte (le plan du hall).
+salles_citees() {
+  printf '%s\n' "$1" | grep -oE '/salle/[a-z0-9-]+' | sort -u
+}
+
+# Œuvres citées dans la page d'une salle : « oeuvre=<id> », en une ligne ou avec curl -G.
+oeuvres_citees() {
+  printf '%s\n' "$1" | grep -oE 'oeuvre=[a-z0-9-]+' | sort -u
 }
 
 if ! command -v curl >/dev/null 2>&1; then
@@ -83,20 +97,22 @@ if [ -z "$accueil" ]; then
   echo "ÉCHEC : l'accueil ne répond pas (réseau, DNS ou anti-bot ?)" >&2
   exit 1
 fi
-plan=$(curl -sL --max-time 10 "$SITE/plan?nocolor")
-salles=$(chemins_cites "$accueil$plan" | grep '^/salle/')
-pages_salles=
+salles=$(salles_citees "$accueil")
+oeuvres=
 for salle in $salles; do
-  pages_salles="$pages_salles$(curl -sL --max-time 10 "$SITE$salle?nocolor")"
+  for oeuvre in $(oeuvres_citees "$(curl -sL --max-time 10 "$SITE$salle?nocolor")"); do
+    oeuvres="$oeuvres $salle?$oeuvre"
+  done
 done
-oeuvres=$(chemins_cites "$accueil$pages_salles" | grep '^/oeuvre/')
 
-for chemin in / "/?nocolor" /plan $salles $oeuvres /roulette /manette.sh; do
+for chemin in / "/?nocolor" $salles $oeuvres /manette.sh; do
   verifier "$chemin" 200
 done
-verifier /roulette/live 200 8
-verifier /roulette/live/espace 200 8
+verifier "/?roulette" 200 8
+verifier "/?roulette=espace" 200 8
+verifier / 200 "$SEUIL" pari=espace
 verifier /page-qui-n-existe-pas 404
+verifier "/salle/espace?oeuvre=inconnue" 404
 
 echo
 echo "$((TOTAL - ECHECS)) / $TOTAL routes conformes."
