@@ -253,6 +253,36 @@ describe("Rotonde", () => {
       expect((autre.material as MeshStandardMaterial).emissiveIntensity).toBeLessThan(1);
     });
 
+    it("montre une main au survol d'une porte, et la retire en la quittant", async () => {
+      await afficher();
+      const porte = maquette.racine.getObjectByName("Lunette_espace")!;
+      const survoler = (object: Object3D) =>
+        rendu!.fireEvent(maquetteMontee(), "pointerMove", { object });
+
+      await survoler(porte);
+      expect(document.body.style.cursor).toBe("pointer");
+      await survoler(porte); // même porte : rien ne change
+      expect(document.body.style.cursor).toBe("pointer");
+
+      await survoler(maquette.corps);
+      expect(document.body.style.cursor).toBe("auto");
+
+      await survoler(porte);
+      await rendu!.fireEvent(maquetteMontee(), "pointerOut", {});
+      expect(document.body.style.cursor).toBe("auto");
+    });
+
+    it("ignore un clic ailleurs que sur une porte", async () => {
+      await afficher();
+
+      await rendu!.fireEvent(maquetteMontee(), "click", {
+        object: maquette.corps,
+        stopPropagation: () => undefined,
+      });
+
+      expect(onPorte).not.toHaveBeenCalled();
+    });
+
     it("pousse la porte cliquée, depuis la porte ou son médaillon", async () => {
       await afficher();
       const porte = maquette.racine.getObjectByName("Lunette_espace")!;
