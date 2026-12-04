@@ -8,7 +8,7 @@ import { fiche, normaliser, toutesLesOeuvres } from "../musee";
 const MOTS_VIDES = new Set(
   (
     "les des une est ete que qui pour par sur dans avec aux ses son sont pas plus ont " +
-    "elle il ils elles cette ces leur leurs etait vrai faux est-ce quoi quel quelle " +
+    "elle il ils elles cette ces leur leurs etait vrai faux est-ce quoi quel quelle tous tout toute " +
     "the and premier premiere grand grande fait faire recu recoit eu avoir annee"
   ).split(" "),
 );
