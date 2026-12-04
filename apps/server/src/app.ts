@@ -1,9 +1,8 @@
-import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
-import { creerMachineMcp } from "@mas/mcp";
 import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
@@ -11,7 +10,6 @@ import { creerSallesController } from "./controllers/salles.controller";
 import { creerSessionController } from "./controllers/session.controller";
 import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
-import { creerRoutesMcp } from "./routes/mcp.routes";
 import { museeService } from "./services/musee.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
@@ -39,7 +37,6 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     maintenant: Date.now,
     urlPublique: process.env.PUBLIC_URL,
     jetonAdmin: process.env.ADMIN_TOKEN,
-    secretMcp: process.env.MCP_SECRET?.trim() || randomBytes(32).toString("hex"),
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
   };
@@ -56,16 +53,7 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     ...(config.dormir ? { dormir: config.dormir } : {}),
   });
 
-  // Serveur MCP (défi « IA qu'à demander ») : les assistants IA lisent le même musée.
-  const mcp = creerMachineMcp({
-    musee: museeService,
-    rng: config.rng,
-    secret: config.secretMcp ?? randomBytes(32).toString("hex"),
-    maintenant: config.maintenant,
-  });
-
   const app = new Hono();
-  app.route("/", creerRoutesMcp(mcp, { urlPublique: config.urlPublique }));
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.
   app.route("/", terminal.routes);
   app.route(
