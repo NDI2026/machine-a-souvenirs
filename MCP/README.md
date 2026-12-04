@@ -37,7 +37,7 @@ curl ──────HTTP──▶ https://SITE/ (texte)                      
 Chaque tool exploite quelque chose que **seul notre musée** possède : des œuvres réelles, futures ou
 corrompues ; Fortuna et son quiz ; la roulette.
 
-### 🔎 `verifier_un_souvenir` · le musée comme détecteur d'intox *(lecture)*
+### 🔎 `verifier_un_souvenir` · le musée comme détecteur d'intox _(lecture)_
 
 > « Vérifie une affirmation sur une réussite de l'Humanité (2006-2046) auprès des archives du musée.
 > Dit si c'est RÉEL, un SOUVENIR DU FUTUR (spéculation) ou une ARCHIVE CORROMPUE (fiction). »
@@ -50,7 +50,7 @@ corrompues ; Fortuna et son quiz ; la roulette.
   apprend à l'IA à **ne pas présenter une fiction comme un fait**. Le verdict est structuré
   (`statut: "corrompu"`), pas laissé à son interprétation.
 
-### 🎰 `affronter_fortuna` · l'IA passe l'examen de la croupière *(action)*
+### 🎰 `affronter_fortuna` · l'IA passe l'examen de la croupière _(action)_
 
 > « Passe l'épreuve de Fortuna sur une œuvre : obtiens une question, puis réponds. Une bonne
 > réponse lance la vraie roulette du musée et ouvre une salle. »
@@ -67,13 +67,13 @@ corrompues ; Fortuna et son quiz ; la roulette.
   meilleure mémoire ? »). Elle ne peut pas tricher : la réponse n'est jamais dans le contexte,
   et le jeton empêche de rejouer la même question.
 
-### 🕰️ `ma_vie_en_souvenirs` · la machine à remonter *votre* temps *(lecture personnalisée)*
+### 🕰️ `ma_vie_en_souvenirs` · la machine à remonter _votre_ temps _(lecture personnalisée)_
 
 > « Donne l'année de naissance du visiteur (et, s'il le veut, ses centres d'intérêt) : la machine
 > raconte sa vie à travers les réussites de l'Humanité, de 2006 à 2046, âge par âge. »
 
 - **Entrée** : `{ naissance: number, interets?: ("planete" | "espace" | "mobilite" | "numerique"
-  | "societe" | "loisirs")[] }`. Aucune donnée personnelle conservée : rien n'est stocké.
+| "societe" | "loisirs")[] }`. Aucune donnée personnelle conservée : rien n'est stocké.
 - **Ce qu'il fait** : il range les œuvres du musée sur la vie du visiteur.
   - « Vous aviez 12 ans quand l'humanité a photographié son premier trou noir (2019, RÉEL). »
   - « Vous aurez 41 ans à l'ouverture de la première centrale à fusion (2041, SOUVENIR DU FUTUR). »
@@ -90,14 +90,14 @@ corrompues ; Fortuna et son quiz ; la roulette.
 
 ## 3. Sécurité (bonus du défi)
 
-| Risque | Parade |
-|---|---|
-| Entrées malformées ou énormes | Schémas zod stricts sur chaque tool, limites de taille (déjà en place côté API) |
+| Risque                                     | Parade                                                                                                                           |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Entrées malformées ou énormes              | Schémas zod stricts sur chaque tool, limites de taille (déjà en place côté API)                                                  |
 | Injection de prompt via le contenu renvoyé | Contenu des œuvres renvoyé en `structuredContent`, balisé comme données, jamais comme instructions ; descriptions de tools fixes |
-| L'IA qui modifie le site | Aucun tool d'écriture au catalogue : la seule action est un lancer de roulette, borné comme sur le site |
-| Triche ou abus de la roulette | Réponse jamais exposée, jeton HMAC à usage unique, même limite de débit que les lancers |
-| Données personnelles | L'année de naissance sert au calcul et n'est jamais stockée ni journalisée |
-| Fiction prise pour un fait | Statut `corrompu` explicite et `avertissement` dans la sortie de `verifier_un_souvenir` |
+| L'IA qui modifie le site                   | Aucun tool d'écriture au catalogue : la seule action est un lancer de roulette, borné comme sur le site                          |
+| Triche ou abus de la roulette              | Réponse jamais exposée, jeton HMAC à usage unique, même limite de débit que les lancers                                          |
+| Données personnelles                       | L'année de naissance sert au calcul et n'est jamais stockée ni journalisée                                                       |
+| Fiction prise pour un fait                 | Statut `corrompu` explicite et `avertissement` dans la sortie de `verifier_un_souvenir`                                          |
 
 ---
 
@@ -105,15 +105,15 @@ corrompues ; Fortuna et son quiz ; la roulette.
 
 Ce que le jury attend, et où le trouver :
 
-| Attendu du défi | Notre livrable |
-|---|---|
-| Serveur MCP branché sur le site | `https://SITE/mcp` : monté dans `apps/server`, mêmes services que le site |
+| Attendu du défi                    | Notre livrable                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Serveur MCP branché sur le site    | `https://SITE/mcp` : monté dans `apps/server`, mêmes services que le site                                      |
 | ≥ 3 tools utiles, dont un qui agit | `verifier_un_souvenir` (lit), `affronter_fortuna` (agit : roulette), `ma_vie_en_souvenirs` (lit, personnalisé) |
-| Noms et descriptions clairs | En français, une phrase « quand m'appeler », schémas d'entrée et de sortie documentés |
-| README pour brancher un client | Ce fichier, section « Brancher » ci-dessous |
-| Bonus HTTP en ligne | Streamable HTTP sur Heroku |
-| Bonus sécurité | Section 3 |
-| Bonus drôle | L'IA qui passe l'examen de Fortuna ; le détecteur d'archives corrompues ; votre vie racontée par le musée |
+| Noms et descriptions clairs        | En français, une phrase « quand m'appeler », schémas d'entrée et de sortie documentés                          |
+| README pour brancher un client     | Ce fichier, section « Brancher » ci-dessous                                                                    |
+| Bonus HTTP en ligne                | Streamable HTTP sur Heroku                                                                                     |
+| Bonus sécurité                     | Section 3                                                                                                      |
+| Bonus drôle                        | L'IA qui passe l'examen de Fortuna ; le détecteur d'archives corrompues ; votre vie racontée par le musée      |
 
 ### Arborescence prévue
 
