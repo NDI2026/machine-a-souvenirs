@@ -136,7 +136,7 @@ Avant le gel : vérification avec Lighthouse, axe DevTools et une navigation com
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| POST | `/api/session` | Crée une session anonyme (cookie `sid`), un pseudo et 100 Chronos |
+| POST | `/api/session` | Crée une session anonyme (cookie `sid`) et 100 Chronos, sans pseudo |
 | GET | `/api/me` | Solde, cartes, salles visitées, palier mémoire |
 | GET | `/api/salles`, `/api/salles/:id`, `/api/oeuvres/:id` | Contenu |
 | POST | `/api/roulette` | `{ mise, pari }` → `{ case, gain, solde }` |
