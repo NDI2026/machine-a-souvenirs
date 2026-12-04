@@ -1,5 +1,7 @@
 > ℹ️ **Le projet s'appelle désormais « Machine à Souvenirs »** (dépôt `machine-a-souvenirs`). Ces specs ont été écrites sous le nom de travail « Musée 2046 » : lisez l'un pour l'autre.
 
+> 🧱 Les maquettes Blender (rotonde, salle, Fortuna) vivent dans le dépôt [`machine-a-souvenirs-blender`](https://github.com/NDI2026/machine-a-souvenirs-blender), cloné à côté de celui-ci.
+
 # MUSÉE 2046 · « Faites vos jeux, le futur est en jeu »
 
 > Plan d'attaque de la Nuit de l'Info 2026. Ce fichier sert d'index et regroupe les décisions communes.
