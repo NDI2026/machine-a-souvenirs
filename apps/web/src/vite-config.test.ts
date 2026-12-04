@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Plugin, UserConfig } from "vite";
 import config from "../vite.config";
-import configLite from "../vite.lite.config";
 
 type Requete = { url?: string; headers: Record<string, string> };
 type Middleware = (req: Requete, res: Reponse, next: () => void) => unknown;
@@ -50,16 +49,6 @@ describe("config Vite", () => {
 
     expect(c.build!.rollupOptions!.input).toEqual({ hub: "index.html", salle: "salle.html" });
     expect(c.server!.proxy).toEqual({ "/api": "http://localhost:3000" });
-  });
-
-  it("construit les pages légères EROOM à part, sans effacer le build principal", () => {
-    const c = configLite as UserConfig;
-
-    expect(c.build!.rollupOptions!.input).toEqual({
-      hubLite: "hub-lite.html",
-      salleLite: "salle-lite.html",
-    });
-    expect(c.build).toMatchObject({ emptyOutDir: false, manifest: ".vite/manifest-lite.json" });
   });
 
   describe("routes des salles (dev)", () => {

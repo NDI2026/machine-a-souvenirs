@@ -1,4 +1,5 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { CONTENU_BRUT } from "@mas/content";
@@ -21,7 +22,6 @@ import { creerQuestionnaireService } from "./services/questionnaire.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
-import { ajouterPagesEroom } from "./eroom/pages";
 import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
@@ -106,8 +106,12 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     ),
   );
   if (process.env.NODE_ENV === "production") {
-    const dist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
-    ajouterPagesEroom(app, sessions, museeService, dist);
+    // Les salles partagent une seule page du build (salle.html) ; le reste est servi en statique (index.ts).
+    const pageSalle = readFileSync(
+      fileURLToPath(new URL("../../web/dist/salle.html", import.meta.url)),
+      "utf8",
+    );
+    app.get("/salle/:id", (c) => c.html(pageSalle));
   }
   app.notFound(terminal.introuvable);
   // Filet de sécurité : une exception ne fait jamais tomber le serveur ni ne fuit de pile d'appels.

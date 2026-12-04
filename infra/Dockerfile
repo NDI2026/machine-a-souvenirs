@@ -12,8 +12,7 @@ COPY packages/content/package.json packages/content/tsconfig.json packages/conte
 COPY packages/core/package.json packages/core/tsconfig.json packages/core/
 COPY apps/server/package.json apps/server/tsconfig.json apps/server/
 COPY MCP/package.json MCP/tsconfig.json MCP/
-COPY apps/web/package.json apps/web/tsconfig.json apps/web/index.html apps/web/salle.html apps/web/hub-lite.html apps/web/salle-lite.html apps/web/vite.config.ts apps/web/vite.lite.config.ts apps/web/
-COPY scripts/eroom-manifest.mjs scripts/
+COPY apps/web/package.json apps/web/tsconfig.json apps/web/index.html apps/web/salle.html apps/web/vite.config.ts apps/web/
 RUN npm ci --ignore-scripts
 
 # 2. Sources et contenu, dossier par dossier
