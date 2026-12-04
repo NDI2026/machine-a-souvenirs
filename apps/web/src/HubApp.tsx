@@ -5,6 +5,7 @@ import { api } from "./api";
 import { Intro, REPLIQUES_INTRO } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
+import { EroomMeter, naviguerAvecEroom } from "./eroom/EroomMeter";
 import { urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
 import { HubCanvas, type EtapeIntro, type Lancer } from "./scenes/Hub";
@@ -39,7 +40,7 @@ interface Tirage {
   nom: string;
 }
 
-const allerA = (url: string) => window.location.assign(url);
+const allerA = (url: string) => naviguerAvecEroom(url);
 
 interface Props {
   /** Change de page (injectable pour les tests) : par défaut, location.assign. */
@@ -179,6 +180,7 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
               <span className="marque__nom">Machine à Souvenirs</span>
             </span>
           </header>
+          <EroomMeter />
 
           <main className="hub-ui">
             <div className="hub-jeu">

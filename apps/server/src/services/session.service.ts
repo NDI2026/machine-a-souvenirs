@@ -1,9 +1,13 @@
 import type { Dependances } from "../models/dependances.model";
-import { DUREE_SESSION_SECONDES, type Session } from "../models/session.model";
+import type { PalierEroom } from "@mas/core";
+import { DUREE_SESSION_SECONDES, type EtatEroom, type Session } from "../models/session.model";
 
 export interface SessionService {
   creer(): Session;
   lire(id: string | undefined): Session | undefined;
+  lireEroom(id: string | undefined): EtatEroom | undefined;
+  mesurerEroom(id: string | undefined, poids: number): EtatEroom | undefined;
+  definirPalierEroom(id: string | undefined, palier: PalierEroom): EtatEroom | undefined;
 }
 
 const DUREE_SESSION_MS = DUREE_SESSION_SECONDES * 1000;
@@ -35,6 +39,7 @@ export function creerSessionService({
       const session: Session = {
         id: genererId(),
         creeeLe: maintenant(),
+        eroom: { dernierPoids: null, dernierPalier: null, poidsTotal: 0, pages: 0 },
       };
       sessions.set(session.id, session);
       return session;
@@ -44,6 +49,26 @@ export function creerSessionService({
       if (!session || !expiree(session)) return session;
       sessions.delete(session.id);
       return undefined;
+    },
+    lireEroom(id) {
+      return this.lire(id)?.eroom;
+    },
+    mesurerEroom(id, poids) {
+      const session = this.lire(id);
+      if (!session) return undefined;
+      session.eroom = {
+        dernierPoids: poids,
+        dernierPalier: session.eroom.dernierPalier,
+        poidsTotal: session.eroom.poidsTotal + poids,
+        pages: session.eroom.pages + 1,
+      };
+      return session.eroom;
+    },
+    definirPalierEroom(id, palier) {
+      const session = this.lire(id);
+      if (!session) return undefined;
+      session.eroom = { ...session.eroom, dernierPalier: palier };
+      return session.eroom;
     },
   };
 }
