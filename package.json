@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "models:optimize": "node scripts/optimize-models.mjs",
     "scenes:export": "node scripts/export-scenes.mjs",
-    "mcp:stdio": "npm run stdio -w @mas/mcp"
+    "mcp:stdio": "npm run stdio -w @mas/mcp",
+    "questions:generer": "tsx --env-file-if-exists=.env scripts/generer-questions.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
