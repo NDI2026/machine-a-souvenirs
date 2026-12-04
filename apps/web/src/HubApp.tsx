@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Salle } from "@mas/content";
 import { probabilite } from "@mas/core/roulette";
 import { api } from "./api";
+import { FortunaPanel, useQuestionDeRetour } from "./components/FortunaPanel";
 import { Intro } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
@@ -62,6 +63,8 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
   const minuteur = useRef<number | undefined>(undefined);
   const compteur = useRef(0);
   const animationsReduites = usePrefersReducedMotion();
+  // Défi All in : au retour d'une salle, Fortuna pose sa question (non bloquante)
+  const questionDeRetour = useQuestionDeRetour();
 
   useEffect(() => {
     api
@@ -162,6 +165,8 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
             Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.
           </p>
         </div>
+
+        {questionDeRetour && !enCours && !tirage && <FortunaPanel question={questionDeRetour} />}
 
         {tirage && (
           <article className="cartel cartel--tirage" aria-labelledby="tirage-titre">

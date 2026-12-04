@@ -54,6 +54,7 @@ describe("HubApp", () => {
     scene.props = null;
     sessionStorage.setItem("mas:entree", "1");
     vi.spyOn(api, "salles").mockResolvedValue(SALLES);
+    vi.spyOn(api, "sortie").mockResolvedValue(null);
   });
 
   afterEach(() => {
@@ -286,6 +287,46 @@ describe("HubApp", () => {
 
       expect(annonce()).toBe("La roue est coincée… réessayez.");
       expect(boutonLancer().disabled).toBe(false);
+    });
+  });
+
+  describe("Fortuna (défi All in)", () => {
+    const QUESTION = {
+      salleId: "espace",
+      nomSalle: "L'Espace",
+      question: "Qu'a observé le télescope James Webb ?",
+      oeuvres: [],
+    };
+
+    it("sans salle quittée, pas de question", async () => {
+      await afficher();
+
+      expect(api.sortie).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("region", { name: /James Webb/ })).toBeNull();
+    });
+
+    it("au retour d'une salle, pose la question sans bloquer la roue", async () => {
+      vi.spyOn(api, "sortie").mockResolvedValue(QUESTION);
+      await afficher();
+
+      expect(screen.getByRole("region", { name: QUESTION.question })).toBeTruthy();
+      expect(boutonLancer().disabled).toBe(false);
+    });
+
+    it("relancer sans répondre : la roue tourne normalement, sans reproche", async () => {
+      vi.spyOn(api, "sortie").mockResolvedValue(QUESTION);
+      vi.spyOn(api, "roulette").mockResolvedValue({ case: 3, salle: "planete", nom: "La Planète" });
+      const repondre = vi.spyOn(api, "repondre");
+      await afficher();
+
+      fireEvent.click(boutonLancer());
+      await terminerPromesses();
+
+      expect(annonce()).toBe("Rien ne va plus…");
+      expect(screen.queryByRole("region", { name: QUESTION.question })).toBeNull();
+      expect(repondre).not.toHaveBeenCalled();
+      act(() => arreterLaRoue());
+      expect(annonce()).toBe("La bille s'arrête : La Planète.");
     });
   });
 });
