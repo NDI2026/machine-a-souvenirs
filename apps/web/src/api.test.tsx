@@ -36,6 +36,27 @@ describe("api", () => {
     expect(fetchSimule).toHaveBeenCalledWith("/api/me", undefined);
   });
 
+  it("demande les questions de sortie d'une salle", async () => {
+    const fetchSimule = simulerFetch({ questions: [] });
+
+    await expect(api.questionnaire("a b")).resolves.toEqual({ questions: [] });
+    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/a%20b/questionnaire", undefined);
+  });
+
+  it("envoie les réponses libres pour vérification", async () => {
+    const fetchSimule = simulerFetch({ resultats: [] });
+    const reponses = [{ id: "a#0", texte: "huit" }];
+
+    await expect(api.verifierQuestionnaire("espace", reponses)).resolves.toEqual({
+      resultats: [],
+    });
+    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/espace/questionnaire", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reponses }),
+    });
+  });
+
   it("lance la roulette avec un POST", async () => {
     const tirage = { case: 7, salle: "espace", nom: "L'Espace" };
     const fetchSimule = simulerFetch(tirage);
