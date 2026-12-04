@@ -2,6 +2,8 @@
 Rendus de contrôle de Musée3D_v2.blend.
 
   Blender -b Musée3D_v2.blend --python scripts/rendus.py -- <dossier_sortie> [qualite]
+
+<dossier_sortie> est relatif au dossier du .blend et doit y rester.
 """
 
 import json
@@ -11,8 +13,19 @@ import sys
 
 import bpy
 
+BASE = os.path.realpath(os.path.dirname(bpy.data.filepath))
+
+
+def dossier_sortie(demande):
+    """Résout le dossier de sortie et refuse tout chemin qui sort de BASE."""
+    chemin = os.path.realpath(os.path.join(BASE, demande))
+    if not chemin.startswith(BASE + os.sep):
+        sys.exit(f"Dossier de sortie hors du projet refusé : {demande}")
+    return chemin
+
+
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-SORTIE = args[0] if args else os.path.join(os.path.dirname(bpy.data.filepath), "rendus")
+SORTIE = dossier_sortie(args[0] if args else "rendus")
 ECH = int(args[1]) if len(args) > 1 else 32
 os.makedirs(SORTIE, exist_ok=True)
 M = bpy.data.materials

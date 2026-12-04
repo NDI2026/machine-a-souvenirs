@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { EtapeIntro } from "../scenes/Hub";
+import type { EtapeIntro } from "../logic/intro";
 
 /** Ce que Fortuna dit au visiteur qui arrive (une réplique par clic). */
 export const REPLIQUES_INTRO = [
@@ -12,6 +12,7 @@ export const REPLIQUES_INTRO = [
 const VITESSE = 48;
 
 interface Props {
+  /** Étape en cours : vol d'arrivée (carton-titre), accueil (dialogue) ou sortie */
   etape: EtapeIntro;
   ligne: number;
   animationsReduites: boolean;
@@ -23,7 +24,7 @@ interface Props {
  * Habillage de l'intro par-dessus la scène : bandes cinéma, carton-titre pendant le vol de la
  * caméra, puis la boîte de dialogue de Fortuna.
  */
-export function Intro({ etape, ligne, animationsReduites, onSuivant, onPasser }: Props) {
+export function Intro({ etape, ligne, animationsReduites, onSuivant, onPasser }: Readonly<Props>) {
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") onPasser();
@@ -33,7 +34,12 @@ export function Intro({ etape, ligne, animationsReduites, onSuivant, onPasser }:
   }, [onPasser]);
 
   return (
-    <div className={`intro intro--${etape}`}>
+    <div
+      className={`intro intro--${etape}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bienvenue à la Machine à Souvenirs"
+    >
       <div className="intro__bande intro__bande--haut" aria-hidden="true" />
       <div className="intro__bande intro__bande--bas" aria-hidden="true" />
 
@@ -66,7 +72,7 @@ function Dialogue({
   ligne,
   animationsReduites,
   onSuivant,
-}: Pick<Props, "ligne" | "animationsReduites" | "onSuivant">) {
+}: Readonly<Pick<Props, "ligne" | "animationsReduites" | "onSuivant">>) {
   const texte = REPLIQUES_INTRO[ligne] ?? "";
   const [visibles, setVisibles] = useState(animationsReduites ? texte.length : 0);
   const bouton = useRef<HTMLButtonElement>(null);

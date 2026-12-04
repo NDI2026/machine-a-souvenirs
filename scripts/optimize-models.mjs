@@ -2,7 +2,10 @@
 // Compression meshopt (décodeur intégré à three : aucun fichier externe à charger) + textures webp.
 import { execFileSync } from "node:child_process";
 import { readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+
+// npx installé à côté du node qui exécute ce script : chemin absolu, pas de recherche dans le PATH.
+const NPX = join(dirname(process.execPath), "npx");
 
 const SOURCE = "assets-src/models";
 const CIBLE = "apps/web/public/models";
@@ -17,7 +20,7 @@ for (const fichier of fichiers) {
   const entree = join(SOURCE, fichier);
   const sortie = join(CIBLE, fichier);
   execFileSync(
-    "npx",
+    NPX,
     [
       "--yes",
       "@gltf-transform/cli",

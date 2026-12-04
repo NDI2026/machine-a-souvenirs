@@ -11,7 +11,6 @@ import {
 import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import {
-  CatmullRomCurve3,
   MathUtils,
   PerspectiveCamera,
   Quaternion,
@@ -26,6 +25,17 @@ import {
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { PAS, etatBille, lisser, planifierLancer, type PlanLancer } from "@mas/core/roulette";
 import { curseur } from "../components/hooks";
+import {
+  ARRIVEE,
+  hochement,
+  planAccueil,
+  presenceFortuna,
+  salut,
+  suivreTrajet,
+  trajetSortie,
+  type EtapeIntro,
+  type Trajet,
+} from "../logic/intro";
 import { ANGLES_PORTES, poseVersPorte, type Pose } from "../logic/salles";
 import { ancrerSpots, lumiere, materiauxPropres, preparerMaquette, trouver } from "./gltf";
 
@@ -41,27 +51,7 @@ const ROTATION_REPOS = 0.12; // rad/s quand personne ne joue
 const POSE_ENTREE: Pose = { position: [0, 1.7, 9.2], cible: [0, 1.55, 0] };
 const POSE_PLONGEE: Pose = { position: [0, 6.4, 6.6], cible: [0, 0, -0.6] };
 
-/** Intro : vol d'arrivée de la caméra, accueil par Fortuna, puis elle s'efface. */
-export type EtapeIntro = "arrivee" | "accueil" | "sortie";
-
-const v = (x: number, y: number, z: number) => new Vector3(x, y, z);
-const courbe = (points: Vector3[]) => new CatmullRomCurve3(points, false, "centripetal");
-/** Du ciel étoilé de la coupole, la caméra plonge en tournant autour de la roue jusqu'à Fortuna. */
-const ARRIVEE = {
-  duree: 8,
-  positions: courbe([
-    v(2.2, 7.6, 2.6),
-    v(6.4, 5.6, 1.2),
-    v(7.2, 3.6, 6.2),
-    v(3.2, 2.3, 9.4),
-    v(-0.75, 1.62, 6.95),
-  ]),
-  cibles: courbe([v(0, 17, -3), v(0, 7, 0), v(0, 0.6, 0), v(0, 1.2, 3.5), v(-0.25, 1.2, 5)]),
-};
-const SORTIE = 3.2;
-/** Cadrage de l'accueil : buste et visage de Fortuna au-dessus de la boîte de dialogue. */
-const CADRAGE = v(-0.25, 1.2, 5);
-const lisse = (u: number) => u * u * u * (u * (u * 6 - 15) + 10);
+export type { EtapeIntro } from "../logic/intro";
 
 export interface Lancer {
   /** Case tirée par le serveur */
@@ -173,7 +163,7 @@ interface Fortuna {
   centre: Vector3;
 }
 
-interface Rotonde {
+interface MaquetteHub {
   rotor: Object3D;
   bille: Object3D;
   portes: Porte[];
@@ -229,7 +219,7 @@ function tournerOs(os: Object3D, repos: Quaternion, rotationMonde: Quaternion, k
   os.quaternion.slerp(qTmp, k);
 }
 
-function preparerRotonde(scene: Object3D): Rotonde {
+function preparerRotonde(scene: Object3D): MaquetteHub {
   preparerMaquette(scene);
   ancrerSpots(scene);
   // Les 8 lumières des pilastres coûtent cher pour peu d'effet : l'environnement les remplace.
@@ -269,7 +259,8 @@ function preparerRotonde(scene: Object3D): Rotonde {
   };
 }
 
-function Rotonde({
+/** Contenu de la rotonde : maquette, roue, portes et Fortuna (exporté pour les tests de scène). */
+export function Rotonde({
   lancer,
   designee,
   animationsReduites,
@@ -286,7 +277,7 @@ function Rotonde({
 
   // préparée une seule fois par maquette (useMemo peut s'exécuter deux fois en StrictMode)
   const maquette = useMemo(
-    () => (scene.userData.hub ??= preparerRotonde(scene)) as Rotonde,
+    () => (scene.userData.hub ??= preparerRotonde(scene)) as MaquetteHub,
     [scene],
   );
 
@@ -299,7 +290,12 @@ function Rotonde({
   const tmp = useMemo(() => new Vector3(), []);
   const viseFortuna = useMemo(() => new Vector3(), []);
   // étape d'intro en cours, depuis quand, et trajet de sortie (calculé au départ de la caméra)
-  const etape = useRef<{ nom: EtapeIntro | null; debut: number; trajet?: typeof ARRIVEE }>({
+  const etape = useRef<{
+    nom: EtapeIntro | null;
+    debut: number;
+    trajet?: Trajet;
+    signale?: boolean;
+  }>({
     nom: null,
     debut: 0,
   });
@@ -315,8 +311,10 @@ function Rotonde({
     poseCible.current = designee ? poseVersPorte(designee) : poseCible.current;
   }, [designee]);
 
-  useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime;
+  // temps de la scène : somme des pas d'image (déterministe, pilotable en test)
+  const horloge = useRef(0);
+  useFrame((_, dt) => {
+    const t = (horloge.current += dt);
     const r = roue.current;
 
     // 1. Nouveau lancer : on planifie depuis la position actuelle
@@ -392,15 +390,7 @@ function Rotonde({
       parole.current.ligne = -1; // le salut part quand l'accueil commence
       if (intro === "sortie") {
         // elle s'efface pendant que la caméra recule jusqu'à l'entrée de la rotonde
-        etape.current.trajet = {
-          duree: SORTIE,
-          positions: courbe([
-            camera.position.clone(),
-            v(-2.6, 2.6, 9.6),
-            v(...POSE_ENTREE.position),
-          ]),
-          cibles: courbe([regard.clone(), v(0, 1.5, 2.5), v(...POSE_ENTREE.cible)]),
-        };
+        etape.current.trajet = trajetSortie(camera.position, regard, POSE_ENTREE);
         for (const m of maquette.fortuna?.materiaux ?? []) m.transparent = true;
       }
     }
@@ -408,25 +398,13 @@ function Rotonde({
     const ctl0 = controles.current;
     if (intro) {
       if (ctl0) ctl0.enabled = false;
-      const trajet = intro === "sortie" ? etape.current.trajet! : ARRIVEE;
       if (intro === "accueil") {
-        // plan rapproché qui respire, et avance doucement vers elle
-        const avance = Math.min(dansIntro / 16, 1) * 0.35;
-        camera.position
-          .copy(ARRIVEE.positions.getPoint(1))
-          .lerp(CADRAGE, avance / ARRIVEE.positions.getPoint(1).distanceTo(CADRAGE));
-        if (!animationsReduites) {
-          camera.position.x += Math.sin(t * 0.4) * 0.05;
-          camera.position.y += Math.sin(t * 0.55) * 0.025;
-        }
-        regard.copy(CADRAGE);
+        planAccueil(dansIntro, t, animationsReduites, camera.position, regard);
       } else {
-        const u = animationsReduites ? 1 : Math.min(dansIntro / trajet.duree, 1);
-        const k = lisse(u);
-        camera.position.copy(trajet.positions.getPoint(k));
-        regard.copy(trajet.cibles.getPoint(k));
-        if (u >= 1 && etape.current.debut >= 0) {
-          etape.current.debut = -Infinity; // signalé une seule fois
+        const trajet = intro === "sortie" ? etape.current.trajet! : ARRIVEE;
+        const fini = suivreTrajet(trajet, dansIntro, animationsReduites, camera.position, regard);
+        if (fini && !etape.current.signale) {
+          etape.current.signale = true; // signalé une seule fois
           onIntro(intro);
         }
       }
@@ -446,12 +424,11 @@ function Rotonde({
 
     // 5. Fortuna accueille le visiteur des yeux et du geste, puis présente la roue et s'efface
     const f = maquette.fortuna;
-    if (f) f.racine.visible = !!intro && !(intro === "sortie" && dansIntro > SORTIE * 0.6);
-    if (f && f.racine.visible) {
+    const presence = presenceFortuna(intro, dansIntro);
+    if (f) f.racine.visible = presence.visible;
+    if (f && presence.visible) {
       if (parole.current.ligne !== ligne) parole.current = { ligne, debut: t };
-      const sortie = intro === "sortie" ? dansIntro : -1;
-      const fondu = sortie < 0 ? 1 : 1 - MathUtils.smoothstep(sortie, 0.9, SORTIE * 0.6);
-      for (const m of f.materiaux) m.opacity = fondu;
+      for (const m of f.materiaux) m.opacity = presence.opacite;
       // elle ne quitte pas le visiteur des yeux
       const cible = viseFortuna.copy(camera.position);
       // direction du regard dans le repère de Fortuna (elle regarde vers +Z local)
@@ -465,10 +442,7 @@ function Rotonde({
       const kf = animationsReduites ? 1 : 1 - Math.exp(-dt * 3.2);
       // petit hochement de tête à chaque réplique
       const depuisParole = t - parole.current.debut;
-      const hoche =
-        intro === "accueil" && !animationsReduites && depuisParole < 0.7
-          ? Math.sin((Math.PI * depuisParole) / 0.7) * 0.07
-          : 0;
+      const hoche = hochement(intro, depuisParole, animationsReduites);
       // le cou prend 40 % du mouvement, la tête le reste
       for (const [os, part] of [
         [f.cou, 0.4],
@@ -487,9 +461,8 @@ function Rotonde({
         qMonde.setFromAxisAngle(f.cote, respire * 0.012),
         1,
       );
-      const depuis = intro === "accueil" && ligne === 0 ? depuisParole : Infinity;
-      const geste = depuis < 1.6 && !animationsReduites ? Math.sin((Math.PI * depuis) / 1.6) : 0;
-      const presente = sortie >= 0 ? 1 : 0;
+      const geste = salut(intro, ligne, depuisParole, animationsReduites);
+      const presente = intro === "sortie" ? 1 : 0;
       qMonde
         .setFromAxisAngle(HAUT, presente * lacet * 0.55)
         .multiply(

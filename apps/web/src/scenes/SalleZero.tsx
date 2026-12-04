@@ -97,8 +97,9 @@ function EcranArchive({
 
   // l'écran grésille : une partie des caractères se corrompt et change régulièrement
   const prochain = useRef(0);
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+  const horloge = useRef(0);
+  useFrame((_, dt) => {
+    const t = (horloge.current += dt);
     if (t < prochain.current) return;
     prochain.current = t + (actif ? 2.2 : 0.9) + Math.random() * 0.8;
     dessiner(actif ? 0.015 : 0.09, Math.floor(t * 10) + numero * 97);
@@ -137,10 +138,11 @@ type EffetAscii = NonNullable<
 export function EffetsCorruption({ animationsReduites }: { animationsReduites: boolean }) {
   const ascii = useRef<EffetAscii>(null);
   const opacite = useRef(1);
-  useFrame(({ clock }, dt) => {
+  const horloge = useRef(0);
+  useFrame((_, dt) => {
+    const t = (horloge.current += dt);
     const effet = ascii.current;
     if (!effet) return;
-    const t = clock.elapsedTime;
     const rafale =
       !animationsReduites && Math.sin(t * 0.7) + Math.sin(t * 1.9 + 1.3) > 1.72 ? 0.85 : 0;
     const vise = Math.max(Math.min(etatCorruption.mouvement * 1.6, 1), rafale, 0.55);

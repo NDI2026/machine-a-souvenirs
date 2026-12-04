@@ -113,7 +113,8 @@ const CHEMIN_COULOIR = [
   new Vector3(0, 1.72, -13.6),
 ];
 
-function Galerie({ salleId, nomSalle, oeuvres, actif, onActif, animationsReduites }: Props) {
+/** Contenu de la salle : maquette, couloir, rail des œuvres (exporté pour les tests de scène). */
+export function Galerie({ salleId, nomSalle, oeuvres, actif, onActif, animationsReduites }: Props) {
   const { scene } = useGLTF(URL_SALLE);
   const camera = useThree((s) => s.camera);
   // salle zéro : les archives sont des écrans accrochés dans les niches, pas des objets sur socles
@@ -159,15 +160,16 @@ function Galerie({ salleId, nomSalle, oeuvres, actif, onActif, animationsReduite
     return new CatmullRomCurve3([...CHEMIN_COULOIR, new Vector3(...premiere.position)]);
   }, [poses]);
 
-  const debut = useRef<number | null>(null);
+  // temps de la scène : somme des pas d'image (déterministe, pilotable en test)
+  const horloge = useRef(0);
   const dernierActif = useRef(-1);
   const regard = useMemo(() => new Vector3(), []);
   const tmp = useMemo(() => new Vector3(), []);
 
-  useFrame(({ clock }, dt) => {
-    if (debut.current === null) debut.current = clock.elapsedTime;
+  useFrame((_, dt) => {
+    const ecoule = (horloge.current += dt);
     const duree = animationsReduites ? 0.01 : DUREE_COULOIR;
-    const u = Math.min(1, (clock.elapsedTime - debut.current) / duree);
+    const u = Math.min(1, ecoule / duree);
     // la caméra glisse vers l'œuvre visée (instantané en mouvement réduit)
     const r = rail.current;
     r.courant += (r.cible - r.courant) * (animationsReduites ? 1 : 1 - Math.exp(-dt * 2.4));

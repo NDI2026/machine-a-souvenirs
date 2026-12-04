@@ -23,7 +23,11 @@ interface Props {
 export function Picto({ salle, taille = 24, className }: Props) {
   if (salle === "zero") {
     return (
-      <span className={`picto-zero ${className ?? ""}`} aria-hidden="true" style={{ fontSize: taille * 0.95 }}>
+      <span
+        className={`picto-zero ${className ?? ""}`}
+        aria-hidden="true"
+        style={{ fontSize: taille * 0.95 }}
+      >
         0
       </span>
     );
