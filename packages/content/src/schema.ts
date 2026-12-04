@@ -38,6 +38,16 @@ export const QuizSchema = z
     message: "`bonne` doit être l'index d'un des choix",
   });
 
+/**
+ * Question ouverte du questionnaire de sortie de salle : le visiteur répond librement, et l'IA
+ * juge sa réponse (juste ou faux) en la comparant à `reponse`, qui ne quitte jamais le serveur.
+ */
+export const QuestionOuverteSchema = z.object({
+  q: z.string().trim().min(1).max(300),
+  reponse: z.string().trim().min(1).max(300),
+});
+export type QuestionOuverte = z.infer<typeof QuestionOuverteSchema>;
+
 export const CarteSchema = z.object({
   rarete: z.enum(["commune", "rare", "epique", "legendaire"]),
   impact: z.number().int().min(0).max(10),
@@ -112,6 +122,8 @@ export const OeuvreSchema = z.object({
   description: z.string().min(1),
   pourquoi: z.string().min(1),
   quiz: z.array(QuizSchema).default([]),
+  /** Questions ouvertes du questionnaire de sortie (réponses gardées par le serveur). */
+  questions: z.array(QuestionOuverteSchema).default([]),
   carte: CarteSchema,
   /** Nom du fichier dans apps/web/public/models/. Par défaut : `<id>.glb` */
   modele: z.string().optional(),
@@ -140,6 +152,7 @@ export const OeuvreEquipeSchema = z.object({
   pourquoi: z.string().min(1),
   description: z.string().min(1),
   quiz: z.array(QuizSchema).default([]),
+  questions: z.array(QuestionOuverteSchema).default([]),
   auteurs: z.string().min(1).optional(),
   resume: z.string().min(1).max(280).optional(),
   alt: z.string().min(1).optional(),

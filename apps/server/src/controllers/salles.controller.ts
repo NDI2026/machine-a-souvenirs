@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { versPublique } from "@mas/content";
 import type { MuseeService } from "../services/musee.service";
 
 export function creerSallesController(musee: MuseeService) {
@@ -10,7 +11,7 @@ export function creerSallesController(musee: MuseeService) {
     detail: (c: Context) => {
       const salle = musee.trouverSalle(String(c.req.param("id")));
       if (!salle) return c.json({ erreur: "Salle introuvable" }, 404);
-      return c.json({ ...salle, oeuvres: musee.oeuvresDeSalle(salle.id) });
+      return c.json({ ...salle, oeuvres: musee.oeuvresDeSalle(salle.id).map(versPublique) });
     },
   };
 }

@@ -78,4 +78,37 @@ describe("FichePanel", () => {
       );
     },
   );
+
+  it("sur la dernière œuvre, « Quitter la salle » remplace « Suivante » et ouvre la sortie", async () => {
+    const onTerminer = vi.fn();
+    render(
+      <FichePanel
+        oeuvre={uneOeuvre()}
+        index={2}
+        total={3}
+        salle="Salle II"
+        onNaviguer={vi.fn()}
+        onTerminer={onTerminer}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: "Suivante →" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Quitter la salle →" }));
+    expect(onTerminer).toHaveBeenCalledOnce();
+  });
+
+  it("avant la dernière œuvre, « Suivante » reste en place", () => {
+    render(
+      <FichePanel
+        oeuvre={uneOeuvre()}
+        index={0}
+        total={3}
+        salle="Salle II"
+        onNaviguer={vi.fn()}
+        onTerminer={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Suivante →" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Quitter la salle →" })).toBeNull();
+  });
 });

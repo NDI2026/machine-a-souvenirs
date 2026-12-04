@@ -15,7 +15,7 @@ import {
   type Object3D,
   type SpotLight,
 } from "three";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { fichierModele } from "@mas/content/utils";
 import { ModelOrFallback } from "../components/ModelOrFallback";
 import { Tableau } from "../components/Tableau";
@@ -46,7 +46,7 @@ export const DUREE_COULOIR = 4.2;
 interface Props {
   salleId: string;
   nomSalle: string;
-  oeuvres: Oeuvre[];
+  oeuvres: OeuvrePublique[];
   actif: number;
   onActif: (index: number) => void;
   animationsReduites: boolean;
@@ -308,9 +308,12 @@ function useRail(nb: number) {
         Math.max(nb - 1, 0),
       );
     };
+    // Une fenêtre modale (questionnaire de sortie) est ouverte : la galerie derrière ne bouge pas.
+    const modaleOuverte = () => document.querySelector('[aria-modal="true"]') !== null;
     let attente = 0;
     let cumul = 0;
     const molette = (e: WheelEvent) => {
+      if (modaleOuverte()) return;
       if ((e.target as Element | null)?.closest?.(".cartel")) return; // le cartel défile seul
       cumul += e.deltaY + e.deltaX;
       const maintenant = performance.now();
@@ -320,6 +323,8 @@ function useRail(nb: number) {
       attente = maintenant + 550;
     };
     const clavier = (e: KeyboardEvent) => {
+      // les flèches servent aux champs de saisie : la caméra ne bouge pas
+      if (modaleOuverte() || (e.target as Element | null)?.closest?.("input, textarea")) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") aller(1);
       if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp") aller(-1);
     };
@@ -331,7 +336,8 @@ function useRail(nb: number) {
     };
     const toucheFin = (e: TouchEvent) => {
       const t = e.changedTouches[0];
-      if (!depart || !t || (e.target as Element | null)?.closest?.(".cartel")) return;
+      if (!depart || !t || modaleOuverte() || (e.target as Element | null)?.closest?.(".cartel"))
+        return;
       const dx = depart.x - t.clientX;
       const dy = depart.y - t.clientY;
       const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;

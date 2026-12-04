@@ -40,6 +40,7 @@ export function versOeuvre(o: OeuvreEquipe, salle: SalleId): Oeuvre {
     description: o.description,
     pourquoi: o.pourquoi,
     quiz: o.quiz,
+    questions: o.questions,
     carte: o.carte ?? CARTE_PAR_DEFAUT,
     alt: o.alt ?? o.nom,
     aVerifier: o.aVerifier ?? false,
