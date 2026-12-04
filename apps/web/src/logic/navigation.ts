@@ -8,6 +8,20 @@ export function salleIdDepuisChemin(chemin: string): string | null {
 
 export const urlSalle = (id: string): string => `/salle/${id}`;
 
+/**
+ * Index de l'œuvre désignée par `?oeuvre=<id>` (lien « Revoir l'œuvre » de Fortuna),
+ * parmi les œuvres exposées sur les socles ; 0 si absente ou inconnue.
+ */
+export function oeuvreVisee(
+  oeuvres: readonly { id: string }[],
+  recherche: string,
+  socles = oeuvres.length,
+): number {
+  const id = new URLSearchParams(recherche).get("oeuvre");
+  const index = id ? oeuvres.findIndex((o) => o.id === id) : -1;
+  return index > 0 && index < socles ? index : 0;
+}
+
 /** Index de l'œuvre active selon la progression du scroll (0 → 1). */
 export function indexActif(progression: number, nbOeuvres: number): number {
   if (nbOeuvres <= 1) return 0;

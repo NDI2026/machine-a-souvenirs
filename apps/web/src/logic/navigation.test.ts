@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { indexActif, salleIdDepuisChemin, urlSalle } from "./navigation";
+import { indexActif, oeuvreVisee, salleIdDepuisChemin, urlSalle } from "./navigation";
 
 describe("navigation", () => {
+  it("trouve l'œuvre désignée par ?oeuvre= parmi les socles", () => {
+    const oeuvres = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(oeuvreVisee(oeuvres, "?oeuvre=b")).toBe(1);
+    expect(oeuvreVisee(oeuvres, "?oeuvre=c", 2)).toBe(0);
+    expect(oeuvreVisee(oeuvres, "?oeuvre=inconnue")).toBe(0);
+    expect(oeuvreVisee(oeuvres, "")).toBe(0);
+  });
+
   it("lit l'id de salle dans l'URL", () => {
     expect(salleIdDepuisChemin("/salle/espace")).toBe("espace");
     expect(salleIdDepuisChemin("/salle/espace/")).toBe("espace");
