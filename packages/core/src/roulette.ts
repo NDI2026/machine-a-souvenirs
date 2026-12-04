@@ -77,12 +77,20 @@ export function couleurCase(index: number): CouleurCase {
 
 /** Indices des cases qui mènent à une salle. */
 export function casesDeSalle(salle: string): number[] {
-  return ROUE.flatMap((s, i) => (s === salle ? [i] : []));
+  const indices: number[] = [];
+  for (let i = 0; i < NB_CASES; i += 1) {
+    if (ROUE[i] === salle) indices.push(i);
+  }
+  return indices;
 }
 
 /** Probabilité qu'une salle sorte (6/37 pour une salle publique, 1/37 pour le zéro). */
 export function probabilite(salle: string): number {
-  return casesDeSalle(salle).length / NB_CASES;
+  let cases = 0;
+  for (const s of ROUE) {
+    if (s === salle) cases += 1;
+  }
+  return cases / NB_CASES;
 }
 
 export interface ResultatRoulette {

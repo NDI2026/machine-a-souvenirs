@@ -71,6 +71,16 @@ describe("roulette", () => {
     }
   });
 
+  it("compte les cases d'une salle sans tableau intermédiaire", () => {
+    expect(casesDeSalle("inconnue")).toEqual([]);
+    expect(probabilite("inconnue")).toBe(0);
+    expect(probabilite("planete")).toBeCloseTo(6 / 37, 9);
+  });
+
+  it("ne laisse pas muter la liste des cases d'une salle", () => {
+    expect(Object.isFrozen(casesDeSalle("zero"))).toBe(true);
+  });
+
   it("alterne rouge et noir", () => {
     expect(couleurCase(1)).toBe("rouge");
     expect(couleurCase(2)).toBe("noir");
