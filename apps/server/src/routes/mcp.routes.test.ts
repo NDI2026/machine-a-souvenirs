@@ -79,7 +79,9 @@ describe("POST /mcp : le musée pour les assistants IA", () => {
     const bonne = "abc"[getOeuvre("dart-2022")!.quiz[q.numero - 1]!.bonne]!;
     const juste = await appeler({ jeton: q.jeton, reponse: bonne });
     expect(juste.structuredContent.juste).toBe(true);
-    expect(juste.structuredContent.roulette.lien).toMatch(new RegExp(`^${BASE}/salle/`));
+    const lien = new URL(juste.structuredContent.roulette.lien);
+    expect(lien.origin).toBe(BASE);
+    expect(lien.pathname).toMatch(/^\/salle\//);
     const rejoue = await appeler({ jeton: q.jeton, reponse: bonne });
     expect(rejoue.isError).toBe(true);
   });
