@@ -27,13 +27,14 @@ export default defineConfig({
       // lcov -> coverage/lcov.info, lu par SonarCloud (défi Toyota)
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
-      include: ["packages/*/src/**", "apps/server/src/**", "apps/web/src/**/*.{ts,tsx}"],
-      // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
-      exclude: [
-        "**/*.test.{ts,tsx}",
-        "apps/web/src/test/**",
-        "apps/web/src/theme/**",
+      include: [
+        "packages/*/src/**",
+        "apps/server/src/**",
+        "apps/web/src/**/*.{ts,tsx}",
+        "apps/web/vite.config.ts",
       ],
+      // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
+      exclude: ["**/*.test.{ts,tsx}", "apps/web/src/test/**", "apps/web/src/theme/**"],
     },
   },
 });
