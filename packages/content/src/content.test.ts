@@ -62,6 +62,12 @@ describe("contenu réel du musée", () => {
     }
   });
 
+  it("remplit les six écrans de la salle zéro, chacun avec son taux d'authenticité", () => {
+    const archives = getOeuvres("zero");
+    expect(archives).toHaveLength(6);
+    for (const o of archives) expect(o.description).toMatch(/Authenticité : \d+\s%/);
+  });
+
   it("classe la salle zéro en archives corrompues", () => {
     expect(getOeuvres("zero").every((o) => o.statut === "corrompu")).toBe(true);
     expect(
