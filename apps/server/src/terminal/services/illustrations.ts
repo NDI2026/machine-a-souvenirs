@@ -24,7 +24,7 @@ const ILLUSTRATIONS_PAR_ARTEFACT: Record<string, string[]> = {
   ],
   asteroide: [
     "               .───.",
-    "     ──▶▶▶   ╱ ░░░ ╲",
+    "     ──►►►   ╱ ░░░ ╲",
     "    SONDE   │  ░░░  │",
     "     DART    ╲ ░░░ ╱  -32 MIN",
     "               '───'  DIMORPHOS",
@@ -91,7 +91,7 @@ const ILLUSTRATIONS_PAR_ARTEFACT: Record<string, string[]> = {
     "              │",
     "        ──────┼──────  ZEROe",
     "      ╭───────┴───────╮",
-    "   ═══│  HYDROGÈNE   ╞══▶",
+    "   ═══│  HYDROGÈNE   ╞══►",
     "      ╰───────────────╯",
   ],
   arbre: [

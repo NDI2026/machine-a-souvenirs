@@ -11,6 +11,7 @@ import {
   tronquer,
 } from "@mas/core/ascii";
 import type { Contexte } from "../models/terminal.model";
+import { illustrationOeuvre } from "./illustrations";
 
 /**
  * Écrans de la version terminal. Fonctions pures : données du musée → texte de 80 colonnes.
@@ -344,15 +345,29 @@ function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   ];
 }
 
+/** La carte de l'œuvre, et son illustration à droite (colonne 38). */
+function carteEtIllustration(ctx: Contexte, oeuvre: Oeuvre, couleur?: string): Ligne[] {
+  const peindre = couleur ? ctx.palette.hex(couleur) : ctx.palette.accent;
+  const dessin = illustrationOeuvre(oeuvre.id, oeuvre.artefact).map((l) =>
+    peindre(tronquer(l, COLONNES - 38)),
+  );
+  return juxtaposer([
+    { colonne: 0, lignes: carteTcg(ctx, oeuvre) },
+    { colonne: 38, lignes: dessin },
+  ]);
+}
+
 /**
  * `/salle/<id>?oeuvre=<id>` : la fiche d'une œuvre. `voisines` (les œuvres de la salle, dans
- * l'ordre de visite) donne les liens vers la précédente et la suivante.
+ * l'ordre de visite) donne les liens vers la précédente et la suivante ; `question`, le bloc
+ * « question de Fortuna » à placer sous la carte.
  */
 export function ecranOeuvre(
   ctx: Contexte,
   oeuvre: Oeuvre,
   salle: Salle | undefined,
   voisines: Oeuvre[] = [],
+  question: Ligne[] = [],
 ): string {
   const nomSalle = salle ? nomPublic(salle) : oeuvre.salle;
   const rang = voisines.findIndex((o) => o.id === oeuvre.id);
@@ -374,7 +389,8 @@ export function ecranOeuvre(
     "",
     MARGE + ctx.palette.attenue(tronquer(`Par : ${oeuvre.auteurs}`, LARGEUR_TEXTE)),
     "",
-    ...carteTcg(ctx, oeuvre),
+    ...carteEtIllustration(ctx, oeuvre, salle?.couleur),
+    ...question,
     ...etMaintenant(ctx, [
       ...(suivante ? [[cheminOeuvre(suivante), "œuvre suivante"] as Lien] : []),
       ...(precedente ? [[cheminOeuvre(precedente), "œuvre précédente"] as Lien] : []),
