@@ -320,6 +320,8 @@ function useRail(nb: number) {
       attente = maintenant + 550;
     };
     const clavier = (e: KeyboardEvent) => {
+      // les flèches servent aux champs du questionnaire : la caméra ne bouge pas
+      if ((e.target as Element | null)?.closest?.("input, textarea, .questionnaire")) return;
       if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") aller(1);
       if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp") aller(-1);
     };

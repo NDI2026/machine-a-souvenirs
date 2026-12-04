@@ -157,6 +157,24 @@ describe("Galerie", () => {
     expect(onActif).toHaveBeenLastCalledWith(0);
   });
 
+  it("laisse les flèches aux champs du questionnaire : la caméra ne bouge pas", async () => {
+    await afficher("espace", oeuvres, true);
+    await avancer(0.2);
+    const champ = document.createElement("input");
+    const fenetre = document.createElement("div");
+    fenetre.className = "questionnaire";
+    const bouton = fenetre.appendChild(document.createElement("button"));
+    document.body.append(champ, fenetre);
+
+    champ.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    bouton.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    await avancer(0.2);
+
+    champ.remove();
+    fenetre.remove();
+    expect(onActif).not.toHaveBeenCalledWith(1);
+  });
+
   it("suit le glissé du doigt, et reste dans les bornes du rail", async () => {
     await afficher("espace", oeuvres, true);
     await avancer(0.2);
