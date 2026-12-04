@@ -11,29 +11,32 @@ export const PREFIXE_MANQUANTE = "archive-manquante-";
 
 export const estManquante = (o: Pick<Oeuvre, "id">) => o.id.startsWith(PREFIXE_MANQUANTE);
 
+// Les six emplacements vides sont identiques d'un appel à l'autre : on les
+// construit une fois, puis on partage les objets entre toutes les salles zéro.
+const MANQUANTES: readonly Oeuvre[] = Array.from({ length: SOCLES_MAX }, (_, i): Oeuvre => {
+  const n = i + 1;
+  return {
+    id: `${PREFIXE_MANQUANTE}${n}`,
+    salle: "zero",
+    annee: 2038,
+    titre: `Archive n° ${n} : données illisibles`,
+    statut: "corrompu",
+    auteurs: "Inconnu",
+    resume: "Ce souvenir n'a pas survécu au voyage. L'emplacement attend une archive.",
+    description:
+      "ARCHIVE MANQUANTE. Le secteur est vide, ou presque : quelques octets, une date, un bruit de fond. " +
+      "Quelqu'un, quelque part, se souvient encore de ce qui était rangé ici.",
+    pourquoi: "Parce qu'un trou dans la mémoire est aussi un souvenir.",
+    quiz: [],
+    carte: { rarete: "commune", impact: 0, audace: 0, eco: 0 },
+    alt: "Un écran vert qui affiche des caractères corrompus.",
+    aVerifier: false,
+  };
+});
+
 export function archivesZero(oeuvres: Oeuvre[]): Oeuvre[] {
   const reelles = oeuvres.slice(0, SOCLES_MAX);
-  const manquantes = Array.from({ length: SOCLES_MAX - reelles.length }, (_, i): Oeuvre => {
-    const n = reelles.length + i + 1;
-    return {
-      id: `${PREFIXE_MANQUANTE}${n}`,
-      salle: "zero",
-      annee: 2038,
-      titre: `Archive n° ${n} : données illisibles`,
-      statut: "corrompu",
-      auteurs: "Inconnu",
-      resume: "Ce souvenir n'a pas survécu au voyage. L'emplacement attend une archive.",
-      description:
-        "ARCHIVE MANQUANTE. Le secteur est vide, ou presque : quelques octets, une date, un bruit de fond. " +
-        "Quelqu'un, quelque part, se souvient encore de ce qui était rangé ici.",
-      pourquoi: "Parce qu'un trou dans la mémoire est aussi un souvenir.",
-      quiz: [],
-      carte: { rarete: "commune", impact: 0, audace: 0, eco: 0 },
-      alt: "Un écran vert qui affiche des caractères corrompus.",
-      aVerifier: false,
-    };
-  });
-  return [...reelles, ...manquantes];
+  return [...reelles, ...MANQUANTES.slice(reelles.length)];
 }
 
 /** « Authenticité : 41 % » si le texte l'annonce, sinon une valeur stable tirée de l'identifiant. */

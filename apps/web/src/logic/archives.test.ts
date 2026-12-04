@@ -46,6 +46,10 @@ describe("archives de la salle zéro", () => {
     expect(authenticite(archivesZero([])[0]!)).toBe(0);
   });
 
+  it("partage des archives manquantes non modifiables", () => {
+    expect(Object.isFrozen(archivesZero([])[0]!)).toBe(true);
+  });
+
   it("met l'archive en page dans un cadre de largeur fixe", () => {
     const ecran = ecranArchive(bug, 1, 40);
     expect(ecran[0]).toMatch(/^╔═+╗$/);
