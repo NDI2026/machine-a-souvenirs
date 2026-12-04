@@ -1,4 +1,4 @@
-import type { Oeuvre } from "@mas/content";
+import type { Credit as CreditImage, Oeuvre } from "@mas/content";
 import { estManquante } from "../logic/archives";
 import { LIBELLES_STATUT } from "../logic/navigation";
 
@@ -28,6 +28,7 @@ export function FichePanel({ oeuvre, index, total, salle, onNaviguer }: Props) {
         <p>{oeuvre.description}</p>
         <h3>Pourquoi c'est une réussite</h3>
         <p>{oeuvre.pourquoi}</p>
+        {oeuvre.credit && <Credit credit={oeuvre.credit} />}
       </div>
       <p className="cartel__pied">
         <span>
@@ -48,5 +49,22 @@ export function FichePanel({ oeuvre, index, total, salle, onNaviguer }: Props) {
         </button>
       </div>
     </article>
+  );
+}
+
+/** « Tableau : Alain Stoll · CC BY-SA 2.0 », avec un lien vers la page d'origine de l'image. */
+function Credit({ credit }: { credit: CreditImage }) {
+  const texte = `${credit.auteur} · ${credit.licence}`;
+  return (
+    <p className="cartel__credit">
+      Tableau :{" "}
+      {credit.source ? (
+        <a href={credit.source} target="_blank" rel="noreferrer">
+          {texte}
+        </a>
+      ) : (
+        texte
+      )}
+    </p>
   );
 }

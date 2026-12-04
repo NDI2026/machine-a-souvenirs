@@ -42,6 +42,7 @@ export function versOeuvre(o: OeuvreEquipe, salle: SalleId): Oeuvre {
     aVerifier: o.aVerifier ?? false,
     image,
     artefact: o.artefact,
+    credit: o.credit,
   };
 }
 

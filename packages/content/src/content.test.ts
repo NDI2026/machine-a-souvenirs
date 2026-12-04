@@ -54,7 +54,8 @@ describe("contenu réel du musée", () => {
   it("donne à chaque œuvre un tableau, une statuette et un quiz de trois questions", () => {
     for (const id of SALLE_IDS) {
       for (const o of getOeuvres(id)) {
-        expect(o.image).toBe(`${o.id}.png`);
+        expect(o.image).toBe(`${o.id}.webp`);
+        expect(o.credit?.licence).toBeTruthy();
         expect(ARTEFACTS).toContain(o.artefact);
         expect(o.quiz).toHaveLength(3);
       }
@@ -137,6 +138,7 @@ describe("lecture du fichier de l'équipe", () => {
         artefact: "globe",
         carte: { rarete: "epique", impact: 1, audace: 2, eco: 3 },
         aVerifier: true,
+        credit: { auteur: "NASA", licence: "Domaine public", source: "https://nasa.gov/" },
       }),
     );
 
@@ -147,6 +149,7 @@ describe("lecture du fichier de l'équipe", () => {
       artefact: "globe",
       carte: { rarete: "epique", impact: 1 },
       aVerifier: true,
+      credit: { auteur: "NASA", source: "https://nasa.gov/" },
     });
   });
 
@@ -164,6 +167,11 @@ describe("lecture du fichier de l'équipe", () => {
     expect(() =>
       depuisFichierEquipe(fichier({ ...oeuvreEquipe, "chemin de l'image": "Mon Image.PNG" })),
     ).toThrow(/kebab-case/);
+  });
+
+  it("refuse un crédit dont la source n'est pas une adresse web", () => {
+    const credit = { auteur: "NASA", licence: "PD", source: "pas une url" };
+    expect(() => depuisFichierEquipe(fichier({ ...oeuvreEquipe, credit }))).toThrow(/credit/);
   });
 
   it("refuse une statuette inconnue", () => {

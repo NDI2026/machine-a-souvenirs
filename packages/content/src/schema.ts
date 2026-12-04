@@ -84,6 +84,14 @@ export const ArtefactSchema = z.enum(ARTEFACTS);
 export type Artefact = z.infer<typeof ArtefactSchema>;
 
 const statut = z.enum(["reel", "futur", "corrompu"]);
+
+/** Crédit de l'image (auteur, licence, page d'origine) : affiché sous le cartel. */
+export const CreditSchema = z.object({
+  auteur: z.string().min(1),
+  licence: z.string().min(1),
+  source: z.url().optional(),
+});
+export type Credit = z.infer<typeof CreditSchema>;
 const fichierImage = z
   .string()
   .regex(
@@ -115,6 +123,7 @@ export const OeuvreSchema = z.object({
   image: fichierImage.optional(),
   /** Statuette posée sur le socle */
   artefact: ArtefactSchema.optional(),
+  credit: CreditSchema.optional(),
 });
 export type Oeuvre = z.infer<typeof OeuvreSchema>;
 
@@ -137,6 +146,7 @@ export const OeuvreEquipeSchema = z.object({
   artefact: ArtefactSchema.optional(),
   carte: CarteSchema.optional(),
   aVerifier: z.boolean().optional(),
+  credit: CreditSchema.optional(),
 });
 export type OeuvreEquipe = z.infer<typeof OeuvreEquipeSchema>;
 

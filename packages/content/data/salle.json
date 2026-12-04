@@ -4,7 +4,7 @@
     "oeuvres": [
       {
         "nom": "La première image d'un trou noir",
-        "chemin de l'image": "trou-noir-2019.png",
+        "chemin de l'image": "trou-noir-2019.webp",
         "annee": 2019,
         "statut": "reel",
         "pourquoi": "Parce qu'elle rend visible l'invisible et confirme, par l'observation, des théories vieilles d'un siècle.",
@@ -39,11 +39,16 @@
           "impact": 9,
           "audace": 10,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "Event Horizon Telescope",
+          "licence": "CC BY 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg"
         }
       },
       {
         "nom": "Ingenuity, premier vol sur Mars",
-        "chemin de l'image": "ingenuity-2021.png",
+        "chemin de l'image": "ingenuity-2021.webp",
         "annee": 2021,
         "statut": "reel",
         "pourquoi": "Parce qu'un « test technologique » a prouvé qu'on pouvait voler sur un autre monde, bien au-delà des prévisions.",
@@ -74,11 +79,16 @@
           "impact": 7,
           "audace": 10,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "NASA/JPL-Caltech, via Raziel Abulafia",
+          "licence": "CC0",
+          "source": "https://commons.wikimedia.org/wiki/File:NASA_Mars_Helicopter_Ingenuity_has_been_successfully_deployed_by_Perseverance_Rover_and_is_ready_for_the_first_powered_flight_on_the_surface_of_another_world!_(51093417137).png"
         }
       },
       {
         "nom": "DART, la première défense planétaire",
-        "chemin de l'image": "dart-2022.png",
+        "chemin de l'image": "dart-2022.webp",
         "annee": 2022,
         "statut": "reel",
         "pourquoi": "Parce qu'elle montre que l'humanité peut se protéger d'une menace venue de l'espace, avant qu'elle n'arrive.",
@@ -109,11 +119,16 @@
           "impact": 9,
           "audace": 9,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "NASA / Johns Hopkins APL",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Artist's_illustration_of_NASA's_Double_Asteroid_Redirection_Test_Mission.jpg"
         }
       },
       {
         "nom": "La base lunaire permanente",
-        "chemin de l'image": "base-lunaire-2032.png",
+        "chemin de l'image": "base-lunaire-2032.webp",
         "annee": 2032,
         "statut": "futur",
         "pourquoi": "Parce qu'elle prouve que l'humanité peut vivre ailleurs que sur Terre, en coopérant.",
@@ -148,11 +163,16 @@
           "impact": 8,
           "audace": 9,
           "eco": 5
+        },
+        "credit": {
+          "auteur": "NASA / SAIC / Pat Rawlings",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Mooncolony.jpg"
         }
       },
       {
         "nom": "Les premiers humains sur Mars",
-        "chemin de l'image": "humains-mars-2039.png",
+        "chemin de l'image": "humains-mars-2039.webp",
         "annee": 2039,
         "statut": "futur",
         "pourquoi": "Parce qu'elle marque la première fois que l'humanité marche sur une autre planète, grâce à la coopération.",
@@ -183,6 +203,11 @@
           "impact": 10,
           "audace": 10,
           "eco": 4
+        },
+        "credit": {
+          "auteur": "NASA",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Manned_mission_to_Mars_(artist's_concept).jpg"
         }
       }
     ]
@@ -192,7 +217,7 @@
     "oeuvres": [
       {
         "nom": "Minecraft",
-        "chemin de l'image": "minecraft-2011.png",
+        "chemin de l'image": "minecraft-2011.webp",
         "annee": 2011,
         "statut": "reel",
         "pourquoi": "Parce qu'il donne à des millions de personnes un terrain de créativité et d'apprentissage.",
@@ -227,11 +252,15 @@
           "impact": 8,
           "audace": 8,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "Les Jeux paralympiques de Paris 2024",
-        "chemin de l'image": "paralympiques-paris-2024.png",
+        "chemin de l'image": "paralympiques-paris-2024.webp",
         "annee": 2024,
         "statut": "reel",
         "pourquoi": "Parce qu'ils montrent la performance dans toute sa diversité et changent le regard sur le handicap.",
@@ -262,11 +291,16 @@
           "impact": 8,
           "audace": 8,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "Eric Salard",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Fleur_Jong_PARALYMPICS_GAMES_JEUX_PARALYMPIQUES_PARIS_2024.jpg"
         }
       },
       {
         "nom": "Le ski sur neige 100 % recyclée",
-        "chemin de l'image": "ski-neige-recyclee-2036.png",
+        "chemin de l'image": "ski-neige-recyclee-2036.webp",
         "annee": 2036,
         "statut": "futur",
         "pourquoi": "Parce qu'il réinvente un loisir de montagne pour qu'il dure sans abîmer la montagne.",
@@ -301,11 +335,15 @@
           "impact": 6,
           "audace": 7,
           "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "Le musée holographique pour toutes et tous",
-        "chemin de l'image": "musee-holographique-2045.png",
+        "chemin de l'image": "musee-holographique-2045.webp",
         "annee": 2045,
         "statut": "futur",
         "pourquoi": "Parce qu'il prouve qu'une culture accessible à toutes et tous n'est pas un rêve, mais un choix de conception.",
@@ -336,6 +374,10 @@
           "impact": 7,
           "audace": 9,
           "eco": 8
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       }
     ]
@@ -345,7 +387,7 @@
     "oeuvres": [
       {
         "nom": "Le TGV à 574,8 km/h",
-        "chemin de l'image": "tgv-record-2007.png",
+        "chemin de l'image": "tgv-record-2007.webp",
         "annee": 2007,
         "statut": "reel",
         "pourquoi": "Parce qu'elle prouve que le train, un transport peu émetteur de CO₂, peut aussi être le plus rapide.",
@@ -380,11 +422,16 @@
           "impact": 8,
           "audace": 10,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Alain Stoll",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:TGV_World_Speed_Record_574_km_per_hour_(cropped).jpg"
         }
       },
       {
         "nom": "Toyota Mirai, la berline à hydrogène",
-        "chemin de l'image": "toyota-mirai-2014.png",
+        "chemin de l'image": "toyota-mirai-2014.webp",
         "annee": 2014,
         "statut": "reel",
         "pourquoi": "Parce qu'elle a transformé une promesse de laboratoire en voiture que l'on peut acheter.",
@@ -415,11 +462,16 @@
           "impact": 6,
           "audace": 8,
           "eco": 8
+        },
+        "credit": {
+          "auteur": "Matti Blume",
+          "licence": "CC BY-SA 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Toyota_Mirai,_Stockholm_(P1090676).jpg"
         }
       },
       {
         "nom": "L'avion long-courrier à hydrogène",
-        "chemin de l'image": "avion-hydrogene-2038.png",
+        "chemin de l'image": "avion-hydrogene-2038.webp",
         "annee": 2038,
         "statut": "futur",
         "pourquoi": "Parce qu'il montre qu'on peut voyager loin sans abîmer le climat.",
@@ -450,11 +502,15 @@
           "impact": 9,
           "audace": 9,
           "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "Les centres-villes sans voiture",
-        "chemin de l'image": "centres-villes-sans-voiture-2040.png",
+        "chemin de l'image": "centres-villes-sans-voiture-2040.webp",
         "annee": 2040,
         "statut": "futur",
         "pourquoi": "Parce qu'elle rend la ville aux habitants et montre qu'on peut se déplacer autrement.",
@@ -493,6 +549,10 @@
           "impact": 7,
           "audace": 7,
           "eco": 10
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       }
     ]
@@ -502,7 +562,7 @@
     "oeuvres": [
       {
         "nom": "Le smartphone tactile grand public",
-        "chemin de l'image": "smartphone-2007.png",
+        "chemin de l'image": "smartphone-2007.webp",
         "annee": 2007,
         "statut": "reel",
         "pourquoi": "Parce qu'il a mis Internet entre les mains d'une grande partie de l'humanité.",
@@ -537,11 +597,16 @@
           "impact": 10,
           "audace": 8,
           "eco": 4
+        },
+        "credit": {
+          "auteur": "Andrew from London, UK",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Original_iPhone_docked.jpg"
         }
       },
       {
         "nom": "Bitcoin et la blockchain",
-        "chemin de l'image": "bitcoin-2009.png",
+        "chemin de l'image": "bitcoin-2009.webp",
         "annee": 2009,
         "statut": "reel",
         "pourquoi": "Parce qu'elle a montré qu'on pouvait se passer d'un intermédiaire central pour se fier à un échange.",
@@ -572,11 +637,16 @@
           "impact": 7,
           "audace": 9,
           "eco": 3
+        },
+        "credit": {
+          "auteur": "Isokivi",
+          "licence": "CC BY-SA 3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bitcoin_\"challenge_coin\".jpg"
         }
       },
       {
         "nom": "Rust 1.0",
-        "chemin de l'image": "rust-1-0-2015.png",
+        "chemin de l'image": "rust-1-0-2015.webp",
         "annee": 2015,
         "statut": "reel",
         "pourquoi": "Parce qu'il rend les logiciels plus sûrs par conception, sans sacrifier la performance.",
@@ -611,11 +681,16 @@
           "impact": 7,
           "audace": 8,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Looobay",
+          "licence": "CC BY-SA 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:127-1276589_rust-programming-language-logo.png"
         }
       },
       {
         "nom": "L'IA générative grand public",
-        "chemin de l'image": "ia-generative-2022.png",
+        "chemin de l'image": "ia-generative-2022.webp",
         "annee": 2022,
         "statut": "reel",
         "pourquoi": "Parce qu'elle a mis une technologie de pointe entre les mains de tout le monde, et ouvert un débat de société.",
@@ -646,11 +721,15 @@
           "impact": 10,
           "audace": 9,
           "eco": 3
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "L'IA médicale de diagnostic universel",
-        "chemin de l'image": "ia-medicale-2031.png",
+        "chemin de l'image": "ia-medicale-2031.webp",
         "annee": 2031,
         "statut": "futur",
         "pourquoi": "Parce qu'elle donne accès à une expertise médicale à des personnes qui n'en avaient jamais eu.",
@@ -685,11 +764,15 @@
           "impact": 10,
           "audace": 8,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "Le traducteur universel en temps réel",
-        "chemin de l'image": "traducteur-universel-2033.png",
+        "chemin de l'image": "traducteur-universel-2033.webp",
         "annee": 2033,
         "statut": "futur",
         "pourquoi": "Parce qu'elle rapproche les êtres humains et protège la diversité des langues.",
@@ -720,11 +803,15 @@
           "impact": 8,
           "audace": 8,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "L'ordinateur quantique utile",
-        "chemin de l'image": "ordinateur-quantique-2036.png",
+        "chemin de l'image": "ordinateur-quantique-2036.webp",
         "annee": 2036,
         "statut": "futur",
         "pourquoi": "Parce qu'il ouvre des solutions à des problèmes jugés trop complexes pour les machines actuelles.",
@@ -763,6 +850,10 @@
           "impact": 9,
           "audace": 10,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       }
     ]
@@ -772,7 +863,7 @@
     "oeuvres": [
       {
         "nom": "L'Accord de Paris",
-        "chemin de l'image": "accord-paris-2015.png",
+        "chemin de l'image": "accord-paris-2015.webp",
         "annee": 2015,
         "statut": "reel",
         "pourquoi": "Parce que le monde a prouvé qu'il pouvait s'entendre sur un problème planétaire, malgré des intérêts très différents.",
@@ -807,11 +898,16 @@
           "impact": 10,
           "audace": 8,
           "eco": 10
+        },
+        "credit": {
+          "auteur": "Ecole polytechnique Université Paris-Saclay",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:For_the_Planet_(_COP21_Paris)_(23113689104).jpg"
         }
       },
       {
         "nom": "Le traité sur la haute mer",
-        "chemin de l'image": "haute-mer-2023.png",
+        "chemin de l'image": "haute-mer-2023.webp",
         "annee": 2023,
         "statut": "reel",
         "pourquoi": "Parce que l'humanité a décidé de protéger un espace qui n'appartient à personne, donc à tout le monde.",
@@ -846,11 +942,16 @@
           "impact": 8,
           "audace": 7,
           "eco": 10
+        },
+        "credit": {
+          "auteur": "NOAA National Marine Sanctuaries",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Humpback_Whale_And_Calf_At_Surface_(30896113778).jpg"
         }
       },
       {
         "nom": "Les récifs régénérés",
-        "chemin de l'image": "recifs-regeneres-2035.png",
+        "chemin de l'image": "recifs-regeneres-2035.webp",
         "annee": 2035,
         "statut": "futur",
         "pourquoi": "Parce qu'il montre que réparer la nature est possible, et que l'espoir peut s'appuyer sur des actions concrètes.",
@@ -889,11 +990,16 @@
           "impact": 8,
           "audace": 7,
           "eco": 10
+        },
+        "credit": {
+          "auteur": "NOAA National Marine Sanctuaries",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Coral_And_Fish_(39506096061).jpg"
         }
       },
       {
         "nom": "La première centrale à fusion",
-        "chemin de l'image": "centrale-fusion-2041.png",
+        "chemin de l'image": "centrale-fusion-2041.webp",
         "annee": 2041,
         "statut": "futur",
         "pourquoi": "Parce qu'elle montre qu'on peut produire beaucoup d'énergie sans abîmer le climat.",
@@ -924,11 +1030,15 @@
           "impact": 10,
           "audace": 10,
           "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "L'océan nettoyé",
-        "chemin de l'image": "ocean-nettoye-2044.png",
+        "chemin de l'image": "ocean-nettoye-2044.webp",
         "annee": 2044,
         "statut": "futur",
         "pourquoi": "Parce qu'il prouve qu'on peut réparer une pollution mondiale en agissant à la source et en collectif.",
@@ -967,6 +1077,10 @@
           "impact": 9,
           "audace": 7,
           "eco": 10
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       }
     ]
@@ -976,7 +1090,7 @@
     "oeuvres": [
       {
         "nom": "La première Nuit de l'Info",
-        "chemin de l'image": "nuit-de-l-info-2007.png",
+        "chemin de l'image": "nuit-de-l-info-2007.webp",
         "annee": 2007,
         "statut": "reel",
         "pourquoi": "Parce qu'elle prouve qu'on peut apprendre, créer et s'entraider en une seule nuit.",
@@ -1011,11 +1125,15 @@
           "impact": 6,
           "audace": 8,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "La Convention d'Istanbul",
-        "chemin de l'image": "convention-istanbul-2011.png",
+        "chemin de l'image": "convention-istanbul-2011.webp",
         "annee": 2011,
         "statut": "reel",
         "pourquoi": "Parce qu'elle fait de la lutte contre les violences un devoir des États, et non plus une affaire privée.",
@@ -1050,11 +1168,16 @@
           "impact": 8,
           "audace": 7,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Hilmi Hacaloğlu",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:İstanbul_Sözleşmesi'ni_Uygulatacağız_yazılı_pankart.jpg"
         }
       },
       {
         "nom": "Le mariage pour tous",
-        "chemin de l'image": "mariage-pour-tous-2013.png",
+        "chemin de l'image": "mariage-pour-tous-2013.webp",
         "annee": 2013,
         "statut": "reel",
         "pourquoi": "Parce qu'il étend l'égalité des droits à tous les couples, dans un pays qui s'en réclame.",
@@ -1085,11 +1208,15 @@
           "impact": 8,
           "audace": 7,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "#MeToo",
-        "chemin de l'image": "metoo-2017.png",
+        "chemin de l'image": "metoo-2017.webp",
         "annee": 2017,
         "statut": "reel",
         "pourquoi": "Parce qu'une parole individuelle, quand elle se multiplie, change les règles collectives.",
@@ -1120,11 +1247,16 @@
           "impact": 9,
           "audace": 8,
           "eco": 6
+        },
+        "credit": {
+          "auteur": "Rob Kall from Bucks County, PA, USA",
+          "licence": "CC BY 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:-womensmarch2018_Philly_Philadelphia_-MeToo_(25934196348).jpg"
         }
       },
       {
         "nom": "La fin de l'écart salarial femmes-hommes",
-        "chemin de l'image": "fin-ecart-salarial-2037.png",
+        "chemin de l'image": "fin-ecart-salarial-2037.webp",
         "annee": 2037,
         "statut": "futur",
         "pourquoi": "Parce qu'elle montre que l'égalité n'est pas un idéal lointain, mais le résultat de règles claires et d'une vigilance continue.",
@@ -1167,11 +1299,15 @@
           "impact": 9,
           "audace": 7,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "Le Conseil des Deux Déclarations",
-        "chemin de l'image": "conseil-des-deux-declarations-2043.png",
+        "chemin de l'image": "conseil-des-deux-declarations-2043.webp",
         "annee": 2043,
         "statut": "futur",
         "pourquoi": "Parce qu'il rend les droits concrets : les écrire ne suffit pas, il faut aussi les garantir.",
@@ -1202,6 +1338,11 @@
           "impact": 9,
           "audace": 8,
           "eco": 7
+        },
+        "credit": {
+          "auteur": "Jean-Jacques-François Le Barbier (musée Carnavalet)",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Jean-Jacques-François_(dit_l'Aîné)_Le_Barbier_-_Déclaration_des_droits_de_l'homme_et_du_citoyen_-_P809_-_Musée_Carnavalet.jpg"
         }
       }
     ]
@@ -1211,7 +1352,7 @@
     "oeuvres": [
       {
         "nom": "Le Nobel de la discorde",
-        "chemin de l'image": "nobel-de-la-discorde-2046.png",
+        "chemin de l'image": "nobel-de-la-discorde-2046.webp",
         "annee": 2046,
         "statut": "corrompu",
         "pourquoi": "Parce qu'il nous invite à nous méfier des récits trop beaux, et à toujours vérifier avant d'applaudir.",
@@ -1242,11 +1383,15 @@
           "impact": 2,
           "audace": 6,
           "eco": 3
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       },
       {
         "nom": "L'abolition des deux Déclarations",
-        "chemin de l'image": "abolition-declarations-2046.png",
+        "chemin de l'image": "abolition-declarations-2046.webp",
         "annee": 2046,
         "statut": "corrompu",
         "pourquoi": "Parce qu'il rappelle que les droits ne sont jamais acquis, et que la mémoire est la première des protections.",
@@ -1281,6 +1426,10 @@
           "impact": 1,
           "audace": 5,
           "eco": 2
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
         }
       }
     ]
