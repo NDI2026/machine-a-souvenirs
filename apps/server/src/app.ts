@@ -7,6 +7,7 @@ import { creerSallesController } from "./controllers/salles.controller";
 import { creerSessionController } from "./controllers/session.controller";
 import type { Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
+import { museeTerminalService } from "./services/crud_salle";
 import { museeService } from "./services/musee.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
@@ -30,7 +31,10 @@ export function creerApp(deps: Partial<Dependances> = {}) {
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
-  const terminal = creerModuleTerminal(museeService, { urlPublique: config.urlPublique });
+  const terminal = creerModuleTerminal(museeTerminalService, {
+    urlPublique: config.urlPublique,
+    rng: config.rng,
+  });
 
   const app = new Hono();
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.

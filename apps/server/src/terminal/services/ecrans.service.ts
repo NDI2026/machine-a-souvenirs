@@ -10,7 +10,10 @@ import {
   largeur,
   tronquer,
 } from "@mas/core/ascii";
+import type { OeuvreTerminal } from "../../services/crud_salle";
 import type { Contexte } from "../models/terminal.model";
+import { illustrationOeuvre } from "./illustrations";
+import type { QuestionIa, ResultatVerificationIa } from "./quiz-ia.service";
 
 /**
  * Écrans de la version terminal. Fonctions pures : données du musée → texte de 80 colonnes.
@@ -19,6 +22,7 @@ import type { Contexte } from "../models/terminal.model";
 
 const MARGE = "  ";
 const LARGEUR_TEXTE = COLONNES - MARGE.length * 2;
+const PREFIXE_CURL = "curl -sL --max-time 10 ";
 
 const LIBELLES_STATUT: Record<Oeuvre["statut"], string> = {
   reel: "RÉEL",
@@ -46,6 +50,12 @@ const DISPOSITION_PLAN = {
 
 type Ligne = string;
 
+export interface LienCommande {
+  chemin: string;
+  description: string;
+  guillemets?: boolean;
+}
+
 /** Texte enveloppé à la largeur utile ; la couleur est appliquée ligne par ligne. */
 function paragraphe(texte: string, peindre: (t: string) => string = (t) => t): Ligne[] {
   return envelopper(texte, LARGEUR_TEXTE).map((ligne) => MARGE + peindre(ligne));
@@ -59,30 +69,69 @@ function titreSection(ctx: Contexte, titre: string): Ligne[] {
   ];
 }
 
-type Lien = [commande: string, description: string];
+export function formaterCurl(ctx: Contexte, chemin: string, guillemets = false): string {
+  const url = `${ctx.base}${chemin}`;
+  return `${PREFIXE_CURL}${guillemets ? `"${url}"` : url}`;
+}
+
+/**
+ * Formate une commande `curl -sL --max-time 10 <url>` en garantissant qu'aucune ligne
+ * ne dépasse 80 colonnes (passage à la ligne avec `\` si l'URL est longue).
+ */
+export function lignesCommande(
+  ctx: Contexte,
+  chemin: string,
+  indent = MARGE,
+  guillemets = false,
+): Ligne[] {
+  const urlBrut = `${ctx.base}${chemin}`;
+  const url = guillemets ? `"${urlBrut}"` : urlBrut;
+  const cmdComplete = `${PREFIXE_CURL}${url}`;
+
+  if (largeur(indent) + largeur(cmdComplete) <= COLONNES) {
+    return [indent + ctx.palette.succes(cmdComplete)];
+  }
+
+  const indentSuite = largeur(`${indent}  `) + largeur(url) <= COLONNES ? `${indent}  ` : MARGE;
+  if (largeur(indentSuite) + largeur(url) <= COLONNES) {
+    return [
+      indent + ctx.palette.succes("curl -sL --max-time 10 \\"),
+      indentSuite + ctx.palette.succes(url),
+    ];
+  }
+
+  return envelopper(cmdComplete, COLONNES - largeur(indent)).map(
+    (morceau) => indent + ctx.palette.succes(morceau),
+  );
+}
 
 /**
  * Commandes à copier, alignées en colonne. Si une description ne tient pas à droite
  * de sa commande sur 80 colonnes, elle passe au-dessus.
  */
-function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
-  const colonne = Math.max(...liens.map(([cmd]) => largeur(cmd)));
-  return liens.flatMap(([cmd, description]) => {
-    const peinte = ctx.palette.succes(cmd);
-    if (largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES) {
-      return [`${MARGE}${completer(peinte, colonne)}  ${ctx.palette.attenue(description)}`];
+function blocCommandes(ctx: Contexte, liens: LienCommande[]): Ligne[] {
+  const commandes = liens.map((l) => formaterCurl(ctx, l.chemin, l.guillemets));
+  const colonne = Math.max(...commandes.map((cmd) => largeur(cmd)));
+
+  return liens.flatMap((lien, index) => {
+    const cmd = commandes[index]!;
+    const tientSurUneLigne = largeur(MARGE) + colonne + 2 + largeur(lien.description) <= COLONNES;
+
+    if (tientSurUneLigne) {
+      return [
+        `${MARGE}${completer(ctx.palette.succes(cmd), colonne)}  ${ctx.palette.attenue(lien.description)}`,
+      ];
     }
-    return [MARGE + ctx.palette.attenue(description), `${MARGE}  ${peinte}`];
+
+    return [
+      MARGE + ctx.palette.attenue(lien.description),
+      ...lignesCommande(ctx, lien.chemin, `${MARGE}  `, lien.guillemets),
+    ];
   });
 }
 
-function curl(ctx: Contexte, chemin: string): string {
-  return `curl -sL ${ctx.base}${chemin}`;
-}
-
-function etMaintenant(ctx: Contexte, liens: Lien[]): Ligne[] {
-  const commandes: Lien[] = liens.map(([chemin, description]) => [curl(ctx, chemin), description]);
-  return [...titreSection(ctx, "ET MAINTENANT ?"), ...blocCommandes(ctx, commandes), ""];
+function etMaintenant(ctx: Contexte, liens: LienCommande[]): Ligne[] {
+  return [...titreSection(ctx, "ET MAINTENANT ?"), ...blocCommandes(ctx, liens), ""];
 }
 
 function enTete(ctx: Contexte, titre: string, sousTitre: string, couleur?: string): Ligne[] {
@@ -100,14 +149,7 @@ const assembler = (lignes: Ligne[]): string => `${lignes.join("\n")}\n`;
 
 // ─── Accueil ────────────────────────────────────────────────────────────────
 
-export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
-  const listeSalles = salles.map(
-    (salle) =>
-      `${MARGE}${ctx.palette.hex(salle.couleur)("●")} ${completer(nomPublic(salle), 22)}` +
-      ctx.palette.attenue(
-        salle.secrete ? "accessible par la roulette… ou pas" : `/salle/${salle.id}`,
-      ),
-  );
+export function ecranAccueil(ctx: Contexte): string {
   return assembler([
     ...enTete(
       ctx,
@@ -115,17 +157,18 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
       "le musée des réussites de l'Humanité · 2006 → 2046",
     ),
     "",
+    ...paragraphe("Bienvenue, voyageur du temps."),
     ...paragraphe("Vous revenez de 2046 et vos souvenirs du futur commencent déjà à s'effacer."),
-    ...paragraphe("Une roulette géante choisit la salle que vous visitez, ou poussez une porte."),
-    ...paragraphe("Dans ce terminal, il ne reste du musée que l'essentiel : ses histoires."),
-    ...titreSection(ctx, "LES SALLES"),
-    ...listeSalles,
-    ...titreSection(ctx, "COMMANDES"),
+    ...paragraphe("Le musée est là pour vous aider à vous souvenir de ce qui a fonctionné."),
+    "",
+    ...titreSection(ctx, "VOTRE MISSION"),
+    ...paragraphe(
+      "Tournez la roulette pour explorer une salle au hasard, ou ouvrez le plan pour choisir votre parcours (6 salles publiques + 1 salle secrète ? ? ?).",
+    ),
+    ...titreSection(ctx, "COMMANDES PRINCIPALES"),
     ...blocCommandes(ctx, [
-      [curl(ctx, "/plan"), "le plan de la rotonde"],
-      [curl(ctx, "/salle/espace"), "visiter une salle"],
-      [curl(ctx, "/oeuvre/jwst-2021"), "lire une œuvre et sa carte"],
-      [`${curl(ctx, "/")}?nocolor`, "tout écran sans couleurs"],
+      { chemin: "/jouer", description: "Tourner la roulette ASCII (salle aléatoire)" },
+      { chemin: "/plan", description: "Voir le plan et accéder aux salles manuellement" },
     ]),
     "",
     MARGE + ctx.palette.attenue("Dans un navigateur, la même adresse ouvre le musée en 3D."),
@@ -167,6 +210,10 @@ export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
     "╰────────────────╯",
   ].map((l) => ctx.palette.accent(l));
 
+  const listeSalles: LienCommande[] = salles
+    .filter((s) => !s.secrete)
+    .map((s) => ({ chemin: `/salle/${s.id}`, description: `Accéder à la salle ${s.nom}` }));
+
   return assembler([
     ...enTete(ctx, "PLAN DE LA ROTONDE", "sens de visite : horaire, depuis l'entrée"),
     "",
@@ -186,9 +233,11 @@ export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
     ]),
     centrer("▲", COLONNES).trimEnd(),
     centrer(ctx.palette.gras("ENTRÉE · vous êtes ici"), COLONNES).trimEnd(),
+    ...titreSection(ctx, "ACCÈS DIRECT AUX SALLES"),
+    ...blocCommandes(ctx, listeSalles),
     ...etMaintenant(ctx, [
-      ["/salle/planete", "commencer par la salle Planète"],
-      ["/", "retour à l'accueil"],
+      { chemin: "/jouer", description: "Tourner la roulette ASCII (salle aléatoire)" },
+      { chemin: "/", description: "Retour à l'accueil" },
     ]),
   ]);
 }
@@ -197,15 +246,27 @@ export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
 
 function ligneOeuvre(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   const statut = completer(LIBELLES_STATUT[oeuvre.statut], 9);
-  const peindreStatut = oeuvre.statut === "reel" ? ctx.palette.succes : ctx.palette.accent;
+  const peindreStatut =
+    oeuvre.statut === "reel"
+      ? ctx.palette.succes
+      : oeuvre.statut === "corrompu"
+        ? ctx.palette.alerte
+        : ctx.palette.accent;
   const titre = tronquer(oeuvre.titre, LARGEUR_TEXTE - 16);
+  const resumeCourt = tronquer(oeuvre.resume, LARGEUR_TEXTE - 6);
   return [
     `${MARGE}${ctx.palette.gras(String(oeuvre.annee))}  ${peindreStatut(statut)} ${titre}`,
-    `${MARGE}${" ".repeat(6)}${ctx.palette.attenue(curl(ctx, `/oeuvre/${oeuvre.id}`))}`,
+    `${MARGE}      ${ctx.palette.attenue(resumeCourt)}`,
+    ...lignesCommande(ctx, `/salle/${oeuvre.salle}/${oeuvre.id}`, `${MARGE}  `),
   ];
 }
 
-export function ecranSalle(ctx: Contexte, salle: Salle, oeuvres: Oeuvre[]): string {
+export function ecranSalle(
+  ctx: Contexte,
+  salle: Salle,
+  oeuvres: Oeuvre[],
+  options: { depuisRoulette?: boolean } = {},
+): string {
   return assembler([
     ...enTete(
       ctx,
@@ -214,17 +275,45 @@ export function ecranSalle(ctx: Contexte, salle: Salle, oeuvres: Oeuvre[]): stri
       salle.couleur,
     ),
     "",
+    ...(options.depuisRoulette
+      ? [
+          ...paragraphe(
+            "Téléportation réussie ! Choisissez une œuvre ci-dessous avec curl pour la découvrir :",
+            ctx.palette.succes,
+          ),
+          "",
+        ]
+      : []),
     ...paragraphe(salle.intro),
     ...titreSection(ctx, `LES ŒUVRES (${oeuvres.length})`),
     ...oeuvres.flatMap((oeuvre) => ligneOeuvre(ctx, oeuvre)),
     ...etMaintenant(ctx, [
-      ["/plan", "le plan de la rotonde"],
-      ["/", "retour à l'accueil"],
+      { chemin: "/rejouer", description: "Rejouer à la roulette (question IA sur cette salle)" },
+      { chemin: "/plan", description: "Voir le plan de la rotonde" },
+      { chemin: "/", description: "Retour à l'accueil" },
     ]),
   ]);
 }
 
 // ─── Œuvre ──────────────────────────────────────────────────────────────────
+
+function encadrerIllustration(
+  ctx: Contexte,
+  oeuvre: OeuvreTerminal,
+  salle: Salle | undefined,
+): Ligne[] {
+  const peindre = salle ? ctx.palette.hex(salle.couleur) : ctx.palette.accent;
+  const lignes = illustrationOeuvre(oeuvre.id, oeuvre.artefact);
+  const largeurMax = Math.max(...lignes.map((l) => largeur(l)));
+  const largeurBoite = Math.min(COLONNES - MARGE.length * 2, Math.max(largeurMax + 4, 38));
+  const interieur = largeurBoite - 2;
+
+  return [
+    MARGE + peindre(`╭${"─".repeat(interieur)}╮`),
+    ...lignes.map((l) => `${MARGE}${peindre("│")}${centrer(peindre(l), interieur)}${peindre("│")}`),
+    MARGE + peindre(`╰${"─".repeat(interieur)}╯`),
+  ];
+}
 
 function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   const { carte } = oeuvre;
@@ -245,8 +334,21 @@ function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   ];
 }
 
-export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefined): string {
+export function ecranOeuvre(
+  ctx: Contexte,
+  oeuvre: OeuvreTerminal,
+  salle: Salle | undefined,
+): string {
   const nomSalle = salle ? nomPublic(salle) : oeuvre.salle;
+  const creditLigne = oeuvre.credit
+    ? [
+        MARGE +
+          ctx.palette.attenue(
+            tronquer(`Crédit : ${oeuvre.credit.auteur} (${oeuvre.credit.licence})`, LARGEUR_TEXTE),
+          ),
+      ]
+    : [];
+
   return assembler([
     ...enTete(
       ctx,
@@ -255,6 +357,8 @@ export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefi
       salle?.couleur,
     ),
     "",
+    ...encadrerIllustration(ctx, oeuvre, salle),
+    "",
     ...paragraphe(oeuvre.resume, ctx.palette.gras),
     "",
     ...paragraphe(oeuvre.description),
@@ -262,11 +366,85 @@ export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefi
     ...paragraphe(oeuvre.pourquoi),
     "",
     MARGE + ctx.palette.attenue(tronquer(`Par : ${oeuvre.auteurs}`, LARGEUR_TEXTE)),
+    ...creditLigne,
     "",
     ...carteTcg(ctx, oeuvre),
     ...etMaintenant(ctx, [
-      [`/salle/${oeuvre.salle}`, `retour à la salle ${nomSalle}`],
-      ["/plan", "le plan de la rotonde"],
+      {
+        chemin: `/salle/${oeuvre.salle}`,
+        description: `Retourner dans la salle ${nomSalle} (œuvres disponibles)`,
+      },
+      { chemin: "/rejouer", description: "Rejouer à la roulette (question IA)" },
+      { chemin: "/plan", description: "Voir le plan de la rotonde" },
+    ]),
+  ]);
+}
+
+// ─── Rejouer ────────────────────────────────────────────────────────────────
+
+export function ecranRejouer(ctx: Contexte, salle: Salle, question: QuestionIa): string {
+  return assembler([
+    ...enTete(ctx, "ORACLE MÉMORIEL · QUESTION IA", `Salle visitée : ${salle.nom}`, salle.couleur),
+    "",
+    ...paragraphe(
+      "Pour obtenir l'autorisation de rejouer à la roulette, répondez à cette question sur la salle que vous venez de visiter.",
+    ),
+    ...titreSection(ctx, "QUESTION"),
+    ...paragraphe(question.question, ctx.palette.gras),
+    "",
+    ...paragraphe(`Indice : ${question.indice}`, ctx.palette.attenue),
+    ...titreSection(ctx, "RÉPONDRE"),
+    ...paragraphe("Copiez la commande ci-dessous en remplaçant VOTRE_REPONSE :"),
+    ...lignesCommande(ctx, "/rejouer?reponse=VOTRE_REPONSE", MARGE, true),
+    ...etMaintenant(ctx, [
+      { chemin: `/salle/${salle.id}`, description: `Retourner dans la salle ${salle.nom}` },
+      { chemin: "/plan", description: "Voir le plan de la rotonde" },
+    ]),
+  ]);
+}
+
+export function ecranRejouerSansSalle(ctx: Contexte): string {
+  return assembler([
+    ...enTete(ctx, "ORACLE MÉMORIEL · REJOUER", "Aucune salle visitée récemment"),
+    "",
+    ...paragraphe(
+      "Vous n'avez pas encore visité de salle. Explorez une salle ou lancez la roulette pour commencer votre parcours !",
+    ),
+    ...etMaintenant(ctx, [
+      { chemin: "/jouer", description: "Tourner la roulette ASCII (salle aléatoire)" },
+      { chemin: "/plan", description: "Voir le plan pour accéder aux salles" },
+      { chemin: "/", description: "Retour à l'accueil" },
+    ]),
+  ]);
+}
+
+export function ecranValider(
+  ctx: Contexte,
+  salle: Salle,
+  resultat: ResultatVerificationIa,
+  question?: QuestionIa,
+): string {
+  if (resultat.valide) {
+    return assembler([
+      ...enTete(ctx, "BRAVO · ACCÈS AUTORISÉ", `Salle : ${salle.nom}`, "#22c55e"),
+      "",
+      ...paragraphe(resultat.explication, ctx.palette.succes),
+      ...etMaintenant(ctx, [
+        { chemin: "/jouer", description: "Tourner la roulette !" },
+        { chemin: "/", description: "Retour à l'accueil" },
+      ]),
+    ]);
+  }
+
+  return assembler([
+    ...enTete(ctx, "DOMMAGE · RÉPONSE INCORRECTE", `Salle : ${salle.nom}`, "#ef4444"),
+    "",
+    ...paragraphe(resultat.explication, ctx.palette.alerte),
+    ...(question ? ["", ...paragraphe(`Indice : ${question.indice}`, ctx.palette.attenue)] : []),
+    ...etMaintenant(ctx, [
+      { chemin: "/rejouer", description: "Réessayer la question IA" },
+      { chemin: `/salle/${salle.id}`, description: `Relire les œuvres de ${salle.nom}` },
+      { chemin: "/plan", description: "Voir le plan de la rotonde" },
     ]),
   ]);
 }
@@ -279,8 +457,9 @@ export function ecranIntrouvable(ctx: Contexte, chemin: string): string {
     "",
     ...paragraphe("Ce souvenir n'existe pas, ou il s'est déjà effacé."),
     ...etMaintenant(ctx, [
-      ["/", "retour à l'accueil"],
-      ["/plan", "le plan de la rotonde"],
+      { chemin: "/", description: "Retour à l'accueil" },
+      { chemin: "/plan", description: "Voir le plan de la rotonde" },
+      { chemin: "/jouer", description: "Tourner la roulette" },
     ]),
   ]);
 }

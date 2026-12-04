@@ -11,9 +11,15 @@ export function creerRoutesPages(pages: PagesController) {
   const routes = new Hono<EnvTerminal>();
 
   routes.get("/", detectionTerminal, pages.accueil);
+  routes.get("/jouer", detectionTerminal, pages.jouer);
   routes.get("/plan", detectionTerminal, pages.plan);
-  routes.get("/salle/:id", detectionTerminal, pages.salle);
-  routes.get("/oeuvre/:id", detectionTerminal, pages.oeuvre);
+  routes.get("/salle/:nom", detectionTerminal, pages.salle);
+  routes.get("/salle/:nom/:oeuvre", detectionTerminal, pages.oeuvre);
+  routes.get("/rejouer", detectionTerminal, pages.rejouer);
+  routes.post("/rejouer", detectionTerminal, pages.rejouer);
+  routes.get("/rejouer/:nom", detectionTerminal, pages.rejouer);
+  routes.post("/rejouer/:nom", detectionTerminal, pages.rejouer);
+  routes.get("/valider/:nom", detectionTerminal, pages.valider);
 
   return routes;
 }
