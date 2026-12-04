@@ -10,72 +10,109 @@ import {
   type EnvTerminal,
   type OptionsTerminal,
 } from "../models/terminal.model";
-import { imagesDuLancer, preparerLancer, vueFinale } from "../services/animation-roulette.service";
+import { preparerLancer, type Lancer } from "../services/animation-roulette.service";
 import {
-  blocResultat,
   ecranResultat,
-  COLONNE_ROUE,
-  imageRouletteCellules,
-  texteLigneImage,
-  type LigneImage,
+  lignesResultat,
+  nomSalleRoue,
   type Pari,
 } from "../services/ecrans-roulette.service";
-import { memeCellule, texteCellules } from "../services/roue3d.service";
-import { assembler, etMaintenant, paragraphe, titreSection } from "../services/ecrans.service";
+import {
+  assembler,
+  ecranSalle,
+  etMaintenant,
+  paragraphe,
+  titreSection,
+} from "../services/ecrans.service";
 import { creerLecteurContexte } from "./contexte";
+import {
+  CACHER_CURSEUR,
+  diffuserLancer,
+  MONTRER_CURSEUR,
+  ouvrirPortail,
+  preparerFlux,
+  type Diffusion,
+} from "./flux";
 
-const ESC = String.fromCodePoint(27);
-const CACHER_CURSEUR = `${ESC}[?25l`;
-const MONTRER_CURSEUR = `${ESC}[?25h`;
-const EFFACER_FIN_DE_LIGNE = `${ESC}[K`;
+export { transitionImage } from "./flux";
 
 /** Au-delà, l'animation s'arrête net et le résultat s'affiche (le jury coupe à 10 s). */
 export const COUPURE_MS = 7000;
 
-/** Ce qui change sur une ligne : de la première à la dernière cellule modifiée de la roue. */
-function plageModifiee(avant: LigneImage, apres: LigneImage): string | null {
-  if (typeof avant === "string" || typeof apres === "string") {
-    if (avant === apres) return null;
-    return `${texteLigneImage(apres)}${EFFACER_FIN_DE_LIGNE}`;
-  }
-  let debut = 0;
-  while (debut < apres.length && memeCellule(avant[debut]!, apres[debut]!)) debut++;
-  if (debut === apres.length) return null;
-  let fin = apres.length - 1;
-  while (fin > debut && memeCellule(avant[fin]!, apres[fin]!)) fin--;
-  // ESC[nG : aller à la colonne n, puis ne réécrire que la plage modifiée.
-  return `${ESC}[${COLONNE_ROUE + debut}G${texteCellules(apres.slice(debut, fin + 1), false)}`;
-}
-
-/**
- * Passe d'une image à la suivante sans effacer l'écran : on remonte le curseur
- * en haut de l'image, puis on ne réécrit, ligne par ligne, que ce qui a changé.
- * Pas de scintillement, et beaucoup moins d'octets à envoyer (utile en 4G).
- */
-export function transitionImage(avant: LigneImage[] | undefined, apres: LigneImage[]): string {
-  if (!avant) return `${apres.map(texteLigneImage).join("\n")}\n`;
-  let texte = `${ESC}[${avant.length}A`;
-  for (const [i, ligne] of apres.entries()) {
-    texte += `${plageModifiee(avant[i] ?? "", ligne) ?? ""}\n`;
-  }
-  return texte;
-}
-
-/**
- * Roulette du terminal, sur l'adresse du hall (/) comme dans le musée 3D :
- * GET /?roulette[=salle] l'anime, POST / (formulaire pari=…) donne le tirage tout de suite.
- */
-export function creerRouletteTerminalController(
-  musee: MuseeService,
-  options: OptionsTerminal = {},
-) {
-  const contexte = creerLecteurContexte(options.urlPublique);
-  const rng = options.rng ?? creerCryptoRng(randomInt);
+/** Horloge, attente et compteur d'animations, partagés par la roulette et Fortuna. */
+export function creerAnimateur(options: OptionsTerminal) {
   const maintenant = options.maintenant ?? Date.now;
   const dormir =
     options.dormir ?? ((ms: number) => new Promise<void>((fin) => setTimeout(fin, ms)));
   const limites = options.limitesRoulette ?? LIMITES_ROULETTE_PAR_DEFAUT;
-  let animationsEnCours = 0;
+  let enCours = 0;
+
+  return {
+    maintenant,
+    /** Vrai s'il reste de la place pour une animation de plus. */
+    disponible: () => enCours < limites.animationsSimultanees,
+
+    /** Diffuse une animation : curseur caché pendant, réaffiché à la fin, compteur tenu. */
+    diffuser: (c: Context, animer: (d: Diffusion) => Promise<void>) => {
+      preparerFlux(c);
+      enCours++;
+      return stream(c, async (flux) => {
+        let interrompu = false;
+        flux.onAbort(() => {
+          interrompu = true;
+        });
+        const d: Diffusion = {
+          ecrire: (texte) => flux.write(texte),
+          dormir,
+          maintenant,
+          interrompu: () => interrompu,
+        };
+        try {
+          await flux.write(CACHER_CURSEUR);
+          await animer(d);
+        } finally {
+          enCours--;
+          if (!interrompu) await flux.write(MONTRER_CURSEUR);
+        }
+      });
+    },
+  };
+}
+
+export type Animateur = ReturnType<typeof creerAnimateur>;
+
+/**
+ * La roulette lancée puis la redirection : résultat, portail, et la salle tirée.
+ * Utilisée par /?roulette et par une bonne réponse à Fortuna.
+ */
+export async function lancerEtRediriger(
+  d: Diffusion,
+  ctx: Contexte,
+  musee: MuseeService,
+  lancer: Lancer,
+  pari: Pari,
+  limite: number,
+): Promise<void> {
+  if (!(await diffuserLancer(d, ctx, lancer, limite))) return;
+  const salles = musee.listerSalles();
+  await d.ecrire(assembler(lignesResultat(ctx, lancer, pari, salles)));
+  const salle = musee.trouverSalle(lancer.salle);
+  const page = salle ? ecranSalle(ctx, salle, musee.oeuvresDeSalle(salle.id)) : null;
+  await ouvrirPortail(d, ctx, salle, nomSalleRoue(lancer.salle, salles), page);
+}
+
+/**
+ * Roulette du terminal, sur l'adresse du hall (/) comme dans le musée 3D :
+ * GET /?roulette[=salle] l'anime puis ouvre la salle tirée,
+ * POST / (formulaire pari=…) donne le tirage tout de suite.
+ */
+export function creerRouletteTerminalController(
+  musee: MuseeService,
+  options: OptionsTerminal = {},
+  animateur: Animateur = creerAnimateur(options),
+) {
+  const contexte = creerLecteurContexte(options.urlPublique);
+  const rng = options.rng ?? creerCryptoRng(randomInt);
 
   const pariInvalide = (c: Context, ctx: Contexte) =>
     c.text(
@@ -108,7 +145,7 @@ export function creerRouletteTerminalController(
       return c.text(ecranResultat(ctx, preparerLancer(rng), pari, musee.listerSalles()));
     },
 
-    /** GET /?roulette : la bille lancée, image par image (≈ 6 s), puis le résultat. */
+    /** GET /?roulette : la bille lancée image par image (≈ 6 s), puis le portail vers la salle. */
     animation: async (c: Context<EnvTerminal>, next: Next) => {
       if (!c.var.terminal) return next();
       const ctx = contexte(c);
@@ -119,62 +156,15 @@ export function creerRouletteTerminalController(
       });
       if (!pari) return pariInvalide(c, ctx);
       const lancer = preparerLancer(rng);
-      const salles = musee.listerSalles();
 
       // Trop d'animations en cours : le résultat fixe, tout de suite.
-      if (animationsEnCours >= limites.animationsSimultanees) {
-        return c.text(ecranResultat(ctx, lancer, pari, salles));
+      if (!animateur.disponible()) {
+        return c.text(ecranResultat(ctx, lancer, pari, musee.listerSalles()));
       }
-
-      c.header("Content-Type", "text/plain; charset=UTF-8");
-      c.header("Cache-Control", "no-store, no-transform");
-      c.header("X-Content-Type-Options", "nosniff");
-      // Pour un proxy nginx éventuel : ne pas mettre le flux en mémoire tampon.
-      c.header("X-Accel-Buffering", "no");
-
-      animationsEnCours++;
-      return stream(c, async (flux) => {
-        let interrompu = false;
-        flux.onAbort(() => {
-          interrompu = true;
-        });
-        try {
-          const debut = maintenant();
-          let ecoule = 0;
-          let precedente: LigneImage[] | undefined;
-          let coupe = false;
-          await flux.write(CACHER_CURSEUR);
-          for (const image of imagesDuLancer(lancer)) {
-            if (interrompu) break;
-            if (maintenant() - debut > COUPURE_MS) {
-              coupe = true;
-              break;
-            }
-            const lignes = imageRouletteCellules(ctx, image);
-            await flux.write(transitionImage(precedente, lignes));
-            precedente = lignes;
-            // On vise l'heure prévue de l'image suivante, temps de calcul compris.
-            ecoule += image.delaiMs;
-            await dormir(Math.max(0, debut + ecoule - maintenant()));
-          }
-          if (!interrompu) {
-            if (coupe) {
-              // Coupé avant la fin : on saute directement à la roue arrêtée.
-              const finale = {
-                vue: vueFinale(lancer),
-                phase: "repos" as const,
-                vitesse: 0,
-                delaiMs: 0,
-              };
-              await flux.write(transitionImage(precedente, imageRouletteCellules(ctx, finale)));
-            }
-            await flux.write(MONTRER_CURSEUR);
-            await flux.write(assembler(blocResultat(ctx, lancer, pari, salles)));
-          }
-        } finally {
-          animationsEnCours--;
-        }
-      });
+      const debut = animateur.maintenant();
+      return animateur.diffuser(c, (d) =>
+        lancerEtRediriger(d, ctx, musee, lancer, pari, debut + COUPURE_MS),
+      );
     },
 
     /** 429 en texte : curl n'a que faire d'un JSON. */

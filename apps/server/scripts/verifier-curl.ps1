@@ -97,6 +97,10 @@ foreach ($chemin in @('/', '/?nocolor') + $salles + $oeuvres + @('/manette.sh'))
 Verifier '/?roulette' '200' 8
 Verifier '/?roulette=espace' '200' 8
 Verifier '/' '200' $Seuil 'pari=espace'
+# Répondre à Fortuna : juste, la roulette se lance (≈ 7,5 s en tout) ; fausse, verdict immédiat.
+Verifier '/salle/espace' '200' 9 'oeuvre=trou-noir-2019&reponse=a'
+Verifier '/salle/espace' '200' 9 'oeuvre=trou-noir-2019&reponse=b'
+Verifier '/salle/Espace' '200'
 Verifier '/page-qui-n-existe-pas' '404'
 Verifier '/salle/espace?oeuvre=inconnue' '404'
 

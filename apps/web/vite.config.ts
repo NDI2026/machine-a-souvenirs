@@ -38,14 +38,40 @@ function versionTerminal(): Plugin {
         if (!CLIENT_TERMINAL.test(userAgent) || accept.includes("text/html") || fichier) {
           return next();
         }
+        const controller = new AbortController();
+        res.on("close", () => controller.abort());
         try {
           const reponse = await fetch(SERVEUR + req.url, {
             headers: { "user-agent": userAgent, accept },
+            signal: controller.signal,
           });
           res.statusCode = reponse.status;
-          res.setHeader("content-type", reponse.headers.get("content-type") ?? "text/plain");
-          res.end(await reponse.text());
+          for (const header of [
+            "content-type",
+            "cache-control",
+            "x-accel-buffering",
+            "content-encoding",
+            "vary",
+          ]) {
+            const valeur = reponse.headers.get(header);
+            if (valeur) res.setHeader(header, valeur);
+          }
+          if (!reponse.headers.has("content-type")) {
+            res.setHeader("content-type", "text/plain");
+          }
+          if (!reponse.body) {
+            res.end();
+            return;
+          }
+          const reader = reponse.body.getReader();
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            res.write(value);
+          }
+          res.end();
         } catch {
+          if (controller.signal.aborted) return;
           res.statusCode = 502;
           res.setHeader("content-type", "text/plain; charset=utf-8");
           res.end(

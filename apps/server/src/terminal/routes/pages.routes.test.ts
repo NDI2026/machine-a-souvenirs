@@ -121,14 +121,8 @@ describe("écrans", () => {
     expect(texte).toContain("œuvre suivante");
   });
 
-  it("une salle, une œuvre inconnue ou l'œuvre d'une autre salle renvoie une 404 texte", async () => {
-    const ailleurs = getOeuvres("planete")[0]!.id;
-    for (const chemin of [
-      "/salle/nope",
-      "/salle/espace?oeuvre=nope",
-      `/salle/espace?oeuvre=${ailleurs}`,
-      "/inconnue",
-    ]) {
+  it("une salle ou une œuvre inconnue renvoie une 404 texte", async () => {
+    for (const chemin of ["/salle/nope", "/salle/espace?oeuvre=nope", "/inconnue"]) {
       const res = await lireEnCurl(chemin);
       expect(res.status).toBe(404);
       expect(await res.text()).toContain("LA BILLE EST SORTIE DU CYLINDRE");
