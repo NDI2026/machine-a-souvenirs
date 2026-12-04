@@ -15,7 +15,7 @@ import {
   type Object3D,
   type SpotLight,
 } from "three";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { fichierModele } from "@mas/content/utils";
 import { ModelOrFallback } from "../components/ModelOrFallback";
 import { Tableau } from "../components/Tableau";
@@ -46,7 +46,7 @@ export const DUREE_COULOIR = 4.2;
 interface Props {
   salleId: string;
   nomSalle: string;
-  oeuvres: Oeuvre[];
+  oeuvres: OeuvrePublique[];
   actif: number;
   onActif: (index: number) => void;
   animationsReduites: boolean;

@@ -1,7 +1,7 @@
 import ReactThreeTestRenderer from "@react-three/test-renderer";
 import { Group, Mesh, MeshStandardMaterial, Object3D, SpotLight, Texture } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { SOCLES_MAQUETTE, TABLEAUX } from "../logic/salles";
 import { uneOeuvre } from "../test/fixtures";
 import { DUREE_COULOIR, EVT_NAVIGUER, Galerie } from "./RoomScene";
@@ -55,7 +55,7 @@ describe("Galerie", () => {
   let maquette: Group;
   const onActif = vi.fn();
 
-  async function afficher(salleId: string, oeuvres: Oeuvre[], animationsReduites = false) {
+  async function afficher(salleId: string, oeuvres: OeuvrePublique[], animationsReduites = false) {
     rendu = await ReactThreeTestRenderer.create(
       <Galerie
         salleId={salleId}

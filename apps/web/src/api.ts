@@ -1,6 +1,6 @@
-import type { Oeuvre, Salle } from "@mas/content";
+import type { OeuvrePublique, Salle } from "@mas/content";
 
-export type SalleDetaillee = Salle & { oeuvres: Oeuvre[] };
+export type SalleDetaillee = Salle & { oeuvres: OeuvrePublique[] };
 export interface ResultatRoulette {
   case: number;
   salle: string;

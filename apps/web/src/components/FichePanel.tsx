@@ -1,9 +1,9 @@
-import type { Credit as CreditImage, Oeuvre } from "@mas/content";
+import type { Credit as CreditImage, OeuvrePublique } from "@mas/content";
 import { estManquante } from "../logic/archives";
 import { LIBELLES_STATUT } from "../logic/navigation";
 
 interface Props {
-  oeuvre: Oeuvre;
+  oeuvre: OeuvrePublique;
   index: number;
   total: number;
   /** « Salle II » : affiché dans le pied du cartel */
