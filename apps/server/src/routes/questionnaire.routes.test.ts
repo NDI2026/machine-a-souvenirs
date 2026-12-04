@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getOeuvres } from "@mas/content";
 import { seqRng } from "@mas/core";
 import { creerApp } from "../app";
-import { LIMITES_PAR_DEFAUT } from "../models";
-import type { Juge, ReponseAJuger } from "../services/juge-ia.service";
+import { LIMITES_PAR_DEFAUT, type Juge, type ReponseAJuger } from "../models";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lire = async (res: Response): Promise<any> => res.json();

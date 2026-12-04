@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Oeuvre } from "@mas/content";
 
 /** Nombre de questions posées à la sortie d'une salle. */
 export const QUESTIONS_PAR_QUESTIONNAIRE = 3;
@@ -32,4 +33,20 @@ export interface ResultatQuestion {
   question: string;
   juste: boolean;
   bonneReponse?: string;
+}
+
+/** Une réponse du visiteur à faire juger, avec tout ce qu'il faut pour la juger. */
+export interface ReponseAJuger {
+  id: string;
+  question: string;
+  /** Réponse attendue, préparée à l'avance (jamais envoyée au navigateur). */
+  attendue: string;
+  /** Réponse libre du visiteur (non vide). */
+  texte: string;
+  oeuvre: Pick<Oeuvre, "titre" | "statut" | "description" | "pourquoi">;
+}
+
+/** Juge des réponses libres : pour chaque identifiant, juste ou faux. */
+export interface Juge {
+  juger(reponses: ReponseAJuger[]): Promise<Map<string, boolean>>;
 }

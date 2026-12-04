@@ -3,11 +3,12 @@ import type { Oeuvre, QuestionOuverte } from "@mas/content";
 import {
   QUESTIONS_PAR_QUESTIONNAIRE,
   VerificationSchema,
+  type Juge,
   type QuestionPosee,
+  type ReponseAJuger,
   type ResultatQuestion,
 } from "../models/questionnaire.model";
 import { ErreurAzure } from "./azure.client";
-import type { Juge, ReponseAJuger } from "./juge-ia.service";
 import type { MuseeService } from "./musee.service";
 
 export type ResultatVerification =

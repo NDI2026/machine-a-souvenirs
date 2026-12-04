@@ -1,22 +1,6 @@
 import { z } from "zod";
-import type { Oeuvre } from "@mas/content";
+import type { Juge, ReponseAJuger } from "../models/questionnaire.model";
 import { ErreurAzure, type ClientAzure, type FormatJson, type Message } from "./azure.client";
-
-/** Une réponse du visiteur à faire juger, avec tout ce qu'il faut pour la juger. */
-export interface ReponseAJuger {
-  id: string;
-  question: string;
-  /** Réponse attendue, préparée à l'avance (jamais envoyée au navigateur). */
-  attendue: string;
-  /** Réponse libre du visiteur (non vide). */
-  texte: string;
-  oeuvre: Pick<Oeuvre, "titre" | "statut" | "description" | "pourquoi">;
-}
-
-/** Juge des réponses libres : pour chaque identifiant, juste ou faux. */
-export interface Juge {
-  juger(reponses: ReponseAJuger[]): Promise<Map<string, boolean>>;
-}
 
 /** Empêche une réponse de fermer ou d'imiter un délimiteur : plus aucun chevron. */
 export const neutraliser = (texte: string): string =>

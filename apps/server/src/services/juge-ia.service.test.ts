@@ -1,12 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { ReponseAJuger } from "../models/questionnaire.model";
 import { ErreurAzure, type ClientAzure } from "./azure.client";
-import {
-  FORMAT_VERDICTS,
-  creerJugeIa,
-  neutraliser,
-  promptJuge,
-  type ReponseAJuger,
-} from "./juge-ia.service";
+import { FORMAT_VERDICTS, creerJugeIa, neutraliser, promptJuge } from "./juge-ia.service";
 
 const reponse = (id: string, surcharge: Partial<ReponseAJuger> = {}): ReponseAJuger => ({
   id,

@@ -1,5 +1,5 @@
 import type { Rng } from "@mas/core";
-import type { Juge } from "../services/juge-ia.service";
+import type { Juge } from "./questionnaire.model";
 import type { Limites } from "./limites.model";
 import type { Session } from "./session.model";
 

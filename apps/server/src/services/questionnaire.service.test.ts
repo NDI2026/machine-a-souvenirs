@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { seqRng } from "@mas/core";
 import type { Oeuvre, Salle } from "@mas/content";
 import { ErreurAzure } from "./azure.client";
-import type { Juge, ReponseAJuger } from "./juge-ia.service";
+import type { Juge, ReponseAJuger } from "../models/questionnaire.model";
 import type { MuseeService } from "./musee.service";
 import { creerQuestionnaireService, tirerSansRemise } from "./questionnaire.service";
 
