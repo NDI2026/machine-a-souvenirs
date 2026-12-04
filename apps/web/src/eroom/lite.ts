@@ -55,12 +55,8 @@ function afficherPoids(): void {
   const total = etatEroom.poidsTotal + octets;
   const palier = document.documentElement.dataset.eroomPalier ?? "T1";
   element.textContent = `Mémoire ${palier} · Page ${Math.ceil(octets / 1024)} Ko · Session ${Math.ceil(total / 1024)} Ko · ${etatEroom.pages + 1} page(s) · `;
-  if (!element.querySelector("a")) {
-    const lien = document.createElement("a");
-    lien.href = "/memoire";
-    lien.textContent = "méthode";
-    element.append(lien);
-  }
+  // textContent vient d'effacer le contenu : le lien vers la méthode est remis à chaque fois
+  ajouterLien(element, "/memoire", "méthode");
 }
 
 async function enregistrerPoids(): Promise<void> {
@@ -122,7 +118,12 @@ function scene3D(): void {
   try {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#0b0a08");
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100,
+    );
     camera.position.set(0, 3, 10);
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
     renderer.setPixelRatio(1);
