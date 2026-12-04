@@ -90,7 +90,13 @@ export function creerClientAzure(config: ConfigAzure, appeler: typeof fetch = fe
       throw new ErreurAzure(`Azure injoignable : ${(erreur as Error).name}`);
     }
     if (!res.ok) throw new ErreurAzure(`Azure a répondu ${res.status}`);
-    const corps = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
+    let corps: { choices?: { message?: { content?: unknown } }[] };
+    try {
+      // Le délai couvre aussi la lecture du corps : un dépassement ici est une erreur d'Azure.
+      corps = (await res.json()) as typeof corps;
+    } catch {
+      throw new ErreurAzure("Réponse d'Azure illisible");
+    }
     const contenu = corps.choices?.[0]?.message?.content;
     if (typeof contenu !== "string" || !contenu.trim()) {
       throw new ErreurAzure("Réponse d'Azure sans contenu");

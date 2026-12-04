@@ -82,6 +82,7 @@ describe("creerClientAzure", () => {
     ["réseau", () => Promise.reject(new TypeError("fetch failed")), /injoignable/],
     ["statut HTTP", async () => new Response("{}", { status: 401 }), /répondu 401/],
     ["sans choices", async () => new Response("{}"), /sans contenu/],
+    ["corps illisible", async () => new Response("<html>proxy</html>"), /illisible/],
     ["contenu vide", async () => reponse("  "), /sans contenu/],
     ["JSON invalide", async () => reponse("pas du json"), /JSON invalide/],
     ["format inattendu", async () => reponse(JSON.stringify({ ok: "oui" })), /format inattendu/],
