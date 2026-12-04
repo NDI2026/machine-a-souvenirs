@@ -40,7 +40,7 @@ export default defineConfig({
         "packages/*/src/**",
         "apps/server/src/**",
         "apps/web/src/**/*.{ts,tsx}",
-        "apps/web/vite.config.ts",
+        "apps/web/vite*.config.ts",
         "scripts/*.mjs",
       ],
       // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
