@@ -100,7 +100,23 @@ const assembler = (lignes: Ligne[]): string => `${lignes.join("\n")}\n`;
 
 // ─── Accueil ────────────────────────────────────────────────────────────────
 
-export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
+/** Bloc « manette » de l'accueil : la commande, celle pour la lire d'abord, et l'empreinte. */
+function blocManette(ctx: Contexte, empreinte: string): Ligne[] {
+  return [
+    ...titreSection(ctx, "BONUS · LA MANETTE AU CLAVIER"),
+    ...blocCommandes(ctx, [
+      [curl(ctx, "/manette.sh"), "la lire avant de la lancer"],
+      [`${curl(ctx, "/manette.sh")} | bash`, "visiter au clavier (← → ↑ ↓)"],
+    ]),
+    `${MARGE}${ctx.palette.attenue("SHA-256 :")} ${empreinte}`,
+  ];
+}
+
+/**
+ * `empreinteManette` : SHA-256 du script /manette.sh servi pour ce site.
+ * Absente (URL du site non admise dans un script), le bloc manette n'est pas affiché.
+ */
+export function ecranAccueil(ctx: Contexte, salles: Salle[], empreinteManette?: string): string {
   const listeSalles = salles.map(
     (salle) =>
       `${MARGE}${ctx.palette.hex(salle.couleur)("●")} ${completer(nomPublic(salle), 22)}` +
@@ -127,6 +143,7 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[]): string {
       [curl(ctx, "/oeuvre/jwst-2021"), "lire une œuvre et sa carte"],
       [`${curl(ctx, "/")}?nocolor`, "tout écran sans couleurs"],
     ]),
+    ...(empreinteManette ? blocManette(ctx, empreinteManette) : []),
     "",
     MARGE + ctx.palette.attenue("Dans un navigateur, la même adresse ouvre le musée en 3D."),
     "",

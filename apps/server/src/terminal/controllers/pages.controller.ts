@@ -10,6 +10,7 @@ import {
   ecranPlan,
   ecranSalle,
 } from "../services/ecrans.service";
+import { empreinteManette, scriptManette, urlSurePourLeShell } from "../services/manette.service";
 
 /** Retire les « / » finaux (sans regex, pour éviter tout retour arrière coûteux). */
 function sansBarreFinale(url: string): string {
@@ -46,7 +47,13 @@ export function creerPagesController(musee: MuseeService, options: OptionsTermin
 
   return {
     /** GET / */
-    accueil: page((ctx) => ecranAccueil(ctx, musee.listerSalles())),
+    accueil: page((ctx) =>
+      ecranAccueil(
+        ctx,
+        musee.listerSalles(),
+        urlSurePourLeShell(ctx.base) ? empreinteManette(ctx.base) : undefined,
+      ),
+    ),
 
     /** GET /plan */
     plan: page((ctx) => ecranPlan(ctx, musee.listerSalles())),
@@ -62,6 +69,17 @@ export function creerPagesController(musee: MuseeService, options: OptionsTermin
       const oeuvre = musee.trouverOeuvre(String(c.req.param("id")));
       return oeuvre ? ecranOeuvre(ctx, oeuvre, musee.trouverSalle(oeuvre.salle)) : null;
     }),
+
+    /**
+     * GET /manette.sh : le même script pour tous les clients (navigateur compris),
+     * pour que chacun puisse le lire et vérifier son empreinte avant de le lancer.
+     */
+    manette: (c: Context) => {
+      const { base } = contexte(c);
+      if (!urlSurePourLeShell(base)) return c.text("Adresse du site non prise en charge.\n", 400);
+      c.header("Cache-Control", "no-transform");
+      return c.text(scriptManette(base));
+    },
 
     /** Toute route inconnue : 404 en texte pour curl, 404 simple sinon. */
     introuvable: (c: Context) =>

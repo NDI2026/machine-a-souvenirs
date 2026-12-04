@@ -55,8 +55,10 @@ const app = creerApp({ urlPublique: BASE });
 const SEQUENCES = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 
 describe("inventaire des routes terminal", () => {
-  it("couvre l'accueil, le plan, chaque salle, chaque œuvre", () => {
-    expect(modeles).toEqual(expect.arrayContaining(["/", "/plan", "/salle/:id", "/oeuvre/:id"]));
+  it("couvre l'accueil, le plan, chaque salle, chaque œuvre et la manette", () => {
+    expect(modeles).toEqual(
+      expect.arrayContaining(["/", "/plan", "/salle/:id", "/oeuvre/:id", "/manette.sh"]),
+    );
     const oeuvres = getSalles().flatMap((s) => getOeuvres(s.id));
     for (const { id } of oeuvres) expect(TOUS_LES_CHEMINS).toContain(`/oeuvre/${id}`);
     for (const { id } of getSalles()) expect(TOUS_LES_CHEMINS).toContain(`/salle/${id}`);

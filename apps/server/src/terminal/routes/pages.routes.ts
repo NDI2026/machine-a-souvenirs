@@ -14,6 +14,7 @@ export function creerRoutesPages(pages: PagesController) {
   routes.get("/plan", detectionTerminal, pages.plan);
   routes.get("/salle/:id", detectionTerminal, pages.salle);
   routes.get("/oeuvre/:id", detectionTerminal, pages.oeuvre);
+  routes.get("/manette.sh", pages.manette);
 
   return routes;
 }
