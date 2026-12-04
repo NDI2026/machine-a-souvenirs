@@ -5,9 +5,6 @@ import type { Contexte } from "../models/terminal.model";
 import { vueFinale, type ImageAnimation, type Lancer } from "./animation-roulette.service";
 import {
   assembler,
-  blocCommandes,
-  curl,
-  enTete,
   etMaintenant,
   MARGE,
   nomPublic,
@@ -25,8 +22,8 @@ import {
 } from "./roue3d.service";
 
 /**
- * Écrans de la roulette pour curl : la roue en perspective, fixe (/roulette, POST /roulette)
- * ou animée image par image (/roulette/live).
+ * Écrans de la roulette pour curl, dans le hall (/) comme dans le musée 3D : la roue en
+ * perspective, figée (POST /) ou animée image par image (/?roulette).
  */
 
 /** Un pari facultatif, et qui l'a fait. */
@@ -127,48 +124,18 @@ export function blocResultat(ctx: Contexte, lancer: Lancer, pari: Pari, salles: 
   lignes.push(
     ...etMaintenant(ctx, [
       [`/salle/${lancer.salle}`, `visiter la salle ${nom}`],
-      ["/roulette/live", "relancer la bille"],
-      ["/plan", "le plan de la rotonde"],
+      ["/?roulette", "relancer la bille"],
+      ["/", "retour à la rotonde"],
     ]),
   );
   return lignes;
 }
 
-/** POST /roulette, et la fin de /roulette/live : la roue figée sur la case gagnante. */
+/** POST /, et la fin de /?roulette : la roue figée sur la case gagnante. */
 export function ecranResultat(ctx: Contexte, lancer: Lancer, pari: Pari, salles: Salle[]): string {
   return assembler([
     titreRoulette(ctx),
     ...roue(ctx, vueFinale(lancer)),
     ...blocResultat(ctx, lancer, pari, salles),
-  ]);
-}
-
-/** GET /roulette : la roue au repos, les règles et les commandes pour jouer. */
-export function ecranRoulette(ctx: Contexte): string {
-  return assembler([
-    ...enTete(ctx, "LA ROULETTE DES SOUVENIRS", "37 cases · 6 par salle · 1 case verte"),
-    ...roue(ctx, { rotationRoue: 0 }),
-    "",
-    ...paragraphe(
-      "Le serveur tire la case, puis la bille suit la même physique que dans le musée 3D. " +
-        "Chaque salle a 6 cases sur 37. La case verte mène ailleurs…",
-    ),
-    ...titreSection(ctx, "JOUER"),
-    // Des commandes courtes, sans « ? » (joker sous zsh), copiables telles quelles partout.
-    ...blocCommandes(ctx, [
-      [curl(ctx, "/roulette/live"), "lancer la bille (animation ≈ 6 s)"],
-      [curl(ctx, "/roulette/live/espace"), "parier sur une salle (ici Espace)"],
-      [`curl -sL -d pari=espace ${ctx.base}/roulette`, "résultat direct, sans animation"],
-    ]),
-    "",
-    ...paragraphe(
-      "Paris possibles : planete, espace, mobilite, numerique, societe, loisirs, zero. " +
-        "Ajoutez -d pseudo=moi au tirage direct pour signer votre pari.",
-      ctx.palette.attenue,
-    ),
-    ...etMaintenant(ctx, [
-      ["/plan", "le plan de la rotonde"],
-      ["/", "retour à l'accueil"],
-    ]),
   ]);
 }

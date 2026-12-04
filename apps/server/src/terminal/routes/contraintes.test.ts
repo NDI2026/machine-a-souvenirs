@@ -20,12 +20,17 @@ const BASE = "https://machine-a-souvenirs.example.org";
 const CURL = { "user-agent": "curl/8.5.0", accept: "*/*" };
 const BUDGET_MS = 1000;
 
-/** Valeurs à essayer pour chaque paramètre de route : toutes les salles, toutes les œuvres. */
+/** Valeurs à essayer pour chaque paramètre de route : toutes les salles. */
 const VALEURS: Record<string, Record<string, string[]>> = {
   "/salle/:id": { id: getSalles().map((s) => s.id) },
-  "/oeuvre/:id": { id: getSalles().flatMap((s) => getOeuvres(s.id).map((o) => o.id)) },
-  "/roulette/live/:pari": { pari: [...SALLES_ROUE] },
 };
+
+/** Les mêmes routes, avec les paramètres d'URL du site : chaque œuvre, chaque pari. */
+const AVEC_PARAMETRES = [
+  ...getSalles().flatMap((s) => getOeuvres(s.id).map((o) => `/salle/${s.id}?oeuvre=${o.id}`)),
+  "/?roulette",
+  ...SALLES_ROUE.map((salle) => `/?roulette=${salle}`),
+];
 
 function cheminsConcrets(modele: string): string[] {
   const parametres = [...modele.matchAll(/:(\w+)/g)].map((m) => m[1]!);
@@ -45,9 +50,10 @@ const modeles = [...new Set(routesGet)];
 
 const TOUS_LES_CHEMINS = [
   ...modeles.flatMap(cheminsConcrets),
+  ...AVEC_PARAMETRES,
   "/?nocolor",
   "/salle/inconnue",
-  "/oeuvre/inconnue",
+  "/salle/espace?oeuvre=inconnue",
   "/une/page/qui/n-existe/pas",
 ];
 
@@ -58,20 +64,13 @@ const app = creerApp({ urlPublique: BASE, dormir: async () => {} });
 const SEQUENCES = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;?]*[A-Za-z]`, "g");
 
 describe("inventaire des routes terminal", () => {
-  it("couvre l'accueil, le plan, chaque salle, chaque œuvre et la manette", () => {
-    expect(modeles).toEqual(
-      expect.arrayContaining([
-        "/",
-        "/plan",
-        "/salle/:id",
-        "/oeuvre/:id",
-        "/roulette",
-        "/roulette/live",
-        "/manette.sh",
-      ]),
-    );
-    const oeuvres = getSalles().flatMap((s) => getOeuvres(s.id));
-    for (const { id } of oeuvres) expect(TOUS_LES_CHEMINS).toContain(`/oeuvre/${id}`);
+  it("n'a que les adresses du site (/, /salle/<id>) et le fichier de la manette", () => {
+    expect([...modeles].sort()).toEqual(["/", "/manette.sh", "/salle/:id"]);
+    for (const salle of getSalles()) {
+      for (const { id } of getOeuvres(salle.id)) {
+        expect(TOUS_LES_CHEMINS).toContain(`/salle/${salle.id}?oeuvre=${id}`);
+      }
+    }
     for (const { id } of getSalles()) expect(TOUS_LES_CHEMINS).toContain(`/salle/${id}`);
   });
 

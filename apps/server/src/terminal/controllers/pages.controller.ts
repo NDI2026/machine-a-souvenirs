@@ -6,7 +6,6 @@ import {
   ecranAccueil,
   ecranIntrouvable,
   ecranOeuvre,
-  ecranPlan,
   ecranSalle,
 } from "../services/ecrans.service";
 import { empreinteManette, scriptManette, urlSurePourLeShell } from "../services/manette.service";
@@ -14,8 +13,8 @@ import { creerLecteurContexte } from "./contexte";
 
 /**
  * Version terminal du musée (défi « curl-moi ça »).
- * Chaque action de page laisse passer les navigateurs (`next()` → front 3D)
- * et répond en texte aux clients en ligne de commande.
+ * Mêmes adresses que le site 3D (/ et /salle/<id>, ?oeuvre=<id>) : chaque action laisse
+ * passer les navigateurs (`next()` → front 3D) et répond en texte aux clients en ligne de commande.
  */
 export function creerPagesController(musee: MuseeService, options: OptionsTerminal = {}) {
   const contexte = creerLecteurContexte(options.urlPublique);
@@ -41,19 +40,15 @@ export function creerPagesController(musee: MuseeService, options: OptionsTermin
       ),
     ),
 
-    /** GET /plan */
-    plan: page((ctx) => ecranPlan(ctx, musee.listerSalles())),
-
-    /** GET /salle/:id */
+    /** GET /salle/:id, et GET /salle/:id?oeuvre=<id> : la salle ouverte sur une de ses œuvres. */
     salle: page((ctx, c) => {
       const salle = musee.trouverSalle(String(c.req.param("id")));
-      return salle ? ecranSalle(ctx, salle, musee.oeuvresDeSalle(salle.id)) : null;
-    }),
-
-    /** GET /oeuvre/:id */
-    oeuvre: page((ctx, c) => {
-      const oeuvre = musee.trouverOeuvre(String(c.req.param("id")));
-      return oeuvre ? ecranOeuvre(ctx, oeuvre, musee.trouverSalle(oeuvre.salle)) : null;
+      if (!salle) return null;
+      const oeuvres = musee.oeuvresDeSalle(salle.id);
+      const idOeuvre = c.req.query("oeuvre");
+      if (idOeuvre === undefined) return ecranSalle(ctx, salle, oeuvres);
+      const oeuvre = oeuvres.find((o) => o.id === idOeuvre);
+      return oeuvre ? ecranOeuvre(ctx, oeuvre, salle, oeuvres) : null;
     }),
 
     /**

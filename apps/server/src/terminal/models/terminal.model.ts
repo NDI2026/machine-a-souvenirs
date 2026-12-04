@@ -18,7 +18,7 @@ export interface LimitesRoulette {
   debit: RegleDebit;
   /** Animations diffusées en même temps : au-delà, on sert directement le résultat fixe. */
   animationsSimultanees: number;
-  /** Taille maximale du formulaire de POST /roulette, en octets. */
+  /** Taille maximale du formulaire de POST /, en octets. */
   corpsMaxOctets: number;
 }
 
@@ -34,7 +34,7 @@ export interface OptionsTerminal {
   urlPublique?: string | undefined;
   /** Hasard de la roulette (cryptographique en production). */
   rng?: Rng;
-  /** Horloge (ms) : coupe l'animation au-delà de 8 s. */
+  /** Horloge (ms) : coupe l'animation au-delà de 7 s. */
   maintenant?: () => number;
   /** Attente entre deux images de l'animation (remplaçable dans les tests). */
   dormir?: (ms: number) => Promise<void>;
@@ -46,7 +46,7 @@ export interface EnvTerminal {
   Variables: { terminal: boolean };
 }
 
-/** Pari envoyé par curl : `-d pari=espace -d pseudo=moi` (ou `-G` pour /roulette/live). */
+/** Pari envoyé par curl : `-d pari=espace -d pseudo=moi` (POST /), ou `/?roulette=espace`. */
 export const PariSchema = z.object({
   pari: z.enum(SALLES_ROUE).optional(),
   pseudo: z

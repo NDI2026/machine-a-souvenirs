@@ -27,34 +27,45 @@ const appTerminal = (options: OptionsTerminal) => {
 
 const lire = async (res: Response) => sansAnsi((await res.text()).replace(SEQUENCES, ""));
 
-describe("GET /roulette", () => {
-  it("montre la roue, les règles et des commandes courtes, sans « ? »", async () => {
+describe("la roulette est dans le hall : même adresse que le site", () => {
+  it("un navigateur sur /?roulette passe son chemin (front 3D)", async () => {
     const app = creerApp({ urlPublique: BASE });
-    const res = await app.request("/roulette", { headers: CURL });
-    expect(res.headers.get("content-type")).toMatch(/^text\/plain/);
-    const texte = await lire(res);
-    expect(texte).toContain("LA ROULETTE DES SOUVENIRS");
-    expect(texte).toContain(`curl -sL ${BASE}/roulette/live`);
-    expect(texte).toContain(`curl -sL ${BASE}/roulette/live/espace`);
-    expect(texte).toContain(`curl -sL -d pari=espace ${BASE}/roulette`);
-    expect(texte).toMatch(/▀|#|%/);
-    for (const ligne of texte.split("\n").filter((l) => l.includes("curl "))) {
-      expect(ligne).not.toContain("?");
-    }
+    app.get("/", (c) => c.html("<html>3D</html>"));
+    const res = await app.request("/?roulette", { headers: { "user-agent": "Mozilla/5.0" } });
+    expect(await res.text()).toBe("<html>3D</html>");
   });
 
-  it("un navigateur passe son chemin (front 3D)", async () => {
-    const app = creerApp({ urlPublique: BASE });
-    app.get("/roulette", (c) => c.html("<html>3D</html>"));
-    const res = await app.request("/roulette", { headers: { "user-agent": "Mozilla/5.0" } });
-    expect(await res.text()).toBe("<html>3D</html>");
+  it("un navigateur qui poste sur / n'est pas compté comme un lancer", async () => {
+    const app = appTerminal({
+      limitesRoulette: { ...LIMITES_ROULETTE_PAR_DEFAUT, debit: { max: 1, fenetreMs: 60_000 } },
+    });
+    for (let i = 0; i < 3; i++) {
+      const res = await app.request("/", {
+        method: "POST",
+        headers: {
+          "user-agent": "Mozilla/5.0",
+          "content-type": "application/x-www-form-urlencoded",
+        },
+        body: "pari=espace",
+      });
+      expect(res.status).toBe(404);
+    }
+    expect((await app.request("/?roulette", { headers: CURL })).status).toBe(200);
+  });
+
+  it("l'accueil sans paramètre n'est pas limité comme un lancer", async () => {
+    const app = appTerminal({
+      limitesRoulette: { ...LIMITES_ROULETTE_PAR_DEFAUT, debit: { max: 1, fenetreMs: 60_000 } },
+    });
+    for (let i = 0; i < 3; i++)
+      expect((await app.request("/", { headers: CURL })).status).toBe(200);
   });
 });
 
-describe("GET /roulette/live", () => {
+describe("GET /?roulette", () => {
   it("diffuse l'animation puis le résultat, curseur caché puis réaffiché", async () => {
     const app = appTerminal({ rng: rngVers(12) });
-    const res = await app.request("/roulette/live", { headers: CURL });
+    const res = await app.request("/?roulette", { headers: CURL });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8/i);
     expect(res.headers.get("cache-control")).toMatch(/no-store/);
@@ -70,19 +81,19 @@ describe("GET /roulette/live", () => {
     expect(texte).toContain(`curl -sL ${BASE}/salle/espace`);
   });
 
-  it("le pari se donne dans le chemin ou en paramètre, avec un pseudo", async () => {
+  it("le pari est la valeur du paramètre, avec un pseudo", async () => {
     const app = appTerminal({ rng: rngVers(12) });
-    const gagne = await lire(await app.request("/roulette/live/espace", { headers: CURL }));
+    const gagne = await lire(await app.request("/?roulette=espace", { headers: CURL }));
     expect(gagne).toContain("Votre pari sur Espace : GAGNÉ ! (6 chances sur 37)");
     const perdu = await lire(
-      await app.request("/roulette/live?pari=PLANETE&pseudo=clem", { headers: CURL }),
+      await app.request("/?roulette=PLANETE&pseudo=clem", { headers: CURL }),
     );
     expect(perdu).toContain("Pari de clem sur Planète & Énergie : perdu.");
   });
 
   it("la case verte reste mystérieuse", async () => {
     const app = appTerminal({ rng: rngVers(0) });
-    const texte = await lire(await app.request("/roulette/live/zero", { headers: CURL }));
+    const texte = await lire(await app.request("/?roulette=zero", { headers: CURL }));
     expect(texte).toContain("Case 0 · verte · ● ? ? ?");
     expect(texte).toContain("1 chance sur 37");
     expect(texte).not.toContain("Archives Corrompues");
@@ -90,7 +101,7 @@ describe("GET /roulette/live", () => {
 
   it("refuse un pari ou un pseudo invalide (400, en texte)", async () => {
     const app = appTerminal({});
-    for (const chemin of ["/roulette/live/lune", "/roulette/live?pseudo=%3Cscript%3E"]) {
+    for (const chemin of ["/?roulette=lune", "/?roulette&pseudo=%3Cscript%3E"]) {
       const res = await app.request(chemin, { headers: CURL });
       expect(res.status).toBe(400);
       expect(await lire(res)).toContain("PARI INVALIDE");
@@ -106,7 +117,7 @@ describe("GET /roulette/live", () => {
         horloge += 1000; // un serveur très lent : chaque image « prend » une seconde
       },
     });
-    const brut = await (await app.request("/roulette/live", { headers: CURL })).text();
+    const brut = await (await app.request("/?roulette", { headers: CURL })).text();
     const redessins = brut.match(new RegExp(`${ESC}\\[22A`, "g"))?.length ?? 0;
     expect(redessins).toBeLessThan(10);
     expect(sansAnsi(brut.replace(SEQUENCES, ""))).toContain("Case 5 ·");
@@ -117,7 +128,7 @@ describe("GET /roulette/live", () => {
       rng: rngVers(3),
       limitesRoulette: { ...LIMITES_ROULETTE_PAR_DEFAUT, animationsSimultanees: 0 },
     });
-    const brut = await (await app.request("/roulette/live", { headers: CURL })).text();
+    const brut = await (await app.request("/?roulette", { headers: CURL })).text();
     expect(brut).not.toContain(`${ESC}[22A`);
     expect(sansAnsi(brut)).toContain("Case 3 ·");
   });
@@ -126,17 +137,17 @@ describe("GET /roulette/live", () => {
     const app = appTerminal({
       limitesRoulette: { ...LIMITES_ROULETTE_PAR_DEFAUT, debit: { max: 1, fenetreMs: 60_000 } },
     });
-    expect((await app.request("/roulette/live", { headers: CURL })).status).toBe(200);
-    const refus = await app.request("/roulette/live", { headers: CURL });
+    expect((await app.request("/?roulette", { headers: CURL })).status).toBe(200);
+    const refus = await app.request("/?roulette", { headers: CURL });
     expect(refus.status).toBe(429);
     expect(refus.headers.get("retry-after")).toBeTruthy();
     expect(await lire(refus)).toContain("LE CROUPIER SOUFFLE UN PEU");
   });
 });
 
-describe("POST /roulette", () => {
+describe("POST /", () => {
   const poster = (app: ReturnType<typeof appTerminal>, corps: string) =>
-    app.request("/roulette", {
+    app.request("/", {
       method: "POST",
       headers: { ...CURL, "content-type": "application/x-www-form-urlencoded" },
       body: corps,
@@ -170,16 +181,17 @@ describe("POST /roulette", () => {
 describe("liens vers la roulette", () => {
   const app = creerApp({ urlPublique: BASE });
 
-  it("l'accueil et le plan proposent la roulette animée", async () => {
-    for (const chemin of ["/", "/plan"]) {
+  it("l'accueil, les salles et la 404 proposent la roulette animée", async () => {
+    for (const chemin of ["/", "/salle/espace", "/nulle-part"]) {
       const texte = await lire(await app.request(chemin, { headers: CURL }));
-      expect(texte).toContain(`curl -sL ${BASE}/roulette/live`);
+      expect(texte).toContain(`curl -sL "${BASE}/?roulette"`);
     }
   });
 
-  it("la commande sans couleurs est entre guillemets (sinon zsh échoue sur le « ? »)", async () => {
-    const texte = await lire(await app.request("/", { headers: CURL }));
-    expect(texte).toContain(`curl -sL "${BASE}/?nocolor"`);
-    expect(texte).not.toMatch(/curl -sL [^"\s]*\?/);
+  it("toute URL avec « ? » est entre guillemets (sinon zsh échoue)", async () => {
+    for (const chemin of ["/", "/salle/espace", "/salle/espace?oeuvre=trou-noir-2019"]) {
+      const texte = await lire(await app.request(chemin, { headers: CURL }));
+      expect(texte).not.toMatch(/curl -sL [^"\s]*\?/);
+    }
   });
 });

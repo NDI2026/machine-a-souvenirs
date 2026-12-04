@@ -59,29 +59,83 @@ export function titreSection(ctx: Contexte, titre: string): Ligne[] {
   ];
 }
 
-export type Lien = [commande: string, description: string];
+/** Une commande à copier : une ligne, ou plusieurs liées par « \ ». */
+export type Commande = string | string[];
+
+export type Lien = [commande: Commande, description: string];
+
+/** Retrait d'une commande affichée seule sous sa description. */
+const RETRAIT_COMMANDE = MARGE.length + 2;
 
 /**
  * Commandes à copier, alignées en colonne. Si une description ne tient pas à droite
- * de sa commande sur 80 colonnes, elle passe au-dessus.
+ * de sa commande sur 80 colonnes (ou si la commande tient sur plusieurs lignes),
+ * elle passe au-dessus.
  */
 export function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
-  const colonne = Math.max(...liens.map(([cmd]) => largeur(cmd)));
+  const simples = liens.flatMap(([cmd]) => (typeof cmd === "string" ? [largeur(cmd)] : []));
+  const colonne = Math.max(0, ...simples);
   return liens.flatMap(([cmd, description]) => {
-    const peinte = ctx.palette.succes(cmd);
-    if (largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES) {
-      return [`${MARGE}${completer(peinte, colonne)}  ${ctx.palette.attenue(description)}`];
+    if (
+      typeof cmd === "string" &&
+      largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES
+    ) {
+      return [
+        `${MARGE}${completer(ctx.palette.succes(cmd), colonne)}  ${ctx.palette.attenue(description)}`,
+      ];
     }
-    return [MARGE + ctx.palette.attenue(description), `${MARGE}  ${peinte}`];
+    const lignes = typeof cmd === "string" ? [cmd] : cmd;
+    return [
+      MARGE + ctx.palette.attenue(description),
+      ...lignes.map((ligne) => " ".repeat(RETRAIT_COMMANDE) + ctx.palette.succes(ligne)),
+    ];
   });
 }
 
+/**
+ * `curl -sL URL` vers une adresse du site. Avec des paramètres, l'URL est entre guillemets :
+ * sous zsh (macOS), un « ? » nu est un joker et la commande échoue.
+ */
 export function curl(ctx: Contexte, chemin: string): string {
-  return `curl -sL ${ctx.base}${chemin}`;
+  const url = `${ctx.base}${chemin}`;
+  return chemin.includes("?") ? `curl -sL "${url}"` : `curl -sL ${url}`;
+}
+
+/**
+ * Commande vers `chemin`, pour une ligne qui commence après `retrait` colonnes :
+ * sur une ligne si elle tient ; sinon, s'il y a des paramètres, sur deux lignes avec
+ * `curl -sLG URL \` puis `-d param` (curl -G recolle les paramètres : c'est la même URL).
+ * Une URL ne se coupe jamais (elle doit rester copiable) : `null` si rien ne tient.
+ */
+export function commandeCurl(
+  ctx: Contexte,
+  chemin: string,
+  retrait: number,
+  forme: "auto" | "deux-lignes" = "auto",
+): Commande | null {
+  const tient = (ligne: string) => retrait + largeur(ligne) <= COLONNES;
+  const simple = curl(ctx, chemin);
+  if (forme === "auto" && tient(simple)) return simple;
+  const debut = chemin.indexOf("?");
+  if (debut < 0) return null;
+  const parametres = chemin.slice(debut + 1).split("&");
+  const lignes = [
+    `curl -sLG ${ctx.base}${chemin.slice(0, debut)} \\`,
+    `  ${parametres.map((p) => `-d ${p}`).join(" ")}`,
+  ];
+  return lignes.every(tient) ? lignes : null;
+}
+
+/** Commande vers une adresse du site, pour un bloc de commandes ; le chemin seul en dernier recours. */
+export function lien(ctx: Contexte, chemin: string): Commande {
+  return commandeCurl(ctx, chemin, RETRAIT_COMMANDE) ?? `→ ${chemin}`;
 }
 
 export function etMaintenant(ctx: Contexte, liens: Lien[]): Ligne[] {
-  const commandes: Lien[] = liens.map(([chemin, description]) => [curl(ctx, chemin), description]);
+  const commandes: Lien[] = liens.map(([chemin, description]) => [
+    lien(ctx, String(chemin)),
+    description,
+  ]);
   return [...titreSection(ctx, "ET MAINTENANT ?"), ...blocCommandes(ctx, commandes), ""];
 }
 
@@ -112,18 +166,70 @@ function blocManette(ctx: Contexte, empreinte: string): Ligne[] {
   ];
 }
 
+// ─── Plan de la rotonde (le hall, comme dans le musée 3D) ───────────────────
+
+const INTERIEUR_BOITE = 16;
+
+/** Une boîte du plan : 3 lignes intérieures, contenu centré, bordure à la couleur de la salle. */
+function boite(peindre: (t: string) => string, contenu: string[]): Ligne[] {
+  const ligne = (texte: string) => peindre("│") + centrer(texte, INTERIEUR_BOITE) + peindre("│");
+  return [
+    peindre(`┌${"─".repeat(INTERIEUR_BOITE)}┐`),
+    ...contenu.map(ligne),
+    peindre(`└${"─".repeat(INTERIEUR_BOITE)}┘`),
+  ];
+}
+
+/** Une salle sur le plan : son nom (deux lignes au plus) et son adresse, si elle n'est pas secrète. */
+export function boiteSalle(ctx: Contexte, salle: Salle | undefined): Ligne[] {
+  const peindre = salle ? ctx.palette.hex(salle.couleur) : ctx.palette.attenue;
+  const texte = salle ? envelopper(nomPublic(salle), INTERIEUR_BOITE) : [];
+  const nom = texte.length > 2 ? [tronquer(texte.join(" "), INTERIEUR_BOITE)] : texte;
+  const chemin = salle && !salle.secrete ? ctx.palette.attenue(`/salle/${salle.id}`) : "";
+  const contenu = [...nom.map((l) => peindre(l)), "", "", ""].slice(0, 2);
+  return boite(peindre, [...contenu, chemin]);
+}
+
+export function planRotonde(ctx: Contexte, salles: Salle[]): Ligne[] {
+  const salle = (id: string) =>
+    boiteSalle(
+      ctx,
+      salles.find((s) => s.id === id),
+    );
+  const d = DISPOSITION_PLAN;
+  const roulette = boite(ctx.palette.accent, [
+    ctx.palette.accent("◎ ROULETTE"),
+    ctx.palette.accent("CENTRALE"),
+    ctx.palette.attenue("/?roulette"),
+  ]);
+  return [
+    "",
+    ...juxtaposer([{ colonne: 31, lignes: salle(d.haut) }]),
+    ...juxtaposer([
+      { colonne: 8, lignes: salle(d.hautGauche) },
+      { colonne: 54, lignes: salle(d.hautDroite) },
+    ]),
+    ...juxtaposer([
+      { colonne: 0, lignes: salle(d.gauche) },
+      { colonne: 31, lignes: roulette },
+      { colonne: 62, lignes: salle(d.droite) },
+    ]),
+    ...juxtaposer([
+      { colonne: 8, lignes: salle(d.basGauche) },
+      { colonne: 54, lignes: salle(d.basDroite) },
+    ]),
+    centrer("▲", COLONNES).trimEnd(),
+    centrer(ctx.palette.gras("ENTRÉE · vous êtes ici"), COLONNES).trimEnd(),
+  ];
+}
+
+// ─── Accueil (le hall : /) ──────────────────────────────────────────────────
+
 /**
  * `empreinteManette` : SHA-256 du script /manette.sh servi pour ce site.
  * Absente (URL du site non admise dans un script), le bloc manette n'est pas affiché.
  */
 export function ecranAccueil(ctx: Contexte, salles: Salle[], empreinteManette?: string): string {
-  const listeSalles = salles.map(
-    (salle) =>
-      `${MARGE}${ctx.palette.hex(salle.couleur)("●")} ${completer(nomPublic(salle), 22)}` +
-      ctx.palette.attenue(
-        salle.secrete ? "accessible par la roulette… ou pas" : `/salle/${salle.id}`,
-      ),
-  );
   return assembler([
     ...enTete(
       ctx,
@@ -134,112 +240,69 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[], empreinteManette?: 
     ...paragraphe("Vous revenez de 2046 et vos souvenirs du futur commencent déjà à s'effacer."),
     ...paragraphe("Une roulette géante choisit la salle que vous visitez, ou poussez une porte."),
     ...paragraphe("Dans ce terminal, il ne reste du musée que l'essentiel : ses histoires."),
-    ...titreSection(ctx, "LES SALLES"),
-    ...listeSalles,
+    ...titreSection(ctx, "LA ROTONDE"),
+    ...planRotonde(ctx, salles),
     ...titreSection(ctx, "COMMANDES"),
     ...blocCommandes(ctx, [
-      [curl(ctx, "/plan"), "le plan de la rotonde"],
-      [curl(ctx, "/salle/espace"), "visiter une salle"],
-      [curl(ctx, "/oeuvre/trou-noir-2019"), "lire une œuvre et sa carte"],
-      [curl(ctx, "/roulette/live"), "lancer la roulette (animée, ≈ 6 s)"],
-      // Entre guillemets : sous zsh (macOS), un « ? » nu est un joker et la commande échoue.
-      [`curl -sL "${ctx.base}/?nocolor"`, "tout écran sans couleurs"],
+      [lien(ctx, "/salle/espace"), "visiter une salle"],
+      [lien(ctx, "/salle/espace?oeuvre=trou-noir-2019"), "lire une œuvre et sa carte"],
+      [lien(ctx, "/?roulette"), "lancer la roulette (animée, ≈ 6 s)"],
+      [lien(ctx, "/?roulette=espace"), "parier sur une salle (ici Espace)"],
+      [`curl -sL -d pari=espace ${ctx.base}`, "tirage direct, roue figée"],
+      [lien(ctx, "/?nocolor"), "tout écran sans couleurs"],
     ]),
+    "",
+    ...paragraphe(
+      "Paris : planete, espace, mobilite, numerique, societe, loisirs ou zero. " +
+        "Signez le tirage direct avec -d pseudo=moi.",
+      ctx.palette.attenue,
+    ),
     ...(empreinteManette ? blocManette(ctx, empreinteManette) : []),
     "",
-    MARGE + ctx.palette.attenue("Dans un navigateur, la même adresse ouvre le musée en 3D."),
+    MARGE + ctx.palette.attenue("Dans un navigateur, les mêmes adresses ouvrent le musée en 3D."),
     "",
-  ]);
-}
-
-// ─── Plan ───────────────────────────────────────────────────────────────────
-
-const LARGEUR_BOITE = 18;
-
-export function boiteSalle(ctx: Contexte, salle: Salle | undefined): Ligne[] {
-  const interieur = LARGEUR_BOITE - 2;
-  const peindre = salle ? ctx.palette.hex(salle.couleur) : ctx.palette.attenue;
-  const texte = salle ? envelopper(nomPublic(salle), interieur) : [];
-  const [premiere = "", seconde = ""] =
-    texte.length > 2 ? [tronquer(texte.join(" "), interieur)] : texte;
-  const ligne = (contenu: string) =>
-    peindre("│") + centrer(peindre(contenu), interieur) + peindre("│");
-  return [
-    peindre(`┌${"─".repeat(interieur)}┐`),
-    ligne(premiere),
-    ligne(seconde),
-    peindre(`└${"─".repeat(interieur)}┘`),
-  ];
-}
-
-export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
-  const boite = (id: string) =>
-    boiteSalle(
-      ctx,
-      salles.find((s) => s.id === id),
-    );
-  const d = DISPOSITION_PLAN;
-  const roulette = [
-    "╭────────────────╮",
-    "│   ◎ ROULETTE   │",
-    "│    CENTRALE    │",
-    "╰────────────────╯",
-  ].map((l) => ctx.palette.accent(l));
-
-  return assembler([
-    ...enTete(ctx, "PLAN DE LA ROTONDE", "sens de visite : horaire, depuis l'entrée"),
-    "",
-    ...juxtaposer([{ colonne: 31, lignes: boite(d.haut) }]),
-    ...juxtaposer([
-      { colonne: 8, lignes: boite(d.hautGauche) },
-      { colonne: 54, lignes: boite(d.hautDroite) },
-    ]),
-    ...juxtaposer([
-      { colonne: 0, lignes: boite(d.gauche) },
-      { colonne: 31, lignes: roulette },
-      { colonne: 62, lignes: boite(d.droite) },
-    ]),
-    ...juxtaposer([
-      { colonne: 8, lignes: boite(d.basGauche) },
-      { colonne: 54, lignes: boite(d.basDroite) },
-    ]),
-    centrer("▲", COLONNES).trimEnd(),
-    centrer(ctx.palette.gras("ENTRÉE · vous êtes ici"), COLONNES).trimEnd(),
-    ...etMaintenant(ctx, [
-      ["/roulette/live", "laisser la roulette choisir la salle"],
-      ["/salle/planete", "commencer par la salle Planète"],
-      ["/", "retour à l'accueil"],
-    ]),
   ]);
 }
 
 // ─── Salle ──────────────────────────────────────────────────────────────────
 
+/** Adresse d'une œuvre : sa salle, ouverte sur elle (même lien que le site 3D). */
+export const cheminOeuvre = (oeuvre: Oeuvre): string =>
+  `/salle/${oeuvre.salle}?oeuvre=${oeuvre.id}`;
+
 /**
- * Commande pour lire l'œuvre, alignée sous son titre si elle tient en 80 colonnes,
- * sinon contre la marge. Une commande ne se coupe jamais (elle doit rester copiable) :
- * si même ainsi elle déborde (URL du site très longue), on n'affiche que le chemin.
+ * Commande pour lire l'œuvre, alignée sous son titre : sur une ligne si elle tient en
+ * 80 colonnes, sinon sur deux (`curl -sLG … \` puis `-d oeuvre=…`), sinon le seul paramètre.
  */
-function commandeOeuvre(ctx: Contexte, oeuvre: Oeuvre): string {
-  const chemin = `/oeuvre/${oeuvre.id}`;
-  const commande = curl(ctx, chemin);
-  for (const retrait of [MARGE + " ".repeat(6), MARGE]) {
-    if (largeur(retrait + commande) <= COLONNES) return retrait + ctx.palette.attenue(commande);
-  }
-  return `${MARGE}${" ".repeat(6)}${ctx.palette.attenue(`→ ${chemin}`)}`;
+const RETRAIT_OEUVRE = MARGE + " ".repeat(6);
+
+function commandeOeuvre(ctx: Contexte, oeuvre: Oeuvre, forme: "auto" | "deux-lignes"): Ligne[] {
+  const retrait = RETRAIT_OEUVRE;
+  const commande = commandeCurl(ctx, cheminOeuvre(oeuvre), retrait.length, forme);
+  if (commande === null) return [retrait + ctx.palette.attenue(`→ ?oeuvre=${oeuvre.id}`)];
+  return (typeof commande === "string" ? [commande] : commande).map(
+    (ligne) => retrait + ctx.palette.attenue(ligne),
+  );
 }
 
-function ligneOeuvre(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
+function ligneOeuvre(ctx: Contexte, oeuvre: Oeuvre, forme: "auto" | "deux-lignes"): Ligne[] {
   const statut = completer(LIBELLES_STATUT[oeuvre.statut], 9);
   const peindreStatut = oeuvre.statut === "reel" ? ctx.palette.succes : ctx.palette.accent;
   const titre = tronquer(oeuvre.titre, LARGEUR_TEXTE - 16);
   return [
     `${MARGE}${ctx.palette.gras(String(oeuvre.annee))}  ${peindreStatut(statut)} ${titre}`,
-    commandeOeuvre(ctx, oeuvre),
+    ...commandeOeuvre(ctx, oeuvre, forme),
   ];
 }
 
 export function ecranSalle(ctx: Contexte, salle: Salle, oeuvres: Oeuvre[]): string {
+  const [premiere] = oeuvres;
+  // Une seule commande trop longue pour une ligne : toute la salle passe sur deux, pour l'alignement.
+  const forme = oeuvres.every(
+    (o) => typeof commandeCurl(ctx, cheminOeuvre(o), RETRAIT_OEUVRE.length) === "string",
+  )
+    ? "auto"
+    : "deux-lignes";
   return assembler([
     ...enTete(
       ctx,
@@ -250,10 +313,11 @@ export function ecranSalle(ctx: Contexte, salle: Salle, oeuvres: Oeuvre[]): stri
     "",
     ...paragraphe(salle.intro),
     ...titreSection(ctx, `LES ŒUVRES (${oeuvres.length})`),
-    ...oeuvres.flatMap((oeuvre) => ligneOeuvre(ctx, oeuvre)),
+    ...oeuvres.flatMap((oeuvre) => ligneOeuvre(ctx, oeuvre, forme)),
     ...etMaintenant(ctx, [
-      ["/plan", "le plan de la rotonde"],
-      ["/", "retour à l'accueil"],
+      ...(premiere ? [[cheminOeuvre(premiere), "commencer la visite"] as Lien] : []),
+      ["/?roulette", "laisser la roulette choisir"],
+      ["/", "retour à la rotonde"],
     ]),
   ]);
 }
@@ -279,8 +343,20 @@ function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   ];
 }
 
-export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefined): string {
+/**
+ * `/salle/<id>?oeuvre=<id>` : la fiche d'une œuvre. `voisines` (les œuvres de la salle, dans
+ * l'ordre de visite) donne les liens vers la précédente et la suivante.
+ */
+export function ecranOeuvre(
+  ctx: Contexte,
+  oeuvre: Oeuvre,
+  salle: Salle | undefined,
+  voisines: Oeuvre[] = [],
+): string {
   const nomSalle = salle ? nomPublic(salle) : oeuvre.salle;
+  const rang = voisines.findIndex((o) => o.id === oeuvre.id);
+  const suivante = rang >= 0 ? voisines[rang + 1] : undefined;
+  const precedente = rang > 0 ? voisines[rang - 1] : undefined;
   return assembler([
     ...enTete(
       ctx,
@@ -299,8 +375,10 @@ export function ecranOeuvre(ctx: Contexte, oeuvre: Oeuvre, salle: Salle | undefi
     "",
     ...carteTcg(ctx, oeuvre),
     ...etMaintenant(ctx, [
+      ...(suivante ? [[cheminOeuvre(suivante), "œuvre suivante"] as Lien] : []),
+      ...(precedente ? [[cheminOeuvre(precedente), "œuvre précédente"] as Lien] : []),
       [`/salle/${oeuvre.salle}`, `retour à la salle ${nomSalle}`],
-      ["/plan", "le plan de la rotonde"],
+      ["/", "retour à la rotonde"],
     ]),
   ]);
 }
@@ -313,8 +391,8 @@ export function ecranIntrouvable(ctx: Contexte, chemin: string): string {
     "",
     ...paragraphe("Ce souvenir n'existe pas, ou il s'est déjà effacé."),
     ...etMaintenant(ctx, [
-      ["/", "retour à l'accueil"],
-      ["/plan", "le plan de la rotonde"],
+      ["/", "retour à la rotonde"],
+      ["/?roulette", "laisser la roulette choisir"],
     ]),
   ]);
 }

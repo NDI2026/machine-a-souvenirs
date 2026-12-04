@@ -14,7 +14,6 @@ import { imagesDuLancer, preparerLancer, vueFinale } from "../services/animation
 import {
   blocResultat,
   ecranResultat,
-  ecranRoulette,
   COLONNE_ROUE,
   imageRouletteCellules,
   texteLigneImage,
@@ -30,7 +29,7 @@ const CACHER_CURSEUR = `${ESC}[?25l`;
 const MONTRER_CURSEUR = `${ESC}[?25h`;
 const EFFACER_FIN_DE_LIGNE = `${ESC}[K`;
 
-/** Au-delà, l'animation s'arrête net et le résultat s'affiche (le défi impose moins de 8 s). */
+/** Au-delà, l'animation s'arrête net et le résultat s'affiche (le jury coupe à 10 s). */
 export const COUPURE_MS = 7000;
 
 /** Ce qui change sur une ligne : de la première à la dernière cellule modifiée de la roue. */
@@ -62,7 +61,10 @@ export function transitionImage(avant: LigneImage[] | undefined, apres: LigneIma
   return texte;
 }
 
-/** Roulette du terminal : GET /roulette, GET /roulette/live et POST /roulette. */
+/**
+ * Roulette du terminal, sur l'adresse du hall (/) comme dans le musée 3D :
+ * GET /?roulette[=salle] l'anime, POST / (formulaire pari=…) donne le tirage tout de suite.
+ */
 export function creerRouletteTerminalController(
   musee: MuseeService,
   options: OptionsTerminal = {},
@@ -83,7 +85,7 @@ export function creerRouletteTerminalController(
           "pari : planete, espace, mobilite, numerique, societe, loisirs ou zero. " +
             "pseudo : 24 caractères au plus (lettres, chiffres, espace, _ et -).",
         ),
-        ...etMaintenant(ctx, [["/roulette", "les règles et les commandes"]]),
+        ...etMaintenant(ctx, [["/", "les commandes, dans la rotonde"]]),
       ]),
       400,
     );
@@ -97,13 +99,7 @@ export function creerRouletteTerminalController(
   };
 
   return {
-    /** GET /roulette : la roue au repos et les commandes pour jouer. */
-    regles: async (c: Context<EnvTerminal>, next: Next) => {
-      if (!c.var.terminal) return next();
-      return c.text(ecranRoulette(contexte(c)));
-    },
-
-    /** POST /roulette : tirage immédiat, roue figée sur le résultat (lisible dans une copie). */
+    /** POST / : tirage immédiat, roue figée sur le résultat (lisible dans une copie). */
     tirage: async (c: Context<EnvTerminal>, next: Next) => {
       if (!c.var.terminal) return next();
       const ctx = contexte(c);
@@ -112,13 +108,15 @@ export function creerRouletteTerminalController(
       return c.text(ecranResultat(ctx, preparerLancer(rng), pari, musee.listerSalles()));
     },
 
-    /** GET /roulette/live : la bille lancée, image par image (≈ 6 s), puis le résultat. */
+    /** GET /?roulette : la bille lancée, image par image (≈ 6 s), puis le résultat. */
     animation: async (c: Context<EnvTerminal>, next: Next) => {
       if (!c.var.terminal) return next();
       const ctx = contexte(c);
-      // Pari dans le chemin (/roulette/live/espace) ou en paramètre (?pari=espace).
-      const parChemin = c.req.param("pari");
-      const pari = lirePari({ ...c.req.query(), ...(parChemin ? { pari: parChemin } : {}) });
+      // Pari en valeur du paramètre : /?roulette=espace (et &pseudo=moi pour signer).
+      const pari = lirePari({
+        pari: c.req.query("roulette") || undefined,
+        pseudo: c.req.query("pseudo"),
+      });
       if (!pari) return pariInvalide(c, ctx);
       const lancer = preparerLancer(rng);
       const salles = musee.listerSalles();
