@@ -29,7 +29,11 @@ export const VerdictSchema = z.object({
   verdict: z.enum(NIVEAUX),
   points_couverts: z.array(point).max(4).default([]),
   points_manquants: z.array(point).max(4).default([]),
-  feedback: z.string().trim().min(1).max(FEEDBACK_MAX * 2),
+  feedback: z
+    .string()
+    .trim()
+    .min(1)
+    .max(FEEDBACK_MAX * 2),
   oeuvre_a_revoir: z.string().nullish(),
 });
 export type VerdictIA = z.infer<typeof VerdictSchema>;

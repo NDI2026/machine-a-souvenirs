@@ -17,7 +17,8 @@ export const SALLE_FACTICE_REELLE: ContenuSalle = {
       annee: 2021,
       statut: "reel",
       auteurs: "NASA, Jet Propulsion Laboratory",
-      resume: "Le 19 avril 2021, un petit hélicoptère s'élève de quelques mètres au-dessus de Mars.",
+      resume:
+        "Le 19 avril 2021, un petit hélicoptère s'élève de quelques mètres au-dessus de Mars.",
       description:
         "Arrivé sur Mars accroché sous le rover Perseverance, l'hélicoptère Ingenuity réalise le " +
         "19 avril 2021 le premier vol motorisé et contrôlé sur une autre planète, dans une " +
@@ -71,7 +72,8 @@ export const SALLE_FACTICE_FUTURE: ContenuSalle = {
       annee: 2043,
       statut: "futur",
       auteurs: "Le collectif de botanistes Racines Communes",
-      resume: "En 2043, un pont de racines guidées pendant 18 ans relie les deux rives de la Lieuse.",
+      resume:
+        "En 2043, un pont de racines guidées pendant 18 ans relie les deux rives de la Lieuse.",
       description:
         "Souvenir du futur : en 2043, le village d'Orme-la-Haute inaugure un pont de 64 mètres " +
         "fait de racines de figuiers étrangleurs guidées pendant 18 ans au-dessus de la rivière " +

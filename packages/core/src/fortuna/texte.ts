@@ -113,7 +113,12 @@ export function longueur(texte: string): number {
 export function tronquer(texte: string, max: number): string {
   const cps = [...texte];
   if (cps.length <= max) return texte;
-  return cps.slice(0, Math.max(0, max - 1)).join("").trimEnd() + "…";
+  return (
+    cps
+      .slice(0, Math.max(0, max - 1))
+      .join("")
+      .trimEnd() + "…"
+  );
 }
 
 /** Nettoyage complet d'un texte venu de l'IA, avant affichage (web, terminal, MCP). */

@@ -215,9 +215,12 @@ describe("croupières", () => {
 
 describe("versPublique", () => {
   it("n'expose jamais la grille", () => {
-    const publique = versPublique({ ...Q, oeuvres: ["thalassa-7-2037", "inconnue"] }, {
-      ...SALLE_FACTICE_FUTURE,
-    });
+    const publique = versPublique(
+      { ...Q, oeuvres: ["thalassa-7-2037", "inconnue"] },
+      {
+        ...SALLE_FACTICE_FUTURE,
+      },
+    );
     expect(publique).toEqual({
       salleId: "factice-future",
       nomSalle: "Salle factice des souvenirs du futur",

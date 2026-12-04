@@ -97,7 +97,7 @@ export function promptEvaluation(
       "juste, ce qui manque, et l'œuvre à revoir. Ne recopie pas la réponse du visiteur.",
     'Réponds uniquement en JSON : {"verdict": "juste"|"partiel"|"a_revoir", ' +
       '"points_couverts": string[], "points_manquants": string[], "feedback": string, ' +
-      '"oeuvre_a_revoir": string|null} où `oeuvre_a_revoir` est l\'identifiant d\'une œuvre ' +
+      "\"oeuvre_a_revoir\": string|null} où `oeuvre_a_revoir` est l'identifiant d'une œuvre " +
       "ci-dessous, ou null si tout est juste.",
   ]
     .filter(Boolean)

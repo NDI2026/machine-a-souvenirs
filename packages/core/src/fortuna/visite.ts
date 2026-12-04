@@ -11,9 +11,7 @@ import type { Niveau } from "./schemas";
  * - on peut répondre **autant de fois** qu'on veut : l'historique garde les réponses, sans score.
  */
 export type Lieu =
-  | { type: "hall" }
-  | { type: "roulette"; salleTiree: string }
-  | { type: "salle"; salleId: string };
+  { type: "hall" } | { type: "roulette"; salleTiree: string } | { type: "salle"; salleId: string };
 
 export interface EntreeHistorique {
   salleId: string;

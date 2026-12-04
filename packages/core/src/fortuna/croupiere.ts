@@ -23,11 +23,31 @@ export interface Croupiere {
   evaluer(q: QuestionDeRetour, salle: ContenuSalle, reponse: string): Promise<Verdict>;
 }
 
+const RAPPEL_REGLES =
+  "Restons-en à la question : je ne note que ce que vous avez retenu de la salle.";
+
+/**
+ * Garde-fou commun à tous les fournisseurs (LLM ou non) : une réponse qui ressemble à une
+ * injection de prompt n'obtient **jamais** « juste », au mieux « partiel ».
+ */
+export function appliquerGardeFous(v: Verdict, q: QuestionDeRetour, reponse: string): Verdict {
+  if (v.verdict !== "juste" || !soupconInjection(reponse)) return v;
+  const local = evaluerLocalement(q, reponse).verdict;
+  const oeuvre = q.oeuvres[0];
+  return {
+    ...v,
+    verdict: local === "juste" ? "partiel" : local,
+    feedback: RAPPEL_REGLES,
+    ...(oeuvre ? { oeuvre_a_revoir: oeuvre } : {}),
+  };
+}
+
 /** Fortuna sans LLM, déterministe si `rng` l'est. */
 export function creerCroupiereLocale(rng: Rng): Croupiere {
   return {
     genererQuestion: async (salle) => genererQuestionLocale(salle, rng),
-    evaluer: async (q, _salle, reponse) => evaluerLocalement(q, reponse),
+    evaluer: async (q, _salle, reponse) =>
+      appliquerGardeFous(evaluerLocalement(q, reponse), q, reponse),
   };
 }
 
@@ -68,13 +88,18 @@ export class SortieIAInvalide extends Error {
   }
 }
 
+const FIN_REFLEXION = "</think>";
+
 function lireJson(brut: string): unknown {
+  // Les modèles qui « réfléchissent » (Qwen3, DeepSeek…) écrivent d'abord <think>…</think>.
+  const finReflexion = brut.lastIndexOf(FIN_REFLEXION);
+  const utile = finReflexion >= 0 ? brut.slice(finReflexion + FIN_REFLEXION.length) : brut;
   // Certains modèles entourent le JSON de ```json … ``` : on ne garde que l'objet.
-  const debut = brut.indexOf("{");
-  const fin = brut.lastIndexOf("}");
+  const debut = utile.indexOf("{");
+  const fin = utile.lastIndexOf("}");
   if (debut < 0 || fin < debut) throw new SortieIAInvalide("Aucun objet JSON");
   try {
-    return JSON.parse(brut.slice(debut, fin + 1));
+    return JSON.parse(utile.slice(debut, fin + 1));
   } catch {
     throw new SortieIAInvalide("JSON mal formé");
   }
@@ -94,9 +119,6 @@ export function lireQuestionIA(brut: string, salle: ContenuSalle): QuestionDeRet
   };
 }
 
-const RAPPEL_REGLES =
-  "Restons-en à la question : je ne note que ce que vous avez retenu de la salle.";
-
 /**
  * Valide et nettoie le verdict produit par l'IA, puis applique les garde-fous :
  * - `oeuvre_a_revoir` doit être une œuvre de la salle (sinon : la première œuvre de la question) ;
@@ -112,25 +134,19 @@ export function lireVerdictIA(
   const resultat = VerdictSchema.safeParse(lireJson(brut));
   if (!resultat.success) throw new SortieIAInvalide("Verdict hors schéma");
   const ia = resultat.data;
-
-  let verdict: Niveau = ia.verdict;
-  let feedback = nettoyerTexteIA(ia.feedback, FEEDBACK_MAX);
-  if (verdict === "juste" && soupconInjection(reponse)) {
-    const local = evaluerLocalement(q, reponse).verdict;
-    verdict = local === "juste" ? "partiel" : local;
-    feedback = RAPPEL_REGLES;
-  }
+  const verdict: Niveau = ia.verdict;
 
   const ids = new Set(salle.oeuvres.map((o) => o.id));
   const proposee = ia.oeuvre_a_revoir && ids.has(ia.oeuvre_a_revoir) ? ia.oeuvre_a_revoir : null;
   const oeuvre = verdict === "juste" ? null : (proposee ?? q.oeuvres[0] ?? null);
 
-  return {
+  const nettoye: Verdict = {
     verdict,
     points_couverts: ia.points_couverts.map((p) => nettoyerTexteIA(p, POINT_MAX)),
     points_manquants: ia.points_manquants.map((p) => nettoyerTexteIA(p, POINT_MAX)),
-    feedback,
+    feedback: nettoyerTexteIA(ia.feedback, FEEDBACK_MAX),
     ...(oeuvre ? { oeuvre_a_revoir: oeuvre } : {}),
     source: "ia",
   };
+  return appliquerGardeFous(nettoye, q, reponse);
 }
