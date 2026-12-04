@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  Environment,
-  Lightformer,
-  PerformanceMonitor,
-  useGLTF,
-} from "@react-three/drei";
-import { Bloom, EffectComposer, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { Environment, Lightformer, PerformanceMonitor, useGLTF } from "@react-three/drei";
+import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
 import {
   CanvasTexture,
@@ -23,18 +18,22 @@ import {
 import type { Oeuvre } from "@mas/content";
 import { fichierModele } from "@mas/content/utils";
 import { ModelOrFallback } from "../components/ModelOrFallback";
+import { Tableau } from "../components/Tableau";
 import { indexActif } from "../logic/navigation";
 import {
   ATLAS_ORDRE,
   ROMAINS,
-  SOCLES_MAX,
+  SOCLES_MAQUETTE,
+  TABLEAUX,
   indexAtlas,
   poseSocle,
   poseSurRail,
+  poseTableau,
   soclesUtilises,
   type Pose,
 } from "../logic/salles";
 import { ancrerSpots, lumiere, preparerMaquette, trouver } from "./gltf";
+import { EcransArchives, EffetsCorruption, VERT_ZERO, etatCorruption } from "./SalleZero";
 
 export const URL_SALLE = "/scenes/salle.glb";
 useGLTF.preload(URL_SALLE);
@@ -59,27 +58,36 @@ interface Props {
  */
 export function RoomScene(props: Props) {
   const [qualite, setQualite] = useState(true);
+  const zero = props.salleId === "zero";
   return (
     <div className="canvas">
       <Canvas
         dpr={qualite ? [1, 1.6] : 1}
-        camera={{ position: [0, 1.65, -0.4], fov: 62, near: 0.05, far: 60 }}
+        camera={{ position: [0, 1.65, -0.4], fov: 62, near: 0.05, far: 200 }}
         gl={{ antialias: true }}
       >
         <PerformanceMonitor onDecline={() => setQualite(false)} />
         <color attach="background" args={["#0b0a08"]} />
         <Environment resolution={128} frames={1}>
-          <Lightformer intensity={1.2} color="#ffe2b3" position={[0, 6, -22]} rotation-x={Math.PI / 2} scale={[2, 18, 1]} />
+          <Lightformer
+            intensity={1.2}
+            color="#ffe2b3"
+            position={[0, 6, -22]}
+            rotation-x={Math.PI / 2}
+            scale={[2, 18, 1]}
+          />
           <Lightformer intensity={0.4} color="#c8a04b" position={[0, 3, 0]} scale={[12, 3, 1]} />
         </Environment>
-        <hemisphereLight args={["#f4efe6", "#0f3d2e", 0.5]} />
+        <hemisphereLight args={zero ? [VERT_ZERO, "#020604", 0.35] : ["#f4efe6", "#0f3d2e", 0.5]} />
         <Galerie {...props} />
         <Cadrage />
-        {qualite && (
+        {qualite && zero && <EffetsCorruption animationsReduites={props.animationsReduites} />}
+        {qualite && !zero && (
           <EffectComposer multisampling={4}>
             <Bloom luminanceThreshold={1} intensity={0.4} mipmapBlur />
             <Vignette eskil={false} offset={0.25} darkness={0.65} />
             <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+            <SMAA />
           </EffectComposer>
         )}
       </Canvas>
@@ -106,10 +114,13 @@ const CHEMIN_COULOIR = [
   new Vector3(0, 1.72, -13.6),
 ];
 
-function Galerie({ salleId, nomSalle, oeuvres, onActif, animationsReduites }: Props) {
+/** Contenu de la salle : maquette, couloir, rail des œuvres (exporté pour les tests de scène). */
+export function Galerie({ salleId, nomSalle, oeuvres, actif, onActif, animationsReduites }: Props) {
   const { scene } = useGLTF(URL_SALLE);
   const camera = useThree((s) => s.camera);
-  const nb = soclesUtilises(oeuvres.length);
+  // salle zéro : les archives sont des écrans accrochés dans les niches, pas des objets sur socles
+  const zero = salleId === "zero";
+  const nb = zero ? TABLEAUX.length : soclesUtilises(oeuvres.length);
   const rail = useRail(nb);
 
   const maquette = useMemo(() => {
@@ -119,10 +130,10 @@ function Galerie({ salleId, nomSalle, oeuvres, onActif, animationsReduites }: Pr
     // socles inutilisés : rangés (la salle garde son architecture)
     const ancres: Vector3[] = [];
     const spots: SpotLight[] = [];
-    for (let n = 1; n <= SOCLES_MAX; n++) {
+    for (let n = 1; n <= SOCLES_MAQUETTE; n++) {
       const socle = trouver(scene, `Socle_${n}`);
       const spot = lumiere<SpotLight>(scene, `Spot_Socle_${n}`);
-      const utilise = n <= nb;
+      const utilise = !zero && n <= nb;
       if (socle) socle.visible = utilise;
       if (spot) {
         spot.visible = utilise;
@@ -130,33 +141,42 @@ function Galerie({ salleId, nomSalle, oeuvres, onActif, animationsReduites }: Pr
         spots.push(spot);
       }
       const ancre = trouver(scene, `Ancre_${n}`);
-      ancres.push(ancre ? ancre.getWorldPosition(new Vector3()) : new Vector3(0, 1.06, -16 - 2 * n));
+      ancres.push(
+        ancre ? ancre.getWorldPosition(new Vector3()) : new Vector3(0, 1.06, -16 - 2 * n),
+      );
     }
     habillerMedaillon(scene, salleId);
     return { ancres, spots };
-  }, [scene, nb, salleId]);
+  }, [scene, nb, salleId, zero]);
 
   const poses = useMemo<Pose[]>(
-    () => maquette.ancres.slice(0, Math.max(nb, 1)).map((a) => poseSocle(a.x, a.z)),
-    [maquette, nb],
+    () =>
+      zero
+        ? TABLEAUX.map((t) => poseTableau(t.cote, t.z))
+        : maquette.ancres.slice(0, Math.max(nb, 1)).map((a) => poseSocle(a.x, a.z)),
+    [maquette, nb, zero],
   );
   const couloir = useMemo(() => {
     const premiere = poses[0]!;
     return new CatmullRomCurve3([...CHEMIN_COULOIR, new Vector3(...premiere.position)]);
   }, [poses]);
 
-  const debut = useRef<number | null>(null);
+  // temps de la scène : somme des pas d'image (déterministe, pilotable en test)
+  const horloge = useRef(0);
   const dernierActif = useRef(-1);
   const regard = useMemo(() => new Vector3(), []);
   const tmp = useMemo(() => new Vector3(), []);
 
-  useFrame(({ clock }, dt) => {
-    if (debut.current === null) debut.current = clock.elapsedTime;
+  useFrame((_, dt) => {
+    const ecoule = (horloge.current += dt);
     const duree = animationsReduites ? 0.01 : DUREE_COULOIR;
-    const u = Math.min(1, (clock.elapsedTime - debut.current) / duree);
+    const u = Math.min(1, ecoule / duree);
     // la caméra glisse vers l'œuvre visée (instantané en mouvement réduit)
     const r = rail.current;
     r.courant += (r.cible - r.courant) * (animationsReduites ? 1 : 1 - Math.exp(-dt * 2.4));
+    // salle zéro : la corruption suit le mouvement (couloir, puis d'une archive à l'autre)
+    etatCorruption.mouvement =
+      u < 1 ? 1 - u * 0.6 : Math.min(1, Math.abs(r.cible - r.courant) * 1.8);
     const progression = nb > 1 ? r.courant / (nb - 1) : 0;
     const pose = poseSurRail(poses, progression);
 
@@ -185,19 +205,28 @@ function Galerie({ salleId, nomSalle, oeuvres, onActif, animationsReduites }: Pr
     });
   });
 
-
   return (
     <>
       <primitive object={scene} />
       <Cartouche texte={`SALLE ${ROMAINS[salleId] ?? ""} · ${nomSalle.toUpperCase()}`} />
-      {oeuvres.slice(0, nb).map((oeuvre, n) => {
-        const a = maquette.ancres[n]!;
-        return (
-          <group key={oeuvre.id} position={[a.x, a.y, a.z]}>
-            <ModelOrFallback fichier={fichierModele(oeuvre)} taille={0.8} />
-          </group>
-        );
-      })}
+      {zero && <EcransArchives archives={oeuvres} actif={actif} />}
+      {!zero &&
+        oeuvres.slice(0, nb).map((oeuvre, n) => {
+          const a = maquette.ancres[n]!;
+          return (
+            <group key={oeuvre.id}>
+              <group position={[a.x, a.y, a.z]}>
+                <ModelOrFallback
+                  fichier={fichierModele(oeuvre)}
+                  artefact={oeuvre.artefact}
+                  animationsReduites={animationsReduites}
+                  taille={0.8}
+                />
+              </group>
+              {oeuvre.image && <Tableau image={oeuvre.image} cote={a.x < 0 ? -1 : 1} z={a.z} />}
+            </group>
+          );
+        })}
     </>
   );
 }
@@ -205,7 +234,8 @@ function Galerie({ salleId, nomSalle, oeuvres, onActif, animationsReduites }: Pr
 /** Le médaillon du fond de salle affiche le logo de la salle (même atlas que la rotonde). */
 function habillerMedaillon(scene: Object3D, salleId: string) {
   const logo = trouver<Mesh>(scene, "Galerie_Medaillon_Logo");
-  const mesh = logo && ((logo as Mesh).isMesh ? (logo as Mesh) : (logo.children[0] as Mesh | undefined));
+  const mesh =
+    logo && ((logo as Mesh).isMesh ? (logo as Mesh) : (logo.children[0] as Mesh | undefined));
   if (!mesh) return;
   const mat = (mesh.material as MeshStandardMaterial).clone();
   if (mat.map) {
@@ -253,7 +283,13 @@ function Cartouche({ texte }: { texte: string }) {
   return (
     <mesh position={[0, 1.35, -31.89]}>
       <planeGeometry args={[2.5, 0.44]} />
-      <meshStandardMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={0.35} roughness={0.4} />
+      <meshStandardMaterial
+        map={texture}
+        emissiveMap={texture}
+        emissive="#ffffff"
+        emissiveIntensity={0.35}
+        roughness={0.4}
+      />
     </mesh>
   );
 }
@@ -266,7 +302,11 @@ function useRail(nb: number) {
   const rail = useRef({ cible: 0, courant: 0 });
   useEffect(() => {
     const aller = (delta: number) => {
-      rail.current.cible = MathUtils.clamp(Math.round(rail.current.cible) + delta, 0, Math.max(nb - 1, 0));
+      rail.current.cible = MathUtils.clamp(
+        Math.round(rail.current.cible) + delta,
+        0,
+        Math.max(nb - 1, 0),
+      );
     };
     let attente = 0;
     let cumul = 0;

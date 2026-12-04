@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { seqRng } from "@mas/core";
 import { creerApp, type Session } from "../app";
+import { LIMITES_PAR_DEFAUT } from "../models";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lire = async (res: Response): Promise<any> => res.json();
@@ -32,8 +33,8 @@ describe("API contenu", () => {
   });
 
   it("renvoie une œuvre", async () => {
-    const res = await app.request("/api/oeuvres/jwst-2021");
-    expect((await lire(res)).titre).toMatch(/James Webb/);
+    const res = await app.request("/api/oeuvres/trou-noir-2019");
+    expect((await lire(res)).titre).toMatch(/trou noir/);
   });
 
   it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {
@@ -45,29 +46,32 @@ describe("API contenu", () => {
 });
 
 describe("API session", () => {
-  it("crée une session avec pseudo et la relit via le cookie", async () => {
+  it("crée une session anonyme et la relit via le cookie", async () => {
     const sessions = new Map<string, Session>();
     const app = creerApp({ sessions, genererId: () => "abc", maintenant: () => 1 });
 
-    const res = await app.request("/api/session", json({ pseudo: "  Clem  " }));
+    const res = await app.request("/api/session", { method: "POST" });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ pseudo: "Clem" });
+    expect(await res.json()).toEqual({ active: true });
     expect(res.headers.get("set-cookie")).toMatch(/sid=abc/);
-    expect(sessions.get("abc")).toEqual({ id: "abc", pseudo: "Clem", creeeLe: 1 });
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
 
     const me = await app.request("/api/me", { headers: { cookie: "sid=abc" } });
-    expect(await me.json()).toEqual({ pseudo: "Clem" });
+    expect(await me.json()).toEqual({ active: true });
   });
 
-  it("donne un pseudo par défaut sans corps", async () => {
-    const res = await creerApp().request("/api/session", { method: "POST" });
-    expect((await lire(res)).pseudo).toBe("Visiteur anonyme");
+  it("ne garde rien de ce que le client envoie (plus de pseudo)", async () => {
+    const sessions = new Map<string, Session>();
+    const app = creerApp({ sessions, genererId: () => "abc", maintenant: () => 1 });
+
+    const res = await app.request("/api/session", json({ pseudo: "<script>" }));
+    expect(res.status).toBe(201);
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
   });
 
-  it("refuse un pseudo invalide ou un JSON cassé", async () => {
-    const app = creerApp();
-    expect((await app.request("/api/session", json({ pseudo: "<script>" }))).status).toBe(400);
-    expect((await app.request("/api/session", { method: "POST", body: "{oups" })).status).toBe(400);
+  it("refuse un JSON cassé", async () => {
+    const res = await creerApp().request("/api/session", { method: "POST", body: "{oups" });
+    expect(res.status).toBe(400);
   });
 
   it("répond 401 sans session", async () => {
@@ -95,5 +99,50 @@ describe("API roulette", () => {
     const app = creerApp();
     expect((await app.request("/api/roulette", json({ pari: "mars" }))).status).toBe(400);
     expect((await app.request("/api/roulette", json({ mise: -5 }))).status).toBe(400);
+  });
+});
+
+describe("API résilience", () => {
+  it("répond sur /api/sante avec le temps depuis le démarrage", async () => {
+    const horloge = { t: 1_000 };
+    const app = creerApp({ maintenant: () => horloge.t });
+    horloge.t = 6_500;
+    const res = await app.request("/api/sante");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ statut: "ok", depuisSecondes: 5 });
+  });
+
+  it("limite la création de sessions (429), mais jamais /api/sante", async () => {
+    const app = creerApp({
+      limites: {
+        ...LIMITES_PAR_DEFAUT,
+        api: { max: 3, fenetreMs: 60_000 },
+        session: { max: 1, fenetreMs: 60_000 },
+      },
+    });
+    expect((await app.request("/api/session", { method: "POST" })).status).toBe(201);
+    expect((await app.request("/api/session", { method: "POST" })).status).toBe(429);
+    await app.request("/api/salles");
+    expect((await app.request("/api/salles")).status).toBe(429);
+    expect((await app.request("/api/sante")).status).toBe(200);
+  });
+
+  it("refuse un corps trop volumineux (413)", async () => {
+    const res = await creerApp().request("/api/roulette", json({ bourrage: "x".repeat(5_000) }));
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ erreur: "Corps trop volumineux" });
+  });
+
+  it("transforme une exception en 500 JSON sans détail interne", async () => {
+    const panne = () => {
+      throw new Error("secret interne");
+    };
+    const app = creerApp({ rng: panne });
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await app.request("/api/roulette", { method: "POST" });
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toMatch(/secret/);
+    expect(erreur).toHaveBeenCalled();
+    erreur.mockRestore();
   });
 });

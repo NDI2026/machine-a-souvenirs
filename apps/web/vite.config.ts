@@ -33,7 +33,8 @@ function versionTerminal(): Plugin {
       server.middlewares.use(async (req, res, next) => {
         const userAgent = req.headers["user-agent"] ?? "";
         const accept = req.headers.accept ?? "";
-        const fichier = /^\/(@|src\/|node_modules\/)|\.\w+(\?|$)/.test(req.url ?? "");
+        const url = req.url ?? "";
+        const fichier = /^\/(?:@|src\/|node_modules\/)/.test(url) || /\.\w+(?:\?|$)/.test(url);
         if (!CLIENT_TERMINAL.test(userAgent) || accept.includes("text/html") || fichier) {
           return next();
         }

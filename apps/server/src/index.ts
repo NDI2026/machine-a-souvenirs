@@ -18,6 +18,22 @@ if (process.env.NODE_ENV === "production") {
   app.use("/*", serveStatic({ root: racine }));
 }
 
-serve({ fetch: app.fetch, port }, (info) => {
+const serveur = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`🎰 Machine à Souvenirs — serveur sur http://localhost:${info.port}`);
 });
+
+// Connexions lentes (slowloris) : une requête doit arriver en entier en moins de 15 s.
+if ("requestTimeout" in serveur) {
+  serveur.headersTimeout = 10_000;
+  serveur.requestTimeout = 15_000;
+}
+
+// Arrêt propre : Heroku envoie SIGTERM puis tue le processus 30 s plus tard.
+// On termine les requêtes en cours au lieu de les couper net.
+const arreter = (signal: string) => {
+  console.log(`${signal} reçu : arrêt du serveur…`);
+  serveur.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10_000).unref();
+};
+process.once("SIGTERM", () => arreter("SIGTERM"));
+process.once("SIGINT", () => arreter("SIGINT"));

@@ -1,19 +1,27 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { Hono } from "hono";
+import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
+import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
 import { creerSallesController } from "./controllers/salles.controller";
 import { creerSessionController } from "./controllers/session.controller";
-import type { Dependances } from "./models";
+import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
-import { museeTerminalService } from "./services/crud_salle";
 import { museeService } from "./services/musee.service";
+import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
 import { creerModuleTerminal } from "./terminal";
 
-export type { Dependances, Session } from "./models";
+export type { Dependances, Limites, Session } from "./models";
+
+/**
+ * Contenu de l'équipe (packages/content/data/salle.json), même source que le site 3D,
+ * validé une seule fois au chargement du module.
+ */
+const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
 
 /**
  * Assemble l'application : dépendances → services → controllers → routes.
@@ -26,14 +34,21 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     genererId: randomUUID,
     maintenant: Date.now,
     urlPublique: process.env.PUBLIC_URL,
+    jetonAdmin: process.env.ADMIN_TOKEN,
+    limites: LIMITES_PAR_DEFAUT,
     ...deps,
   };
+  const demarreLe = config.maintenant();
 
   const sessions = creerSessionService(config);
   const roulette = creerRouletteService(config.rng, museeService);
-  const terminal = creerModuleTerminal(museeTerminalService, {
+  // Une instance par application : chaque test repart du contenu, sans état partagé.
+  const catalogue = creerCatalogueService(CATALOGUE_INITIAL);
+  const terminal = creerModuleTerminal(museeService, {
     urlPublique: config.urlPublique,
     rng: config.rng,
+    maintenant: config.maintenant,
+    ...(config.dormir ? { dormir: config.dormir } : {}),
   });
 
   const app = new Hono();
@@ -41,13 +56,27 @@ export function creerApp(deps: Partial<Dependances> = {}) {
   app.route("/", terminal.routes);
   app.route(
     "/api",
-    creerRoutesApi({
-      salles: creerSallesController(museeService),
-      oeuvres: creerOeuvresController(museeService),
-      session: creerSessionController(sessions),
-      roulette: creerRouletteController(roulette),
-    }),
+    creerRoutesApi(
+      {
+        salles: creerSallesController(museeService),
+        oeuvres: creerOeuvresController(museeService),
+        session: creerSessionController(sessions),
+        roulette: creerRouletteController(roulette),
+        catalogue: creerCatalogueController(catalogue),
+      },
+      {
+        limites: config.limites,
+        maintenant: config.maintenant,
+        demarreLe,
+        jetonAdmin: config.jetonAdmin,
+      },
+    ),
   );
   app.notFound(terminal.introuvable);
+  // Filet de sécurité : une exception ne fait jamais tomber le serveur ni ne fuit de pile d'appels.
+  app.onError((err, c) => {
+    console.error("Erreur non gérée :", err);
+    return c.json({ erreur: "Erreur interne" }, 500);
+  });
   return app;
 }
