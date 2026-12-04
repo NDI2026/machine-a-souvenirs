@@ -35,8 +35,6 @@ export default defineConfig({
         "apps/server/src/index.ts",
         "apps/web/src/main-*.tsx",
         "apps/web/src/theme/**",
-        "apps/web/src/scenes/Hub.tsx",
-        "apps/web/src/scenes/RoomScene.tsx",
       ],
     },
   },

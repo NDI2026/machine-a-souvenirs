@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   BoxGeometry,
+  DoubleSide,
   Group,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   PointLight,
+  Raycaster,
   SpotLight,
+  Texture,
+  type Intersection,
 } from "three";
 import {
   ancrerSpots,
@@ -115,8 +120,12 @@ describe("preparerMaquette", () => {
       pictos: maillage("Pictos_Atlas"),
       lunette: maillage("Lunette_Porte"),
       halo: maillage("Halo_Roue"),
-      oculus: maillage("Oculus"),
-      verriere: maillage("Verriere"),
+      lustre: maillage("Lustre_Bougie"),
+      cheveux: maillage("Fortuna_Cheveux"),
+      cils: maillage("Fortuna_eyelashes04"),
+      robe: maillage("Fortuna_Sequins"),
+      verre: maillage("CdH_Verre"),
+      ciel: maillage("Ciel_Nocturne"),
     };
     return { racine: groupe("R", ...Object.values(objets)), ...objets };
   }
@@ -156,13 +165,83 @@ describe("preparerMaquette", () => {
     expect(objets[cle].material.toneMapped).toBe(false);
   });
 
-  it.each(["oculus", "verriere"] as const)("garde la lumière franche du matériau %s", (cle) => {
+  it("laisse briller le lustre sans le ternir", () => {
+    const { racine, lustre, marbre } = maquette();
+
+    preparerMaquette(racine);
+
+    expect(lustre.material.toneMapped).toBe(false);
+    expect(marbre.material.toneMapped).toBe(true);
+  });
+
+  it.each([
+    ["cheveux", 0.2],
+    ["cils", 0.3],
+  ] as const)("détoure les %s de Fortuna, visibles des deux côtés", (cle, seuil) => {
     const objets = maquette();
+    objets[cle].material.transparent = true;
+    objets[cle].material.depthWrite = false;
 
     preparerMaquette(objets.racine);
 
-    expect(objets[cle].material.toneMapped).toBe(false);
-    expect(objets.marbre.material.toneMapped).toBe(true);
+    expect(objets[cle].material).toMatchObject({
+      transparent: false,
+      alphaTest: seuil,
+      depthWrite: true,
+      side: DoubleSide,
+    });
+  });
+
+  it("modère les reflets de la robe de Fortuna", () => {
+    const { racine, robe } = maquette();
+
+    preparerMaquette(racine);
+
+    expect(robe.material.envMapIntensity).toBe(0.9);
+  });
+
+  it("rend les verrières presque invisibles et transparentes aux clics", () => {
+    const { racine, verre } = maquette();
+    verre.material.opacity = 0.6;
+
+    preparerMaquette(racine);
+
+    expect(verre.material).toMatchObject({
+      transparent: true,
+      depthWrite: false,
+      side: DoubleSide,
+      envMapIntensity: 0.25,
+      opacity: 0.1,
+    });
+    const touches: Intersection[] = [];
+    verre.raycast(new Raycaster(), touches);
+    expect(touches).toHaveLength(0);
+  });
+
+  it("peint le ciel nocturne sans éclairage, derrière tout le reste", () => {
+    const { racine, ciel } = maquette();
+    const etoiles = new Texture();
+    ciel.material.emissiveMap = etoiles;
+
+    preparerMaquette(racine);
+
+    const peint = ciel.material as unknown as MeshBasicMaterial;
+    expect(peint).toBeInstanceOf(MeshBasicMaterial);
+    expect(peint).toMatchObject({ map: etoiles, toneMapped: false, fog: false, depthWrite: false });
+    expect(ciel.renderOrder).toBe(-1);
+    const touches: Intersection[] = [];
+    ciel.raycast(new Raycaster(), touches);
+    expect(touches).toHaveLength(0);
+  });
+
+  it("reprend la texture de base d'un ciel sans émission", () => {
+    const { racine, ciel } = maquette();
+    const peinture = new Texture();
+    ciel.material.map = peinture;
+
+    preparerMaquette(racine);
+
+    expect((ciel.material as unknown as MeshBasicMaterial).map).toBe(peinture);
   });
 
   it("ne prépare la maquette qu'une seule fois", () => {

@@ -83,4 +83,22 @@ rendre(salle, "Cam_Couloir", "05_couloir")
 rendre(salle, "Cam_Galerie", "06_salle")
 rendre(salle, "Cam_Socle", "07_socle")
 rendre(salle, "Cam_Fond", "08_fond_de_salle")
+
+
+def camera_temporaire(scene, nom, lieu, cible, focale):
+    """Caméra créée pour le rendu seulement (le fichier n'est pas enregistré)."""
+    from mathutils import Vector
+    cam = bpy.data.objects.get(nom) or bpy.data.objects.new(nom, bpy.data.cameras.new(nom))
+    if cam.name not in scene.collection.objects:
+        scene.collection.objects.link(cam)
+    cam.location = lieu
+    cam.rotation_euler = (Vector(cible) - Vector(lieu)).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens = focale
+    return nom
+
+
+rendre(hub, camera_temporaire(hub, "Cam_Coupole", (0, -7.5, 1.6), (0, 1.5, 9.5), 16), "09_coupole_etoilee")
+if "Croupiere" in bpy.data.objects:
+    rendre(hub, camera_temporaire(hub, "Cam_Croupiere", (-1.2, -2.6, 1.55), (1.0, 3.0, 1.25), 38), "10_croupiere")
+rendre(salle, camera_temporaire(salle, "Cam_Galerie_Ciel", (0, 14.5, 1.6), (0, 24, 7.5), 16), "11_galerie_verriere")
 print("RENDUS", SORTIE)

@@ -9,6 +9,7 @@ Matières « premium » de Musée3D_v2.blend : marbres, chêne, acajou, velours,
   - projette des UV « à l'échelle du monde » (projection cubique) pour que le grain ait partout la même taille.
 """
 
+import math
 import os
 
 import bmesh
@@ -67,17 +68,15 @@ def uni(nom, couleur, rugosite, metal=0.0):
     return m
 
 
-def textures_avant():
-    """Matériaux qui portent déjà une image (logos, tapis, papier peint) : on ne touche pas à leurs UV."""
-    return {
-        m.name
-        for m in M
-        if m.node_tree and any(n.type == "TEX_IMAGE" for n in m.node_tree.nodes)
-        and not any(n.type == "TEX_IMAGE" and n.image and "materiaux" in n.image.filepath for n in m.node_tree.nodes)
-    }
+# Matériaux dont les UV sont dessinées à la main (logos de la roue et des médaillons) : on n'y touche pas.
+INTOUCHABLES = {"CdH_Pictos_Medaillon", "CdH_Pictos_Roue"}
 
 
-INTOUCHABLES = textures_avant()
+def velours(b, teinte, rugosite=0.5, poids=1.0):
+    """Reflet de velours (exporté en KHR_materials_sheen, rendu par three.js)."""
+    b.inputs["Sheen Weight"].default_value = poids
+    b.inputs["Sheen Roughness"].default_value = rugosite
+    b.inputs["Sheen Tint"].default_value = (*teinte, 1.0)
 
 # ------------------------------------------------------------------ matériaux
 # 1. aplats conservés là où une texture serait déplacée : voûtes et plafonds (stuc), bille de la roulette
@@ -93,8 +92,17 @@ nt = m.node_tree
 c = nt.nodes.new("ShaderNodeTexImage")
 c.image = image("velours_vert_couleur.jpg", False)
 nt.links.new(c.outputs["Color"], b.inputs["Base Color"])
+velours(b, (0.3, 0.55, 0.42))
 texture(*principled("CdH_Chene"), "chene", relief=0.5)
 texture(*principled("CdH_Acajou"), "acajou", relief=0.4)
+
+# 2 bis. les grands aplats noirs : murs en velours noir damassé, tapis en moquette de casino
+m, b = principled("CdH_VertTapis_Mur")
+texture(m, b, "velours_damasse", relief=0.6)
+velours(b, (0.16, 0.14, 0.1), 0.45, poids=0.8)
+m, b = principled("CdH_Tapis_Losange")
+texture(m, b, "moquette", relief=0.5)
+velours(b, (0.28, 0.06, 0.06), 0.6, poids=0.6)
 
 # 3. laiton : on garde sa teinte, on lui donne un brossé (rugosité striée)
 laiton = M["CdH_OrPatine"]
@@ -151,7 +159,9 @@ remplacer("Roulette_Bille", "CdH_IvoireMarbre", "CdH_Bille")
 # ------------------------------------------------------------------ UV à l'échelle du monde
 # mètres couverts par une répétition de la texture
 ECHELLE = {"CdH_IvoireMarbre": 1.6, "CdH_Sol_MarbreNoir": 2.6, "CdH_Chene": 1.1, "CdH_Acajou": 0.9,
-           "CdH_VertProfond": 0.7, "CdH_OrPatine": 0.6}
+           "CdH_VertProfond": 0.7, "CdH_OrPatine": 0.6, "CdH_VertTapis_Mur": 1.5, "CdH_Tapis_Losange": 1.4}
+# murs courbes de la rotonde : projection cylindrique (le damassé ne doit pas casser)
+CYLINDRIQUES = {"Murs"}
 
 
 def projeter(o):
@@ -166,6 +176,20 @@ def projeter(o):
     uv = bm.loops.layers.uv.verify()
     mw = o.matrix_world
     rot = mw.to_3x3()
+    if o.name in CYLINDRIQUES:
+        rayon = sum((mw @ v.co).xy.length for v in bm.verts) / len(bm.verts)
+        tour = 2 * math.pi * rayon
+        for f in bm.faces:
+            nom = mats[f.material_index] if f.material_index < len(mats) else mats[0]
+            e = tour / round(tour / ECHELLE.get(nom, 1.0))   # nombre entier de motifs sur le tour
+            angles = [math.atan2((mw @ b.vert.co).y, (mw @ b.vert.co).x) for b in f.loops]
+            ref = angles[0]
+            for boucle, a in zip(f.loops, angles):
+                a = ref + (a - ref + math.pi) % (2 * math.pi) - math.pi   # pas de saut à ±π
+                boucle[uv].uv = (a * rayon / e, (mw @ boucle.vert.co).z / e)
+        bm.to_mesh(me)
+        bm.free()
+        return True
     for f in bm.faces:
         nom = mats[f.material_index] if f.material_index < len(mats) else mats[0]
         e = ECHELLE.get(nom, 1.0)
