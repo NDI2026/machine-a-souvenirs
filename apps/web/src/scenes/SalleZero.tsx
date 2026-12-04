@@ -112,7 +112,7 @@ function EcranArchive({
   useFrame((_, dt) => {
     const t = (horloge.current += dt);
     if (t < prochain.current) return;
-    prochain.current = t + (actif ? 1.4 : 0.9) + Math.random() * 0.8;
+    prochain.current = t + (actif ? 1.4 : 0.9) + hasard(t + numero) * 0.8;
     dessiner(
       actif ? 0.015 : 0.09,
       Math.floor(t * 10) + numero * 97,
