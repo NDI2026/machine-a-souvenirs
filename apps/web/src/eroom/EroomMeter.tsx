@@ -61,8 +61,8 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     setRessources(mesure.ressources);
   }, []);
 
+  // appelée seulement par les écouteurs de production (voir l'effet ci-dessous)
   const enregistrerPage = useCallback(async () => {
-    if (import.meta.env.DEV) return;
     if (dejaEnregistre.current) return;
     await pret.current;
     actualiserPoids();
