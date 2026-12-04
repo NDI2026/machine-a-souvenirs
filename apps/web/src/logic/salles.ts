@@ -1,5 +1,5 @@
 /**
- * Repères des maquettes Blender (blender/Musée3D_v2.blend), traduits pour le site.
+ * Repères des maquettes Blender (machine-a-souvenirs-blender : Musée3D_v2.blend), traduits pour le site.
  * Blender (x, y, z) avec Z en haut  →  three.js (x, z, -y) avec Y en haut.
  * Logique pure, testée dans salles.test.ts.
  */
@@ -15,7 +15,7 @@ export const ROMAINS: Record<string, string> = {
   zero: "0",
 };
 
-/** Ordre des logos dans la texture blender/textures/pictos_atlas.png (7 cases de 256 px). */
+/** Ordre des logos dans la texture machine-a-souvenirs-blender : textures/pictos_atlas.png (7 cases de 256 px). */
 export const ATLAS_ORDRE = [
   "planete",
   "espace",
@@ -96,9 +96,35 @@ export function poseSurRail(poses: Pose[], progression: number): Pose {
   return melangerPoses(poses[i]!, poses[i + 1]!, lisse);
 }
 
-/** Nombre de socles utilisés dans une salle (la maquette en prévoit 8). */
-export const SOCLES_MAX = 8;
+/** Socles présents dans la maquette Blender (deux rangées de 4). */
+export const SOCLES_MAQUETTE = 8;
+/** Emplacements utilisés par salle : 6 événements, 3 de chaque côté. */
+export const SOCLES_MAX = 6;
 export const soclesUtilises = (nbOeuvres: number) => Math.min(Math.max(nbOeuvres, 0), SOCLES_MAX);
+
+/**
+ * Salle zéro : les archives sont accrochées dans les niches (3 à gauche, 3 à droite),
+ * dans l'ordre de visite (gauche, droite, gauche…). Repère three.js : côté −1 = mur gauche.
+ */
+export const TABLEAUX: ReadonlyArray<{ cote: -1 | 1; z: number }> = [
+  { cote: -1, z: -16 },
+  { cote: 1, z: -16 },
+  { cote: -1, z: -20 },
+  { cote: 1, z: -20 },
+  { cote: -1, z: -24 },
+  { cote: 1, z: -24 },
+];
+/** Plan des tableaux : juste devant le fond des niches (x = ±5,99 dans la maquette). */
+export const X_TABLEAU = 5.9;
+export const Y_TABLEAU = 2.25;
+
+/** Pose de caméra face à un tableau accroché au mur (légèrement de biais, à hauteur d'yeux). */
+export function poseTableau(cote: -1 | 1, z: number): Pose {
+  return {
+    position: [arrondi(cote * 1.4), 1.75, arrondi(z + 1.3)],
+    cible: [arrondi(cote * X_TABLEAU), Y_TABLEAU - 0.05, z],
+  };
+}
 
 function arrondi(v: number): number {
   return Math.round(v * 1000) / 1000 || 0;

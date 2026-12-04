@@ -7,6 +7,10 @@ import {
   poseSocle,
   poseSurRail,
   poseVersPorte,
+  SOCLES_MAQUETTE,
+  SOCLES_MAX,
+  TABLEAUX,
+  poseTableau,
   soclesUtilises,
 } from "./salles";
 
@@ -37,7 +41,10 @@ describe("repères des maquettes", () => {
   });
 
   it("place la caméra côté allée, face au socle", () => {
-    expect(poseSocle(-4.45, -16)).toEqual({ position: [0.7, 1.7, -13.3], cible: [-4.45, 1.35, -16] });
+    expect(poseSocle(-4.45, -16)).toEqual({
+      position: [0.7, 1.7, -13.3],
+      cible: [-4.45, 1.35, -16],
+    });
     expect(poseSocle(4.45, -20).position[0]).toBe(-0.7);
   });
 
@@ -55,9 +62,22 @@ describe("repères des maquettes", () => {
     expect(() => poseSurRail([], 0)).toThrow(RangeError);
   });
 
-  it("limite le nombre de socles à 8", () => {
+  it("limite le nombre d'emplacements à 6 (3 de chaque côté)", () => {
     expect(soclesUtilises(3)).toBe(3);
-    expect(soclesUtilises(12)).toBe(8);
+    expect(soclesUtilises(12)).toBe(6);
     expect(soclesUtilises(-1)).toBe(0);
+    expect(SOCLES_MAX).toBeLessThanOrEqual(SOCLES_MAQUETTE);
+  });
+
+  it("accroche les 6 tableaux de la salle zéro, 3 de chaque côté, et les regarde de face", () => {
+    expect(TABLEAUX).toHaveLength(6);
+    expect(TABLEAUX.filter((t) => t.cote === -1)).toHaveLength(3);
+    for (const { cote, z } of TABLEAUX) {
+      const pose = poseTableau(cote, z);
+      // la caméra est du même côté que le tableau, mais à distance, et le vise
+      expect(Math.sign(pose.position[0])).toBe(cote);
+      expect(Math.abs(pose.cible[0])).toBeGreaterThan(Math.abs(pose.position[0]) + 3);
+      expect(pose.cible[2]).toBe(z);
+    }
   });
 });

@@ -3,6 +3,7 @@ import { api, type SalleDetaillee } from "./api";
 import { FichePanel } from "./components/FichePanel";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
+import { archivesZero } from "./logic/archives";
 import { ROMAINS, soclesUtilises } from "./logic/salles";
 import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
 
@@ -63,7 +64,11 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   }
 
   const { salle } = etat;
-  const oeuvres = salle.oeuvres.slice(0, soclesUtilises(salle.oeuvres.length));
+  // salle zéro : toujours 6 écrans d'archives (les emplacements vides affichent une archive manquante)
+  const oeuvres =
+    salle.id === "zero"
+      ? archivesZero(salle.oeuvres)
+      : salle.oeuvres.slice(0, soclesUtilises(salle.oeuvres.length));
   const oeuvre = oeuvres[actif];
   const romain = ROMAINS[salle.id] ?? "";
 
@@ -114,10 +119,10 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
         <p className="aide-rail">
           <span className="aide-rail__points" aria-hidden="true">
             {oeuvres.map((o, i) => (
-              <span key={o.id} className={i === actif ? "point point--actif" : "point"}>
-              </span>))}
+              <span key={o.id} className={i === actif ? "point point--actif" : "point"}></span>
+            ))}
           </span>
-          Molette ou flèches : œuvre suivante
+          Molette ou flèches : {salle.id === "zero" ? "archive suivante" : "œuvre suivante"}
         </p>
       )}
     </div>

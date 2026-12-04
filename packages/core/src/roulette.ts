@@ -15,11 +15,11 @@ export type SalleRoue = (typeof SALLES_ROUE)[number];
 /**
  * Les 37 cases de la roue, dans l'ordre du cylindre (sens horaire vu du dessus, case 0 = le zéro).
  * Pas de numéros : chaque case porte le logo d'une salle.
- * Répartition générée une fois pour toutes (blender/scripts, graine 2046) :
+ * Répartition générée une fois pour toutes (dépôt machine-a-souvenirs-blender, scripts/, graine 2046) :
  *   · chaque salle a 6 cases, dont 3 rouges et 3 noires ;
  *   · deux logos identiques sont toujours séparés par au moins 3 cases ;
  *   · le zéro (vert) mène à la salle secrète.
- * ⚠️ Doit rester identique à la texture de la roue (blender/textures/roue.json).
+ * ⚠️ Doit rester identique à la texture de la roue (machine-a-souvenirs-blender : textures/roue.json).
  */
 export const ROUE: readonly SalleRoue[] = [
   "zero",
