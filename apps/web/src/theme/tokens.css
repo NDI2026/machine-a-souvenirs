@@ -162,11 +162,6 @@ button {
   font-size: 0.85rem;
 }
 
-.barre__pseudo {
-  font-size: 0.9rem;
-  color: var(--ivoire-doux);
-}
-
 .barre__salle {
   display: inline-flex;
   align-items: center;
@@ -620,36 +615,9 @@ button {
   line-height: 1.65;
 }
 
-.intro label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.intro input {
-  min-height: 48px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--noir);
-  border-radius: 0;
-  background: #fff;
-  color: var(--noir);
-  font: inherit;
-}
-
 .intro [role="alert"] {
   color: var(--rouge);
   font-size: 0.9rem;
-}
-
-.lien-discret {
-  align-self: center;
-  border: 0;
-  background: none;
-  color: var(--gris-chaud);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* ---------- Petits écrans ---------- */

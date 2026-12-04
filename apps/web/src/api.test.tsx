@@ -18,21 +18,21 @@ describe("api", () => {
     expect(fetchSimule).toHaveBeenCalledWith("/api/salles/a%20b%2Fc", undefined);
   });
 
-  it("ouvre une session en postant le pseudo en JSON", async () => {
-    const fetchSimule = simulerFetch({ pseudo: "Ada" });
+  it("ouvre une session anonyme, sans rien envoyer sur le visiteur", async () => {
+    const fetchSimule = simulerFetch({ active: true });
 
-    await expect(api.session("Ada")).resolves.toEqual({ pseudo: "Ada" });
+    await expect(api.session()).resolves.toEqual({ active: true });
     expect(fetchSimule).toHaveBeenCalledWith("/api/session", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ pseudo: "Ada" }),
+      body: JSON.stringify({}),
     });
   });
 
   it("relit la session courante", async () => {
-    const fetchSimule = simulerFetch({ pseudo: "Ada" });
+    const fetchSimule = simulerFetch({ active: true });
 
-    await expect(api.moi()).resolves.toEqual({ pseudo: "Ada" });
+    await expect(api.moi()).resolves.toEqual({ active: true });
     expect(fetchSimule).toHaveBeenCalledWith("/api/me", undefined);
   });
 

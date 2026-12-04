@@ -52,7 +52,7 @@ describe("HubApp", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     scene.props = null;
-    sessionStorage.setItem("mas:pseudo", "Ada");
+    sessionStorage.setItem("mas:entree", "1");
     vi.spyOn(api, "salles").mockResolvedValue(SALLES);
   });
 
@@ -61,43 +61,54 @@ describe("HubApp", () => {
   });
 
   describe("arrivée du visiteur", () => {
-    it("affiche le pseudo mémorisé, sans écran d'intro", async () => {
+    it("n'affiche pas l'intro une seconde fois dans la même session", async () => {
       await afficher();
 
-      expect(screen.getByText("Visiteur · Ada")).toBeTruthy();
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("ouvre l'intro au premier passage, puis mémorise le pseudo choisi", async () => {
+    it("ouvre l'intro au premier passage, puis s'en souvient sans aucune donnée du visiteur", async () => {
       sessionStorage.clear();
-      vi.spyOn(api, "session").mockResolvedValue({ pseudo: "Grace" });
+      vi.spyOn(api, "session").mockResolvedValue({ active: true });
       await afficher();
 
-      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
+      fireEvent.click(screen.getByRole("button", { name: "Entrer dans la machine" }));
       await terminerPromesses();
 
       expect(screen.queryByRole("dialog")).toBeNull();
-      expect(screen.getByText("Visiteur · Grace")).toBeTruthy();
-      expect(sessionStorage.getItem("mas:pseudo")).toBe("Grace");
+      expect(sessionStorage.getItem("mas:entree")).toBe("1");
+      expect(Object.keys(sessionStorage)).toEqual(["mas:entree"]);
     });
 
-    it("ignore un pseudo mémorisé non conforme et rouvre l'intro", async () => {
-      sessionStorage.setItem("mas:pseudo", "<img src=x onerror=alert(1)>");
+    it("n'affiche aucun pseudo dans la barre", async () => {
+      await afficher();
+
+      expect(screen.queryByText(/Visiteur ·/)).toBeNull();
+    });
+
+    it("ignore une valeur inattendue dans le stockage et rouvre l'intro", async () => {
+      sessionStorage.setItem("mas:entree", "<img src=x onerror=alert(1)>");
       await afficher();
 
       expect(screen.getByRole("dialog")).toBeTruthy();
-      expect(screen.queryByText(/onerror/)).toBeNull();
     });
 
-    it("ne mémorise pas un pseudo non conforme renvoyé par le serveur", async () => {
+    it("fonctionne même si le navigateur bloque le stockage", async () => {
       sessionStorage.clear();
-      vi.spyOn(api, "session").mockResolvedValue({ pseudo: "<b>pirate</b>" });
+      vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+        throw new DOMException("bloqué", "SecurityError");
+      });
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("bloqué", "SecurityError");
+      });
+      vi.spyOn(api, "session").mockResolvedValue({ active: true });
       await afficher();
 
-      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      fireEvent.click(screen.getByRole("button", { name: "Entrer dans la machine" }));
       await terminerPromesses();
 
-      expect(sessionStorage.getItem("mas:pseudo")).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("saute l'intro avec ?intro=non", async () => {
@@ -106,7 +117,6 @@ describe("HubApp", () => {
 
       await afficher();
 
-      expect(screen.getByText("Visiteur · Visiteur")).toBeTruthy();
       expect(screen.queryByRole("dialog")).toBeNull();
     });
   });
