@@ -20,13 +20,84 @@ npm run dev
 - Site : http://localhost:5173 (ajoutez `?intro=non` pour sauter l'écran d'arrivée)
 - API : http://localhost:3000/api/salles
 
-| Commande                             | Effet                                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------------- |
-| `npm run dev`                        | Serveur (Hono, port 3000) + front (Vite, port 5173) avec rechargement à chaud |
-| `npm test`                           | Tests + couverture (`coverage/lcov.info`, lu par SonarCloud)                  |
-| `npm run lint` / `npm run typecheck` | Qualité du code                                                               |
-| `npm run build && npm start`         | Version de production sur http://localhost:3000                               |
-| `npm run models:optimize`            | Optimise les modèles Blender (voir plus bas)                                  |
+| Commande                             | Effet                                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| `npm run dev`                        | Serveur (Hono, port 3000) + front (Vite, port 5173) avec rechargement à chaud  |
+| `npm test`                           | Tests + couverture (`coverage/lcov.info`, lu par SonarCloud)                   |
+| `npm run lint` / `npm run typecheck` | Qualité du code                                                                |
+| `npm run build && npm start`         | Version de production sur http://localhost:3000                                |
+| `npm run models:optimize`            | Optimise les modèles Blender (voir plus bas)                                   |
+| `npm run -s mcp:stdio`               | Serveur MCP en local sur stdio (le MCP HTTP est sur http://localhost:3000/mcp) |
+
+---
+
+## 🌐 Utiliser le musée en ligne · [ndi.chriskely.me](https://ndi.chriskely.me)
+
+Une seule adresse, trois façons de visiter : **le navigateur** reçoit le musée 3D, **curl** reçoit
+la version terminal (80 colonnes), **un assistant IA** passe par le serveur MCP.
+
+### Dans le navigateur
+
+- Rotonde et roulette : <https://ndi.chriskely.me> (`?intro=non` pour sauter l'arrivée)
+- Une salle : <https://ndi.chriskely.me/salle/espace> · une œuvre : <https://ndi.chriskely.me/salle/espace?oeuvre=trou-noir-2019>
+
+### Dans le terminal (défi « curl-moi ça »)
+
+Mêmes adresses que le site. Ajoutez `?nocolor` pour un texte sans couleurs.
+
+```bash
+curl -sL https://ndi.chriskely.me                                   # la rotonde et toutes les commandes
+curl -sL https://ndi.chriskely.me/salle/espace                      # une salle et ses œuvres
+curl -sL "https://ndi.chriskely.me/salle/espace?oeuvre=dart-2022"   # une œuvre, sa carte et la question de Fortuna
+curl -sL "https://ndi.chriskely.me/?roulette"                       # la roulette 3D animée, puis le portail vers la salle tirée
+curl -sL "https://ndi.chriskely.me/?roulette=espace"                # … en pariant sur une salle
+curl -sL -d pari=espace https://ndi.chriskely.me                    # le tirage tout de suite, sans animation
+```
+
+Répondre à Fortuna (une bonne réponse lance la roulette, une mauvaise donne la question suivante) :
+
+```bash
+curl -sL -d oeuvre=dart-2022 -d reponse=a https://ndi.chriskely.me/salle/espace
+curl -sL -d oeuvre=dart-2022 -d question=2 -d reponse=b https://ndi.chriskely.me/salle/espace
+```
+
+Une adresse approchée est redirigée vers la bonne (`curl -sL https://ndi.chriskely.me/salle/Planète`).
+Bonus, la manette au clavier : lisez le script, vérifiez son SHA-256 affiché sur la rotonde, puis lancez-le.
+
+```bash
+curl -sL https://ndi.chriskely.me/manette.sh          # le lire d'abord
+curl -sL https://ndi.chriskely.me/manette.sh | bash   # puis jouer
+```
+
+### Avec un assistant IA (défi « IA qu'à demander » · MCP)
+
+Serveur MCP en HTTP : **`https://ndi.chriskely.me/mcp`**, sans compte. Trois tools :
+`verifier_un_souvenir` (vrai, futur ou fiction ?), `affronter_fortuna` (le quiz qui lance la
+roulette) et `ma_vie_en_souvenirs` (votre vie racontée par le musée). Détails : [`MCP/README.md`](MCP/README.md).
+
+```bash
+# Claude Code
+claude mcp add --transport http machine-a-souvenirs https://ndi.chriskely.me/mcp
+
+# Codex (pour une session, sans toucher à ~/.codex/config.toml)
+codex -c 'mcp_servers.machine-a-souvenirs.url="https://ndi.chriskely.me/mcp"'
+
+# Inspecteur officiel : transport « Streamable HTTP », URL https://ndi.chriskely.me/mcp
+npx @modelcontextprotocol/inspector
+```
+
+Claude Desktop, Cursor, ChatGPT : ajoutez un connecteur MCP distant avec la même URL, puis
+demandez par exemple « Est-ce vrai que Trump a reçu le prix Nobel de la paix ? » ou « Je suis né
+en 2007, que raconte le musée de ma vie ? ».
+
+### L'API JSON
+
+```bash
+curl -s https://ndi.chriskely.me/api/salles              # les salles
+curl -s https://ndi.chriskely.me/api/salles/espace       # une salle et ses œuvres
+curl -s https://ndi.chriskely.me/api/oeuvres/dart-2022   # une œuvre
+curl -s https://ndi.chriskely.me/api/sante               # état du serveur
+```
 
 ---
 
@@ -40,13 +111,12 @@ npm run dev
 | **Direction artistique**                         | `apps/web/src/theme/tokens.css` (charte : couleurs, polices, boutons, cartels)                                                                                                                                                                                                                                                 | Partout                                                                                                     |
 | **Modèles 3D (Blender)**                         | Export `.glb` nommé `<id-de-l-oeuvre>.glb` dans `assets-src/models/`, puis `npm run models:optimize`. Conventions : [`assets-src/models/README.md`](assets-src/models/README.md)                                                                                                                                               | Sur le socle de l'œuvre (remplace sa statuette, choisie par le champ `artefact`)                            |
 | **3D (rotonde, couloir, salle)**                 | La maquette `Musée3D_v2.blend` (scènes `Hub` et `Salle`) du dépôt [`machine-a-souvenirs-blender`](https://github.com/NDI2026/machine-a-souvenirs-blender), cloné à côté de celui-ci, puis `npm run scenes:export`. **Gardez les noms des objets** : voir son README. Animation et interactions : `apps/web/src/scenes/Hub.tsx` | Page d'accueil                                                                                              |
-| **Animation des salles**                         | `apps/web/src/scenes/RoomScene.tsx` (couloir puis rail de socle en socle, gabarit unique pour toutes les salles)                                                                                                                                                              | `/salle/<id>`                                                                                               |
-| **API / serveur**                                | `apps/server/src/` : `routes/` → `controllers/` → `services/` (+ `models/`, `middlewares/`). Tests à côté de chaque fichier (`*.test.ts`)                                                                                                                                     | `/api/...`                                                                                                  |
-| **Version terminal (curl)**                      | Module à part `apps/server/src/terminal/` (écrans : `services/ecrans.service.ts`). Moteur ASCII : `packages/core/src/ascii/`                                                                                                                                                  | `curl -sL <site>/` (mêmes chemins que le web)                                                               |
-| **Serveur MCP (IA)**                             | Module à part `apps/server/src/mcp/` : guide complet dans [`apps/server/src/mcp/README.md`](apps/server/src/mcp/README.md)                                                                                                                                                    | `/mcp` (MCP Inspector, Claude, Cursor…)                                                                     |
-| **Logique de jeu**                               | `packages/core/src/` (pur, sans DOM, **toujours testé**)                                                                                                                                                                                                                      | Partout                                                                                                     |
-| **Défi EROOM**                                   | `apps/web/src/eroom/` et `apps/server/src/eroom/` : mesure gzip, session et paliers T0–T8 (activation après build de production)                                                                                                                                               | `/memoire` en production; détails dans [`docs/plan/05-defi-eroom.md`](docs/plan/05-defi-eroom.md)             |
-
+| **Animation des salles**                         | `apps/web/src/scenes/RoomScene.tsx` (couloir puis rail de socle en socle, gabarit unique pour toutes les salles)                                                                                                                                                                                                               | `/salle/<id>`                                                                                               |
+| **API / serveur**                                | `apps/server/src/` : `routes/` → `controllers/` → `services/` (+ `models/`, `middlewares/`). Tests à côté de chaque fichier (`*.test.ts`)                                                                                                                                                                                      | `/api/...`                                                                                                  |
+| **Version terminal (curl)**                      | Module à part `apps/server/src/terminal/` (écrans : `services/ecrans.service.ts`). Moteur ASCII : `packages/core/src/ascii/`                                                                                                                                                                                                   | `curl -sL <site>/` (mêmes chemins que le web)                                                               |
+| **Serveur MCP (IA)**                             | Paquet `MCP/` (`@mas/mcp`), monté sur `/mcp` par `apps/server/src/routes/mcp.routes.ts` : guide dans [`MCP/README.md`](MCP/README.md)                                                                                                                                                                                          | `/mcp` (MCP Inspector, Claude, Cursor…)                                                                     |
+| **Logique de jeu**                               | `packages/core/src/` (pur, sans DOM, **toujours testé**)                                                                                                                                                                                                                                                                       | Partout                                                                                                     |
+| **Défi EROOM**                                   | `apps/web/src/eroom/` et `apps/server/src/eroom/` : mesure gzip, session et paliers T0–T8 (activation après build de production)                                                                                                                                                                                               | `/memoire` en production; détails dans [`docs/plan/05-defi-eroom.md`](docs/plan/05-defi-eroom.md)           |
 
 ### Format d'une œuvre
 
@@ -87,6 +157,7 @@ apps/
     src/terminal/     MODULE À PART : version curl (routes, controllers, services,
                       models, middlewares), ne dépend que du service musée
   web/       Vite + React Three Fiber : index.html (arrivée + hub), salle.html (/salle/<id>)
+MCP/         Serveur MCP (@mas/mcp) : les 3 tools des assistants IA, monté sur /mcp
 infra/       Dockerfile, docker-compose, Caddyfile (HTTPS) pour le VPS
 docs/plan/   Specs du sujet et des défis
 ```

@@ -7,7 +7,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "node",
-          include: ["packages/*/src/**/*.test.ts", "apps/*/src/**/*.test.ts"],
+          include: [
+            "packages/*/src/**/*.test.ts",
+            "apps/*/src/**/*.test.ts",
+            "MCP/src/**/*.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -38,6 +42,7 @@ export default defineConfig({
       reportsDirectory: "coverage",
       include: [
         "packages/*/src/**",
+        "MCP/src/**",
         "apps/server/src/**",
         "apps/web/src/**/*.{ts,tsx}",
         "apps/web/vite*.config.ts",
