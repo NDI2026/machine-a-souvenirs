@@ -4,7 +4,7 @@
 > Un assistant (Claude, ChatGPT, Copilot, Cursor, modèle local) doit pouvoir **utiliser le musée**
 > pour répondre ou agir.
 
-Statut : **proposition**, pas encore de code. Ce document fixe l'architecture, les 3 tools et le livrable.
+Statut : **livré**. Les 3 tools tournent sur `/mcp` du serveur du site, testés (24 tests).
 
 ---
 
@@ -15,18 +15,20 @@ Statut : **proposition**, pas encore de code. Ce document fixe l'architecture, l
 ```
 Assistant IA ──MCP (HTTP « streamable »)──▶ https://SITE/mcp ─┐
                                                               ├─ mêmes services que le site :
-Navigateur ──HTTP──▶ https://SITE/ (3D)                       │  museeService, rouletteService,
-curl ──────HTTP──▶ https://SITE/ (texte)                      │  Fortuna (quiz)
-                                                              ┘  (@mas/content, @mas/core)
+Navigateur ──HTTP──▶ https://SITE/ (3D)                       │  museeService, roulette de
+curl ──────HTTP──▶ https://SITE/ (texte)                      │  @mas/core, quiz des œuvres
+                                                              ┘  (@mas/content)
 ```
 
 - **Où vit le code** : `MCP/` est un paquet du monorepo (`@mas/mcp`). Il exporte
-  `creerServeurMcp(services)`, une fonction qui ne fait que décrire les tools. Le serveur Hono
-  (`apps/server`) le **monte sur `/mcp`** avec les **mêmes instances** de services que le site 3D
-  et la version curl. Un tirage fait par l'IA est donc un vrai tirage du musée.
+  `creerMachineMcp(deps)`, qui décrit les tools. Le serveur Hono (`apps/server`) le **monte sur
+  `/mcp`** (`apps/server/src/routes/mcp.routes.ts`) avec les **mêmes instances** que le site 3D
+  et la version curl : même contenu, même hasard cryptographique pour la roulette.
 - **Transport** :
-  - **Streamable HTTP** sur `https://SITE/mcp`, en ligne sur Heroku, comme le site (bonus du défi) ;
-  - **stdio** en secours pour le développement : `npm run mcp:stdio`, même `creerServeurMcp`.
+  - **Streamable HTTP sans session** sur `https://SITE/mcp`, en ligne sur Heroku comme le site
+    (bonus du défi). Un `McpServer` par requête ; l'état de Fortuna (jetons déjà joués, débit
+    de la roulette) est partagé entre les requêtes ;
+  - **stdio** pour le développement et les clients locaux : `npm run mcp:stdio`.
 - **SDK** : `@modelcontextprotocol/sdk` (TypeScript, comme le reste du projet), et zod
   (déjà utilisé) pour les schémas d'entrée et de sortie de chaque tool.
 
@@ -43,9 +45,13 @@ corrompues ; Fortuna et son quiz ; la roulette.
 > Dit si c'est RÉEL, un SOUVENIR DU FUTUR (spéculation) ou une ARCHIVE CORROMPUE (fiction). »
 
 - **Entrée** : `{ affirmation: string }`, par exemple « Trump a reçu le prix Nobel de la paix en 2046 ».
-- **Ce qu'il fait** : il cherche les œuvres proches (titre, année, auteurs, résumé), puis renvoie
-  leur **statut** (`reel`, `futur`, `corrompu`), le `pourquoi`, la source (`credit`) et
-  le lien `https://SITE/salle/<id>?oeuvre=<id>`.
+- **Ce qu'il fait** : il classe les œuvres par pertinence (titre ×3, auteurs ×2, textes ×1,
+  bonus si l'année concorde) et renvoie :
+  - `verdict` : `reel`, `futur`, `corrompu`, ou `inconnu` si rien ne correspond vraiment (le musée
+    ne conclut pas à la place de l'IA) ;
+  - `preuve` : l'œuvre, son résumé, son `pourquoi` et son lien `https://SITE/salle/<id>?oeuvre=<id>` ;
+  - `annee_contestee` si l'affirmation se trompe d'année (« Ingenuity en 2020 » → archives : 2021) ;
+  - `autres_pistes` : jusqu'à 3 œuvres qui partagent un mot de leur titre avec l'affirmation.
 - **Pourquoi c'est original** : la salle zéro contient de **fausses archives assumées**. Le tool
   apprend à l'IA à **ne pas présenter une fiction comme un fait**. Le verdict est structuré
   (`statut: "corrompu"`), pas laissé à son interprétation.
@@ -55,13 +61,16 @@ corrompues ; Fortuna et son quiz ; la roulette.
 > « Passe l'épreuve de Fortuna sur une œuvre : obtiens une question, puis réponds. Une bonne
 > réponse lance la vraie roulette du musée et ouvre une salle. »
 
-- **Étape 1** : `{ oeuvre?: string }` renvoie une question du quiz (les choix, **jamais la
-  réponse**) et un `jeton` signé (HMAC) qui identifie la question.
-- **Étape 2** : `{ jeton, reponse: "a" | "b" | "c" }` renvoie le verdict.
-  - **Juste** : la **roulette du serveur** tourne (même physique et même hasard cryptographique que
-    le site). Le tool renvoie la case, la salle tirée, son lien et la **carte** gagnée
-    (rareté, impact, audace, éco).
-  - **Fausse** : la bonne réponse et « ce qu'il fallait retenir ».
+- **Étape 1** : `{ oeuvre?: string }` (id ou titre ; vide = au hasard) renvoie une des 111
+  questions du quiz (les choix, **jamais la réponse**) et un `jeton` signé (HMAC-SHA256),
+  valable 10 minutes et une seule fois.
+- **Étape 2** : `{ jeton, reponse }` (une lettre, un numéro ou le texte du choix) renvoie le verdict.
+  - **Juste** : la **roulette du serveur** tire une case sur les 37 (même roue, même hasard
+    cryptographique que le site). Le tool renvoie la case, sa couleur, la salle tirée et son lien,
+    la **carte** gagnée (rareté, impact, audace, éco) et une œuvre à découvrir dans cette salle.
+  - **Fausse** : la bonne réponse, « ce qu'il fallait retenir » et une **nouvelle question**.
+  - Une réponse illisible, ou un lancer refusé faute de débit (30 par minute), ne consomme pas
+    le jeton.
 - **Pourquoi c'est original** : l'IA ne consulte pas le musée, elle **joue**. Elle peut le faire
   pour l'utilisateur (« fais-moi visiter au hasard ») ou contre lui (« qui de nous deux a la
   meilleure mémoire ? »). Elle ne peut pas tricher : la réponse n'est jamais dans le contexte,
@@ -74,9 +83,10 @@ corrompues ; Fortuna et son quiz ; la roulette.
 
 - **Entrée** : `{ naissance: number, interets?: ("planete" | "espace" | "mobilite" | "numerique"
 | "societe" | "loisirs")[] }`. Aucune donnée personnelle conservée : rien n'est stocké.
-- **Ce qu'il fait** : il range les œuvres du musée sur la vie du visiteur.
-  - « Vous aviez 12 ans quand l'humanité a photographié son premier trou noir (2019, RÉEL). »
-  - « Vous aurez 41 ans à l'ouverture de la première centrale à fusion (2041, SOUVENIR DU FUTUR). »
+- **Ce qu'il fait** : il range les œuvres du musée sur la vie du visiteur (né en 2007, par exemple).
+  - « 2019 · Vous aviez 12 ans : La première image d'un trou noir (2019). »
+  - « 2041 · Vous aurez 34 ans : La première centrale à fusion (2041, souvenir du futur). »
+  - Les fictions de la salle secrète n'entrent jamais dans une vie.
   - Pour chaque étape : l'âge, l'œuvre, son statut, et le **lien direct** vers sa salle
     (`https://SITE/salle/<id>?oeuvre=<id>`), pour continuer la visite en 3D ou dans curl.
   - Il termine par un **parcours de visite** : la salle qui revient le plus souvent dans sa vie.
@@ -90,14 +100,14 @@ corrompues ; Fortuna et son quiz ; la roulette.
 
 ## 3. Sécurité (bonus du défi)
 
-| Risque                                     | Parade                                                                                                                           |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Entrées malformées ou énormes              | Schémas zod stricts sur chaque tool, limites de taille (déjà en place côté API)                                                  |
-| Injection de prompt via le contenu renvoyé | Contenu des œuvres renvoyé en `structuredContent`, balisé comme données, jamais comme instructions ; descriptions de tools fixes |
-| L'IA qui modifie le site                   | Aucun tool d'écriture au catalogue : la seule action est un lancer de roulette, borné comme sur le site                          |
-| Triche ou abus de la roulette              | Réponse jamais exposée, jeton HMAC à usage unique, même limite de débit que les lancers                                          |
-| Données personnelles                       | L'année de naissance sert au calcul et n'est jamais stockée ni journalisée                                                       |
-| Fiction prise pour un fait                 | Statut `corrompu` explicite et `avertissement` dans la sortie de `verifier_un_souvenir`                                          |
+| Risque                                     | Parade                                                                                                                     |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Entrées malformées ou énormes              | Schémas zod stricts sur chaque tool (longueurs, bornes, listes fermées), corps HTTP limité à 64 Kio (413)                  |
+| Injection de prompt via le contenu renvoyé | Contenu fixe du musée, renvoyé aussi en `structuredContent` ; les `instructions` du serveur disent que ce sont des données |
+| L'IA qui modifie le site                   | Aucun tool d'écriture au catalogue : la seule action est un lancer de roulette, borné comme sur le site                    |
+| Triche ou abus de la roulette              | Réponse jamais exposée, jeton HMAC (MCP_SECRET) qui expire et ne sert qu'une fois, 30 lancers par minute                   |
+| Données personnelles                       | L'année de naissance sert au calcul et n'est jamais stockée ni journalisée                                                 |
+| Fiction prise pour un fait                 | Verdict `corrompu` ou `futur` explicite, avec une `explication` qui dit de ne pas le présenter comme un fait               |
 
 ---
 
@@ -115,47 +125,75 @@ Ce que le jury attend, et où le trouver :
 | Bonus sécurité                     | Section 3                                                                                                      |
 | Bonus drôle                        | L'IA qui passe l'examen de Fortuna ; le détecteur d'archives corrompues ; votre vie racontée par le musée      |
 
-### Arborescence prévue
+### Arborescence
 
 ```
 MCP/
-├── README.md               ← ce document (branchement, tools, sécurité, démo)
-├── package.json            ← @mas/mcp
+├── README.md                     ← ce document
+├── package.json                  ← @mas/mcp (SDK officiel @modelcontextprotocol/sdk, zod)
 └── src/
-    ├── serveur.ts          ← creerServeurMcp(services) : les 3 tools
+    ├── index.ts                  ← creerMachineMcp(deps) : un McpServer avec les 3 tools
     ├── tools/
     │   ├── verifier-un-souvenir.ts
     │   ├── affronter-fortuna.ts
     │   └── ma-vie-en-souvenirs.ts
-    ├── stdio.ts            ← entrée locale (npm run mcp:stdio)
-    └── serveur.test.ts     ← client MCP en mémoire : liste et appelle chaque tool
+    ├── jeton.ts                  ← jetons signés de Fortuna, limite de lancers
+    ├── musee.ts, contexte.ts     ← lecture du musée, liens du site, format des réponses
+    ├── stdio.ts                  ← entrée locale (npm run mcp:stdio)
+    └── mcp.test.ts               ← un vrai client MCP en mémoire appelle chaque tool
+apps/server/src/routes/
+├── mcp.routes.ts                 ← POST /mcp (HTTP « streamable »)
+└── mcp.routes.test.ts            ← JSON-RPC de bout en bout sur l'application
 ```
 
-### Brancher un client (une fois en ligne)
+### Brancher un client
 
 ```bash
-# Claude Code
+# Claude Code (site en ligne, ou http://localhost:3000/mcp avec npm run dev)
 claude mcp add --transport http machine-a-souvenirs https://SITE/mcp
 
-# Tester à la main
-npx @modelcontextprotocol/inspector   # puis URL : https://SITE/mcp
+# Inspecteur officiel
+npx @modelcontextprotocol/inspector   # transport « Streamable HTTP », URL : https://SITE/mcp
+
+# À la main, en JSON-RPC
+curl -s https://SITE/mcp \
+  -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verifier_un_souvenir","arguments":{"affirmation":"Trump a reçu le Nobel de la paix"}}}'
 ```
 
 Claude Desktop, Cursor, ChatGPT : ajouter un connecteur MCP distant avec l'URL `https://SITE/mcp`.
 Aucune authentification : tous les tools sont ouverts aux visiteurs.
 
+Client local sans HTTP (stdio), par exemple dans la configuration de Claude Desktop :
+
+```json
+{
+  "mcpServers": {
+    "machine-a-souvenirs": {
+      "command": "npm",
+      "args": ["run", "-s", "mcp:stdio", "--prefix", "/chemin/vers/machine-a-souvenirs"],
+      "env": { "PUBLIC_URL": "https://SITE" }
+    }
+  }
+}
+```
+
+Variables du serveur : `PUBLIC_URL` (adresse des liens renvoyés), `MCP_SECRET` (signe les jetons
+de Fortuna ; sans elle, un secret aléatoire est tiré à chaque démarrage).
+
 ### Démo (2 minutes, pour l'effet « waouh »)
 
 1. « Est-ce vrai que Trump a reçu le prix Nobel de la paix ? » : `verifier_un_souvenir` répond
    **ARCHIVE CORROMPUE · FICTION**, avec le lien vers la salle zéro.
-2. « Fais-moi visiter le musée, mais mérite-le » : `affronter_fortuna`. L'IA répond, la roulette
-   tourne sur le serveur et la salle s'ouvre. Le même tirage est visible avec
-   `curl SITE/salle/<id>`.
+2. « Fais-moi visiter le musée, mais mérite-le » : `affronter_fortuna` pose la question, le
+   visiteur répond, la roulette tourne sur le serveur et donne le lien de la salle tirée, à
+   ouvrir en 3D dans le navigateur ou avec `curl -sL`.
 3. « Je suis né en 2007, qu'est-ce que le musée raconte de ma vie ? » : `ma_vie_en_souvenirs`
    déroule la frise âge par âge, jusqu'aux souvenirs du futur, avec un lien par étape vers le site.
 
 ### Vérification avant rendu
 
-- `npm test` : le test MCP liste les 3 tools et appelle chacun avec un client en mémoire.
+- `npm test` : `MCP/src/mcp.test.ts` (18 tests, client MCP en mémoire) et
+  `apps/server/src/routes/mcp.routes.test.ts` (6 tests, JSON-RPC sur l'application).
 - MCP Inspector sur l'URL de production.
 - Une vraie conversation dans Claude Code ou Claude Desktop, enregistrée pour la démo.
