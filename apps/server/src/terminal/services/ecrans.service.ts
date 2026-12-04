@@ -11,6 +11,7 @@ import {
   tronquer,
 } from "@mas/core/ascii";
 import type { Contexte } from "../models/terminal.model";
+import { illustrationOeuvre } from "./illustrations";
 
 /**
  * Écrans de la version terminal. Fonctions pures : données du musée → texte de 80 colonnes.
@@ -68,18 +69,19 @@ export type Lien = [commande: Commande, description: string];
 const RETRAIT_COMMANDE = MARGE.length + 2;
 
 /**
- * Commandes à copier, alignées en colonne. Si une description ne tient pas à droite
- * de sa commande sur 80 colonnes (ou si la commande tient sur plusieurs lignes),
- * elle passe au-dessus.
+ * Commandes à copier, alignées en colonne, la description à droite. Si une seule ne tient
+ * pas ainsi sur 80 colonnes (ou tient sur plusieurs lignes), toutes les descriptions passent
+ * au-dessus de leur commande : un bloc garde une seule mise en page.
  */
 export function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
   const simples = liens.flatMap(([cmd]) => (typeof cmd === "string" ? [largeur(cmd)] : []));
   const colonne = Math.max(0, ...simples);
+  const enColonne = liens.every(
+    ([cmd, description]) =>
+      typeof cmd === "string" && largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES,
+  );
   return liens.flatMap(([cmd, description]) => {
-    if (
-      typeof cmd === "string" &&
-      largeur(MARGE) + colonne + 2 + largeur(description) <= COLONNES
-    ) {
+    if (enColonne && typeof cmd === "string") {
       return [
         `${MARGE}${completer(ctx.palette.succes(cmd), colonne)}  ${ctx.palette.attenue(description)}`,
       ];
@@ -343,15 +345,29 @@ function carteTcg(ctx: Contexte, oeuvre: Oeuvre): Ligne[] {
   ];
 }
 
+/** La carte de l'œuvre, et son illustration à droite (colonne 38). */
+function carteEtIllustration(ctx: Contexte, oeuvre: Oeuvre, couleur?: string): Ligne[] {
+  const peindre = couleur ? ctx.palette.hex(couleur) : ctx.palette.accent;
+  const dessin = illustrationOeuvre(oeuvre.id, oeuvre.artefact).map((l) =>
+    peindre(tronquer(l, COLONNES - 38)),
+  );
+  return juxtaposer([
+    { colonne: 0, lignes: carteTcg(ctx, oeuvre) },
+    { colonne: 38, lignes: dessin },
+  ]);
+}
+
 /**
  * `/salle/<id>?oeuvre=<id>` : la fiche d'une œuvre. `voisines` (les œuvres de la salle, dans
- * l'ordre de visite) donne les liens vers la précédente et la suivante.
+ * l'ordre de visite) donne les liens vers la précédente et la suivante ; `question`, le bloc
+ * « question de Fortuna » à placer sous la carte.
  */
 export function ecranOeuvre(
   ctx: Contexte,
   oeuvre: Oeuvre,
   salle: Salle | undefined,
   voisines: Oeuvre[] = [],
+  question: Ligne[] = [],
 ): string {
   const nomSalle = salle ? nomPublic(salle) : oeuvre.salle;
   const rang = voisines.findIndex((o) => o.id === oeuvre.id);
@@ -373,7 +389,8 @@ export function ecranOeuvre(
     "",
     MARGE + ctx.palette.attenue(tronquer(`Par : ${oeuvre.auteurs}`, LARGEUR_TEXTE)),
     "",
-    ...carteTcg(ctx, oeuvre),
+    ...carteEtIllustration(ctx, oeuvre, salle?.couleur),
+    ...question,
     ...etMaintenant(ctx, [
       ...(suivante ? [[cheminOeuvre(suivante), "œuvre suivante"] as Lien] : []),
       ...(precedente ? [[cheminOeuvre(precedente), "œuvre précédente"] as Lien] : []),

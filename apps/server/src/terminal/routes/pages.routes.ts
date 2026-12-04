@@ -1,5 +1,6 @@
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import type { FortunaController } from "../controllers/fortuna.controller";
 import type { PagesController } from "../controllers/pages.controller";
 import type { RouletteTerminalController } from "../controllers/roulette.controller";
 import { creerLimiteDebit } from "../../middlewares/limite-debit.middleware";
@@ -33,11 +34,14 @@ const veutLaRoulette = (c: Context<EnvTerminal>) =>
  * - GET  /?roulette[=salle]      la roulette du hall, animée (≈ 6 s) ;
  * - POST /  (pari=salle)         la roulette, tirage immédiat ;
  * - GET  /salle/<id>             une salle et ses œuvres ;
- * - GET  /salle/<id>?oeuvre=<id> la salle ouverte sur une œuvre (comme le site 3D).
+ * - GET  /salle/<id>?oeuvre=<id> la salle ouverte sur une œuvre (comme le site 3D),
+ *                                avec la question de Fortuna ;
+ * - POST /salle/<id> (oeuvre=…, reponse=b) répondre : juste, la roulette vous emmène.
  */
 export function creerRoutesPages(
   pages: PagesController,
   roulette: RouletteTerminalController,
+  fortuna: FortunaController,
   { limites, maintenant }: OptionsRoutesPages,
 ) {
   const routes = new Hono<EnvTerminal>();
@@ -63,6 +67,14 @@ export function creerRoutesPages(
     roulette.tirage,
   );
   routes.get("/salle/:id", detectionTerminal, pages.salle);
+  // Répondre à Fortuna peut lancer la roulette : même limite que les lancers.
+  routes.post(
+    "/salle/:id",
+    detectionTerminal,
+    si(enTerminal, limiteLancers),
+    si(enTerminal, limiteFormulaire),
+    fortuna.repondre,
+  );
   routes.get("/manette.sh", pages.manette);
 
   return routes;

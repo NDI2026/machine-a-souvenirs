@@ -12,6 +12,8 @@
 !package.json
 !package-lock.json
 !tsconfig.base.json
+!scripts/
+!scripts/eroom-manifest.mjs
 
 # Paquets partagés
 !packages/content/package.json
@@ -22,6 +24,11 @@
 !packages/core/tsconfig.json
 !packages/core/src/
 
+# Serveur MCP (monté sur /mcp par apps/server)
+!MCP/package.json
+!MCP/tsconfig.json
+!MCP/src/
+
 # Applications
 !apps/server/package.json
 !apps/server/tsconfig.json
@@ -31,7 +38,10 @@
 !apps/web/src/
 !apps/web/index.html
 !apps/web/salle.html
+!apps/web/hub-lite.html
+!apps/web/salle-lite.html
 !apps/web/vite.config.ts
+!apps/web/vite.lite.config.ts
 !apps/web/public/
 
 # Jamais, même à l'intérieur des dossiers autorisés

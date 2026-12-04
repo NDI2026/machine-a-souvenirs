@@ -1,6 +1,7 @@
 import type { MuseeService } from "../services/musee.service";
+import { creerFortunaController } from "./controllers/fortuna.controller";
 import { creerPagesController } from "./controllers/pages.controller";
-import { creerRouletteTerminalController } from "./controllers/roulette.controller";
+import { creerAnimateur, creerRouletteTerminalController } from "./controllers/roulette.controller";
 import { LIMITES_ROULETTE_PAR_DEFAUT, type OptionsTerminal } from "./models/terminal.model";
 import { creerRoutesPages } from "./routes/pages.routes";
 
@@ -15,8 +16,11 @@ export type { OptionsTerminal } from "./models/terminal.model";
  */
 export function creerModuleTerminal(musee: MuseeService, options: OptionsTerminal = {}) {
   const pages = creerPagesController(musee, options);
-  const roulette = creerRouletteTerminalController(musee, options);
-  const routes = creerRoutesPages(pages, roulette, {
+  // Un seul compteur d'animations pour la roulette et pour Fortuna.
+  const animateur = creerAnimateur(options);
+  const roulette = creerRouletteTerminalController(musee, options, animateur);
+  const fortuna = creerFortunaController(musee, options, animateur);
+  const routes = creerRoutesPages(pages, roulette, fortuna, {
     limites: options.limitesRoulette ?? LIMITES_ROULETTE_PAR_DEFAUT,
     maintenant: options.maintenant ?? Date.now,
   });

@@ -6,7 +6,8 @@
   "description": "Machine à Souvenirs — le musée des réussites de l'Humanité (2006 → 2046). Nuit de l'Info 2026.",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "MCP"
   ],
   "engines": {
     "node": ">=22"
@@ -18,10 +19,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p apps/server && tsc -p apps/web",
+    "typecheck": "tsc -p packages/content && tsc -p packages/core && tsc -p MCP && tsc -p apps/server && tsc -p apps/web",
     "format": "prettier --write .",
     "models:optimize": "node scripts/optimize-models.mjs",
-    "scenes:export": "node scripts/export-scenes.mjs"
+    "scenes:export": "node scripts/export-scenes.mjs",
+    "mcp:stdio": "npm run stdio -w @mas/mcp"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

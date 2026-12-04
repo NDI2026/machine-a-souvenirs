@@ -7,7 +7,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: "node",
-          include: ["packages/*/src/**/*.test.ts", "apps/*/src/**/*.test.ts"],
+          include: [
+            "packages/*/src/**/*.test.ts",
+            "apps/*/src/**/*.test.ts",
+            "MCP/src/**/*.test.ts",
+          ],
           environment: "node",
         },
       },
@@ -21,21 +25,31 @@ export default defineConfig({
           setupFiles: ["apps/web/src/test/setup.ts"],
         },
       },
+      {
+        // Scripts de build (scripts/*.mjs) : Sonar les compte comme du code source
+        extends: true,
+        test: {
+          name: "scripts",
+          include: ["scripts/**/*.test.mjs"],
+          environment: "node",
+        },
+      },
     ],
     coverage: {
       provider: "v8",
       // lcov -> coverage/lcov.info, lu par SonarCloud (défi Toyota)
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
-      include: ["packages/*/src/**", "apps/server/src/**", "apps/web/src/**/*.{ts,tsx}"],
-      // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
-      exclude: [
-        "**/*.test.{ts,tsx}",
-        "apps/web/src/test/**",
-        "apps/server/src/index.ts",
-        "apps/web/src/main-*.tsx",
-        "apps/web/src/theme/**",
+      include: [
+        "packages/*/src/**",
+        "MCP/src/**",
+        "apps/server/src/**",
+        "apps/web/src/**/*.{ts,tsx}",
+        "apps/web/vite*.config.ts",
+        "scripts/*.mjs",
       ],
+      // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
+      exclude: ["**/*.test.{ts,tsx,mjs}", "apps/web/src/test/**", "apps/web/src/theme/**"],
     },
   },
 });

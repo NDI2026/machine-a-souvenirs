@@ -1,7 +1,9 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
+import { creerMachineMcp } from "@mas/mcp";
 import { creerCatalogueController } from "./controllers/catalogue.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
@@ -9,10 +11,12 @@ import { creerSallesController } from "./controllers/salles.controller";
 import { creerSessionController } from "./controllers/session.controller";
 import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
+import { creerRoutesMcp } from "./routes/mcp.routes";
 import { museeService } from "./services/musee.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
+import { ajouterPagesEroom } from "./eroom/pages";
 import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
@@ -35,6 +39,7 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     maintenant: Date.now,
     urlPublique: process.env.PUBLIC_URL,
     jetonAdmin: process.env.ADMIN_TOKEN,
+    secretMcp: process.env.MCP_SECRET?.trim() || randomBytes(32).toString("hex"),
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
   };
@@ -51,7 +56,16 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     ...(config.dormir ? { dormir: config.dormir } : {}),
   });
 
+  // Serveur MCP (défi « IA qu'à demander ») : les assistants IA lisent le même musée.
+  const mcp = creerMachineMcp({
+    musee: museeService,
+    rng: config.rng,
+    secret: config.secretMcp ?? randomBytes(32).toString("hex"),
+    maintenant: config.maintenant,
+  });
+
   const app = new Hono();
+  app.route("/", creerRoutesMcp(mcp, { urlPublique: config.urlPublique }));
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.
   app.route("/", terminal.routes);
   app.route(
@@ -72,6 +86,10 @@ export function creerApp(deps: Partial<Dependances> = {}) {
       },
     ),
   );
+  if (process.env.NODE_ENV === "production") {
+    const dist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+    ajouterPagesEroom(app, sessions, museeService, dist);
+  }
   app.notFound(terminal.introuvable);
   // Filet de sécurité : une exception ne fait jamais tomber le serveur ni ne fuit de pile d'appels.
   app.onError((err, c) => {

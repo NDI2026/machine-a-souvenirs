@@ -30,6 +30,8 @@ describe("repères des maquettes", () => {
     expect(pointPorte("mobilite")).toEqual([10, 0, 0]);
     // la porte zéro est au fond de la rotonde (+Y Blender = -Z three)
     expect(pointPorte("zero", 10, 2)).toEqual([0, 2, -10]);
+    // une salle sans porte connue est placée dans l'axe 0°, sans planter
+    expect(pointPorte("atlantide")).toEqual([10, 0, 0]);
     expect(pointPorte("loisirs")).toEqual([-10, 0, 0]);
   });
 
