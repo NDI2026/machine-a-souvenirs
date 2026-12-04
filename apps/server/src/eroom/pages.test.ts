@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { Hono } from "hono";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SEUIL_EROOM_OCTETS } from "@mas/core";
 import { LIMITES_PAR_DEFAUT } from "../models";
 import { creerSessionService } from "../services/session.service";
-import { museeService } from "../services/musee.service";
+import { museeService, type MuseeService } from "../services/musee.service";
 import { ajouterPagesEroom } from "./pages";
 
 describe("pages EROOM", () => {
@@ -68,8 +68,7 @@ describe("pages EROOM", () => {
             ? gunzipSync(buffer).toString("utf8")
             : buffer.toString("utf8");
         expect(html).toContain(`data-eroom-palier="${palier}"`);
-        const poidsCourant =
-          palier === "T1" ? 30_000 : buffer.byteLength;
+        const poidsCourant = palier === "T1" ? 30_000 : buffer.byteLength;
         expect(poidsCourant).toBeLessThanOrEqual(
           Math.max((2 / 3) * poidsPrecedent, SEUIL_EROOM_OCTETS),
         );
@@ -91,5 +90,64 @@ describe("pages EROOM", () => {
     } finally {
       rmSync(dossier, { recursive: true, force: true });
     }
+  });
+
+  describe("pages en erreur", () => {
+    /** Monte les pages EROOM sur un dossier de build minimal, avec ce manifeste et ce musée. */
+    function monter(manifeste: unknown, musee: MuseeService = museeService) {
+      const dossier = mkdtempSync(join(tmpdir(), "eroom-erreurs-"));
+      writeFileSync(join(dossier, "eroom-manifest.json"), JSON.stringify(manifeste));
+      for (const fichier of ["index.html", "hub-lite.html", "salle.html", "salle-lite.html"]) {
+        writeFileSync(join(dossier, fichier), "<!doctype html><html><body></body></html>");
+      }
+      const sessions = creerSessionService({
+        sessions: new Map(),
+        genererId: () => "eroom-erreur",
+        maintenant: Date.now,
+        limites: { ...LIMITES_PAR_DEFAUT },
+      });
+      const app = new Hono();
+      ajouterPagesEroom(app, sessions, musee, dossier);
+      rmSync(dossier, { recursive: true, force: true }); // tout est lu au montage
+      return app;
+    }
+
+    it("répond 404 pour une salle inconnue", async () => {
+      const app = monter({ hub: { T0: 1, T1: 1 }, salle: {} });
+
+      const reponse = await app.request("/salle/atlantide");
+
+      expect(reponse.status).toBe(404);
+    });
+
+    it("refuse de servir une salle absente du manifeste de build", async () => {
+      const app = monter({ hub: { T0: 1, T1: 1 }, salle: {} });
+
+      const reponse = await app.request("/salle/espace");
+
+      expect(reponse.status).toBe(500);
+      expect(await reponse.text()).toBe("Manifeste EROOM manquant pour cette page.");
+    });
+
+    it("refuse une salle dont même la version ASCII dépasserait le seuil", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      // un texte qui ne se compresse pas : chaque ligne est différente
+      const pave = Array.from(
+        { length: 4000 },
+        (_, i) => `${i * 7919} ${(i * 104_729).toString(36)}`,
+      ).join(" ");
+      const lourd: MuseeService = {
+        ...museeService,
+        oeuvresDeSalle: (id) =>
+          museeService.oeuvresDeSalle(id).map((oeuvre) => ({ ...oeuvre, description: pave })),
+      };
+      const app = monter({ hub: { T0: 1, T1: 1 }, salle: { espace: { T0: 1, T1: 1 } } }, lourd);
+
+      const reponse = await app.request("/salle/espace");
+
+      expect(reponse.status).toBe(500);
+      expect(await reponse.text()).toBe("La page ASCII dépasse le seuil EROOM configuré.");
+      expect(console.error).toHaveBeenCalledWith(expect.stringContaining("T8 dépasse le seuil"));
+    });
   });
 });

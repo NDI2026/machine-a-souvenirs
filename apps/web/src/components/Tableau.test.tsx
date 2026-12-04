@@ -83,6 +83,23 @@ describe("Tableau", () => {
     expect(toile.map).toBe(chargeur.textures[0]);
   });
 
+  it("accroche aussi une image servie sans type, au format 4/3 si ses dimensions sont inconnues", async () => {
+    vi.mocked(TextureLoader.prototype.load).mockImplementation((url, surCharge) => {
+      const t = new Texture<HTMLImageElement>();
+      chargeur.textures.push(t);
+      chargeur.urls.push(url);
+      surCharge?.(t);
+      return t;
+    });
+
+    await afficher(Promise.resolve(new Response(null, { status: 200 })));
+
+    const toile = cadre()!.children.at(-1) as Mesh;
+    toile.geometry.computeBoundingBox();
+    const taille = toile.geometry.boundingBox!.max.clone().sub(toile.geometry.boundingBox!.min);
+    expect(taille.x / taille.y).toBeCloseTo(4 / 3);
+  });
+
   it("se tourne vers le couloir sur le mur de droite", async () => {
     await afficher(reponseHead(200, "image/png"), 1);
 
