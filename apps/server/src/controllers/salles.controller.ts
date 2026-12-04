@@ -11,7 +11,10 @@ export function creerSallesController(musee: MuseeService) {
     detail: (c: Context) => {
       const salle = musee.trouverSalle(String(c.req.param("id")));
       if (!salle) return c.json({ erreur: "Salle introuvable" }, 404);
-      return c.json({ ...salle, oeuvres: musee.oeuvresDeSalle(salle.id).map(versPublique) });
+      return c.json({
+        ...salle,
+        oeuvres: musee.oeuvresDeSalle(salle.id).map((oeuvre) => versPublique(oeuvre)),
+      });
     },
   };
 }
