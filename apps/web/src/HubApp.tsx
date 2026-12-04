@@ -5,18 +5,30 @@ import { api } from "./api";
 import { Intro } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
-import { pseudoAssaini, pseudoValide, urlSalle } from "./logic/navigation";
+import { urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
 import { HubCanvas, type Lancer } from "./scenes/Hub";
 
-const CLE_PSEUDO = "mas:pseudo";
+/** Marqueur de session : l'écran d'arrivée a déjà été passé (valeur constante, aucune donnée du visiteur). */
+const CLE_ENTREE = "mas:entree";
 /** Temps laissé pour admirer la porte désignée avant d'y entrer. */
 const DELAI_AVANT_SALLE_MS = 3200;
 
-/** Pseudo mémorisé pour la session, ignoré s'il a été modifié à la main. */
-function pseudoMemorise(): string | null {
-  const stocke = sessionStorage.getItem(CLE_PSEUDO);
-  return stocke !== null && pseudoValide(stocke) ? stocke : null;
+function dejaEntre(): boolean {
+  try {
+    return sessionStorage.getItem(CLE_ENTREE) === "1";
+  } catch {
+    // Stockage bloqué par le navigateur : on remontre simplement l'écran d'arrivée.
+    return false;
+  }
+}
+
+function memoriserEntree(): void {
+  try {
+    sessionStorage.setItem(CLE_ENTREE, "1");
+  } catch {
+    // Stockage bloqué : la visite continue, l'intro reviendra au prochain chargement.
+  }
 }
 
 /** Aléa d'animation (n'influence pas le résultat, tiré par le serveur). */
@@ -37,10 +49,8 @@ interface Props {
 /** La rotonde : la roue, les portes et l'écran d'arrivée (la scène 3D vit dans HubCanvas). */
 export function HubApp({ naviguer = allerA }: Readonly<Props>) {
   // ?intro=non permet d'arriver directement dans la rotonde (liens directs, démo)
-  const [pseudo, setPseudo] = useState<string | null>(
-    () =>
-      pseudoMemorise() ??
-      (new URLSearchParams(window.location.search).get("intro") === "non" ? "Visiteur" : null),
+  const [entre, setEntre] = useState(
+    () => dejaEntre() || new URLSearchParams(window.location.search).get("intro") === "non",
   );
   const [salles, setSalles] = useState<Salle[]>([]);
   const [lancer, setLancer] = useState<Lancer | null>(null);
@@ -134,7 +144,6 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
           <Logo />
           <span className="marque__nom">Machine à Souvenirs</span>
         </span>
-        {pseudo && <span className="barre__pseudo">Visiteur · {pseudo}</span>}
       </header>
 
       <main className="hub-ui">
@@ -195,12 +204,11 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
         </nav>
       </main>
 
-      {!pseudo && (
+      {!entre && (
         <Intro
-          onEntrer={(p) => {
-            const propre = pseudoAssaini(p);
-            if (propre !== null) sessionStorage.setItem(CLE_PSEUDO, propre);
-            setPseudo(p);
+          onEntrer={() => {
+            memoriserEntree();
+            setEntre(true);
           }}
         />
       )}

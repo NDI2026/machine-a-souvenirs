@@ -46,29 +46,32 @@ describe("API contenu", () => {
 });
 
 describe("API session", () => {
-  it("crée une session avec pseudo et la relit via le cookie", async () => {
+  it("crée une session anonyme et la relit via le cookie", async () => {
     const sessions = new Map<string, Session>();
     const app = creerApp({ sessions, genererId: () => "abc", maintenant: () => 1 });
 
-    const res = await app.request("/api/session", json({ pseudo: "  Clem  " }));
+    const res = await app.request("/api/session", { method: "POST" });
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ pseudo: "Clem" });
+    expect(await res.json()).toEqual({ active: true });
     expect(res.headers.get("set-cookie")).toMatch(/sid=abc/);
-    expect(sessions.get("abc")).toEqual({ id: "abc", pseudo: "Clem", creeeLe: 1 });
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
 
     const me = await app.request("/api/me", { headers: { cookie: "sid=abc" } });
-    expect(await me.json()).toEqual({ pseudo: "Clem" });
+    expect(await me.json()).toEqual({ active: true });
   });
 
-  it("donne un pseudo par défaut sans corps", async () => {
-    const res = await creerApp().request("/api/session", { method: "POST" });
-    expect((await lire(res)).pseudo).toBe("Visiteur anonyme");
+  it("ne garde rien de ce que le client envoie (plus de pseudo)", async () => {
+    const sessions = new Map<string, Session>();
+    const app = creerApp({ sessions, genererId: () => "abc", maintenant: () => 1 });
+
+    const res = await app.request("/api/session", json({ pseudo: "<script>" }));
+    expect(res.status).toBe(201);
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
   });
 
-  it("refuse un pseudo invalide ou un JSON cassé", async () => {
-    const app = creerApp();
-    expect((await app.request("/api/session", json({ pseudo: "<script>" }))).status).toBe(400);
-    expect((await app.request("/api/session", { method: "POST", body: "{oups" })).status).toBe(400);
+  it("refuse un JSON cassé", async () => {
+    const res = await creerApp().request("/api/session", { method: "POST", body: "{oups" });
+    expect(res.status).toBe(400);
   });
 
   it("répond 401 sans session", async () => {

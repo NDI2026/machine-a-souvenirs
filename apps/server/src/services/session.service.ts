@@ -1,8 +1,8 @@
 import type { Dependances } from "../models/dependances.model";
-import { DUREE_SESSION_SECONDES, PSEUDO_PAR_DEFAUT, type Session } from "../models/session.model";
+import { DUREE_SESSION_SECONDES, type Session } from "../models/session.model";
 
 export interface SessionService {
-  creer(pseudo?: string): Session;
+  creer(): Session;
   lire(id: string | undefined): Session | undefined;
 }
 
@@ -30,11 +30,10 @@ export function creerSessionService({
   };
 
   return {
-    creer(pseudo) {
+    creer() {
       if (sessions.size >= limites.sessionsMax) faireDeLaPlace();
       const session: Session = {
         id: genererId(),
-        pseudo: pseudo ?? PSEUDO_PAR_DEFAUT,
         creeeLe: maintenant(),
       };
       sessions.set(session.id, session);

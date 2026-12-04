@@ -22,7 +22,7 @@ const post = (body: unknown): RequestInit => ({
 export const api = {
   salles: () => requete<Salle[]>("/api/salles"),
   salle: (id: string) => requete<SalleDetaillee>(`/api/salles/${encodeURIComponent(id)}`),
-  session: (pseudo?: string) => requete<{ pseudo: string }>("/api/session", post({ pseudo })),
-  moi: () => requete<{ pseudo: string }>("/api/me"),
+  session: () => requete<{ active: boolean }>("/api/session", post({})),
+  moi: () => requete<{ active: boolean }>("/api/me"),
   roulette: () => requete<ResultatRoulette>("/api/roulette", post({})),
 };

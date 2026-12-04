@@ -1,43 +1,34 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "../api";
-import { pseudoValide } from "../logic/navigation";
 
 interface Props {
-  onEntrer: (pseudo: string) => void;
+  onEntrer: () => void;
 }
 
-/** Écran d'arrivée : le retour de 2046. */
-export function Intro({ onEntrer }: Props) {
-  const [pseudo, setPseudo] = useState("");
+/** Écran d'arrivée : le retour de 2046. La visite est anonyme, rien n'est demandé au visiteur. */
+export function Intro({ onEntrer }: Readonly<Props>) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
-  const champ = useRef<HTMLInputElement>(null);
+  const bouton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => champ.current?.focus(), []);
+  useEffect(() => bouton.current?.focus(), []);
 
-  async function entrer(avecPseudo: boolean) {
-    if (avecPseudo && pseudo.trim() && !pseudoValide(pseudo)) {
-      setErreur("Lettres, chiffres, espaces, _ et - uniquement (24 caractères max).");
-      return;
-    }
+  async function entrer(e: FormEvent) {
+    e.preventDefault();
+    setErreur(null);
     setEnvoi(true);
     try {
-      const session = await api.session(avecPseudo && pseudo.trim() ? pseudo.trim() : undefined);
-      onEntrer(session.pseudo);
+      await api.session();
+      onEntrer();
     } catch {
       setErreur("La machine ne répond pas… réessayez dans un instant.");
       setEnvoi(false);
     }
   }
 
-  function soumettre(e: FormEvent) {
-    e.preventDefault();
-    void entrer(true);
-  }
-
   return (
     <div className="intro" role="dialog" aria-modal="true" aria-labelledby="intro-titre">
-      <form className="intro__boite" onSubmit={soumettre}>
+      <form className="intro__boite" onSubmit={(e) => void entrer(e)}>
         <h1 id="intro-titre" className="intro__titre">
           Machine à Souvenirs
         </h1>
@@ -47,35 +38,13 @@ export function Intro({ onEntrer }: Props) {
           <br />
           Faites vos jeux : la roulette choisira votre prochaine salle.
         </p>
-        <label>
-          Votre pseudo (facultatif)
-          <input
-            ref={champ}
-            value={pseudo}
-            maxLength={24}
-            onChange={(e) => {
-              setPseudo(e.target.value);
-              setErreur(null);
-            }}
-            aria-invalid={erreur ? true : undefined}
-            aria-describedby={erreur ? "intro-erreur" : undefined}
-          />
-        </label>
         {erreur && (
           <p id="intro-erreur" role="alert">
             {erreur}
           </p>
         )}
-        <button className="btn btn--principal" type="submit" disabled={envoi}>
+        <button ref={bouton} className="btn btn--principal" type="submit" disabled={envoi}>
           Entrer dans la machine
-        </button>
-        <button
-          className="lien-discret"
-          type="button"
-          disabled={envoi}
-          onClick={() => void entrer(false)}
-        >
-          Passer l'intro
         </button>
       </form>
     </div>

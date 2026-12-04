@@ -7,92 +7,66 @@ import { Intro } from "./Intro";
 function afficher() {
   const onEntrer = vi.fn();
   render(<Intro onEntrer={onEntrer} />);
-  return { onEntrer, champ: screen.getByRole("textbox", { name: /Votre pseudo/ }) };
+  return { onEntrer };
 }
 
 const boutonEntrer = () =>
   screen.getByRole<HTMLButtonElement>("button", { name: "Entrer dans la machine" });
-const boutonPasser = () =>
-  screen.getByRole<HTMLButtonElement>("button", { name: "Passer l'intro" });
 
 describe("Intro", () => {
-  it("donne le focus au champ pseudo à l'ouverture", () => {
-    const { champ } = afficher();
+  it("donne le focus au bouton d'entrée à l'ouverture", () => {
+    afficher();
 
-    expect(document.activeElement).toBe(champ);
+    expect(document.activeElement).toBe(boutonEntrer());
     expect(screen.getByRole("dialog", { name: "Machine à Souvenirs" })).toBeTruthy();
   });
 
-  it("ouvre la session avec le pseudo saisi, sans espaces superflus", async () => {
-    const session = vi.spyOn(api, "session").mockResolvedValue({ pseudo: "Ada" });
-    const { onEntrer, champ } = afficher();
+  it("ne demande aucune information au visiteur", () => {
+    afficher();
 
-    await userEvent.type(champ, "  Ada  ");
-    await userEvent.click(boutonEntrer());
-
-    expect(session).toHaveBeenCalledWith("Ada");
-    expect(onEntrer).toHaveBeenCalledWith("Ada");
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("laisse le serveur choisir un pseudo si le champ est vide", async () => {
-    const session = vi.spyOn(api, "session").mockResolvedValue({ pseudo: "Visiteur 42" });
+  it("ouvre une session anonyme puis fait entrer le visiteur", async () => {
+    const session = vi.spyOn(api, "session").mockResolvedValue({ active: true });
     const { onEntrer } = afficher();
 
     await userEvent.click(boutonEntrer());
 
-    expect(session).toHaveBeenCalledWith(undefined);
-    expect(onEntrer).toHaveBeenCalledWith("Visiteur 42");
+    expect(session).toHaveBeenCalledWith();
+    expect(onEntrer).toHaveBeenCalledOnce();
   });
 
-  it("ignore le pseudo saisi quand on passe l'intro", async () => {
-    const session = vi.spyOn(api, "session").mockResolvedValue({ pseudo: "Visiteur 7" });
-    const { onEntrer, champ } = afficher();
-
-    await userEvent.type(champ, "Ada");
-    await userEvent.click(boutonPasser());
-
-    expect(session).toHaveBeenCalledWith(undefined);
-    expect(onEntrer).toHaveBeenCalledWith("Visiteur 7");
-  });
-
-  it("refuse un pseudo invalide, puis efface l'erreur à la saisie suivante", async () => {
-    const session = vi.spyOn(api, "session");
-    const { onEntrer, champ } = afficher();
-
-    await userEvent.type(champ, "<script>");
-    await userEvent.click(boutonEntrer());
-
-    expect(screen.getByRole("alert").textContent).toMatch(/Lettres, chiffres/);
-    expect(champ.getAttribute("aria-invalid")).toBe("true");
-    expect(champ.getAttribute("aria-describedby")).toBe("intro-erreur");
-    expect(session).not.toHaveBeenCalled();
-    expect(onEntrer).not.toHaveBeenCalled();
-
-    await userEvent.type(champ, "x");
-
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(champ.getAttribute("aria-invalid")).toBeNull();
-  });
-
-  it("signale une machine injoignable et réactive les boutons", async () => {
+  it("signale une machine injoignable et réactive le bouton", async () => {
     vi.spyOn(api, "session").mockRejectedValue(new Error("hors ligne"));
     const { onEntrer } = afficher();
 
-    await userEvent.click(boutonPasser());
+    await userEvent.click(boutonEntrer());
 
     expect((await screen.findByRole("alert")).textContent).toMatch(/ne répond pas/);
     expect(boutonEntrer().disabled).toBe(false);
-    expect(boutonPasser().disabled).toBe(false);
     expect(onEntrer).not.toHaveBeenCalled();
   });
 
-  it("désactive les boutons pendant l'envoi", async () => {
+  it("efface l'erreur précédente à la tentative suivante", async () => {
+    const session = vi.spyOn(api, "session").mockRejectedValueOnce(new Error("hors ligne"));
+    session.mockResolvedValueOnce({ active: true });
+    const { onEntrer } = afficher();
+
+    await userEvent.click(boutonEntrer());
+    await screen.findByRole("alert");
+    await userEvent.click(boutonEntrer());
+
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onEntrer).toHaveBeenCalledOnce();
+  });
+
+  it("désactive le bouton pendant l'envoi", async () => {
     vi.spyOn(api, "session").mockReturnValue(new Promise(() => undefined));
     afficher();
 
     await userEvent.click(boutonEntrer());
 
     expect(boutonEntrer().disabled).toBe(true);
-    expect(boutonPasser().disabled).toBe(true);
   });
 });
