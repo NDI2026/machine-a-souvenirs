@@ -56,4 +56,54 @@ describe("mesurerPage", () => {
       "/api/eroom",
     ]);
   });
+
+  it("se rabat sur la taille transférée puis décodée, et ignore ce qui ne pèse rien", () => {
+    const ressources = [
+      {
+        name: "/a.js",
+        encodedBodySize: 0,
+        transferSize: 0,
+        decodedBodySize: 70,
+        initiatorType: "",
+        entryType: "resource",
+      },
+      {
+        name: "/vide.css",
+        encodedBodySize: 0,
+        transferSize: 0,
+        decodedBodySize: 0,
+        initiatorType: "link",
+        entryType: "resource",
+      },
+      { name: "/marque", encodedBodySize: 5, entryType: "mark" },
+    ] as unknown as PerformanceResourceTiming[];
+    vi.stubGlobal("window", {
+      location: { href: "https://museum.test/", pathname: "/" },
+    });
+    vi.stubGlobal("performance", {
+      getEntriesByType: (type: string) => (type === "navigation" ? [] : ressources),
+    });
+
+    const mesure = mesurerPage();
+
+    expect(mesure).toEqual({
+      octets: 70,
+      ressources: [{ nom: "/a.js", octets: 70, type: "ressource" }],
+    });
+  });
+
+  it.each([
+    ["transférée", { encodedBodySize: 0, transferSize: 300 }, 300],
+    ["décodée", { encodedBodySize: 0, transferSize: 0, decodedBodySize: 900 }, 900],
+    ["inconnue", { encodedBodySize: 0, transferSize: 0, decodedBodySize: 0 }, 0],
+  ])("compte le document par sa taille %s", (_cas, navigation, attendu) => {
+    vi.stubGlobal("window", {
+      location: { href: "https://museum.test/", pathname: "/" },
+    });
+    vi.stubGlobal("performance", {
+      getEntriesByType: (type: string) => (type === "navigation" ? [navigation] : []),
+    });
+
+    expect(mesurerPage().octets).toBe(attendu);
+  });
 });
