@@ -111,6 +111,7 @@ describe("lecture du fichier de l'équipe", () => {
   });
 
   it("coupe un résumé trop long sur un mot entier", () => {
+    expect(resumeDe(`${"a".repeat(300)}.`)).toBe(`${"a".repeat(279)}…`);
     const resume = resumeDe(`${"mot ".repeat(120)}fin.`);
     expect(resume.length).toBeLessThanOrEqual(280);
     expect(resume.endsWith("mot…")).toBe(true);

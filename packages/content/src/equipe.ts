@@ -18,7 +18,10 @@ export function idSalle(nom: string): SalleId | null {
 export function resumeDe(description: string): string {
   const phrase = /^.+?[.!?…](?=\s|$)/.exec(description)?.[0] ?? description;
   if (phrase.length <= 280) return phrase;
-  return `${phrase.slice(0, 279).replace(/\s+\S*$/, "")}…`;
+  // coupe au dernier espace, pour ne pas laisser de mot tronqué
+  const coupe = phrase.slice(0, 279);
+  const espace = coupe.lastIndexOf(" ");
+  return `${(espace > 0 ? coupe.slice(0, espace) : coupe).trimEnd()}…`;
 }
 
 const CARTE_PAR_DEFAUT: Oeuvre["carte"] = { rarete: "rare", impact: 5, audace: 5, eco: 5 };
