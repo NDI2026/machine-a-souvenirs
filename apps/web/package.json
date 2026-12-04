@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --config vite.lite.config.ts && node ../../scripts/eroom-manifest.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -26,7 +26,7 @@ ETAT_TTY=
 
 restaurer() {
   printf '%s[0m%s[?25h%s[?1049l' "$ESC" "$ESC" "$ESC"
-  if [ -n "$ETAT_TTY" ]; then stty "$ETAT_TTY"; fi
+  if [[ -n "$ETAT_TTY" ]]; then stty "$ETAT_TTY"; fi
 }
 
 # Garde une adresse du musée, les mêmes que celles du site, et rien d'autre.
@@ -73,9 +73,9 @@ FIN
     lien_valide "$lien" || continue
     deja=0
     for vu in "${LIENS[@]}"; do
-      if [ "$vu" = "$lien" ]; then deja=1; fi
+      if [[ "$vu" = "$lien" ]]; then deja=1; fi
     done
-    if [ "$deja" = 0 ]; then LIENS[${#LIENS[@]}]=$lien; fi
+    if [[ "$deja" = 0 ]]; then LIENS[${#LIENS[@]}]=$lien; fi
   done <<FIN
 $(commandes "$texte")
 FIN
@@ -101,7 +101,7 @@ dessiner() {
   zone=$((hauteur - 2))
   printf '%s[H%s[2J' "$ESC" "$ESC"
   i=$DECALAGE
-  while [ "$i" -lt $((DECALAGE + zone)) ] && [ "$i" -lt ${#LIGNES[@]} ]; do
+  while [[ "$i" -lt $((DECALAGE + zone)) ]] && [[ "$i" -lt ${#LIGNES[@]} ]]; do
     printf '%s\n' "${LIGNES[$i]}"
     i=$((i + 1))
   done
@@ -122,23 +122,23 @@ manette() {
   while :; do
     dessiner
     IFS= read -rsn1 touche || break
-    if [ "$touche" = "$ESC" ]; then
+    if [[ "$touche" = "$ESC" ]]; then
       IFS= read -rsn2 -t 1 suite
       touche=$ESC$suite
     fi
     case "$touche" in
       "$ESC[A" | "${ESC}OA" | k)
-        if [ "$DECALAGE" -gt 0 ]; then DECALAGE=$((DECALAGE - 1)); fi ;;
+        if [[ "$DECALAGE" -gt 0 ]]; then DECALAGE=$((DECALAGE - 1)); fi ;;
       "$ESC[B" | "${ESC}OB" | j | ' ')
-        if [ "$DECALAGE" -lt $((${#LIGNES[@]} - 1)) ]; then
+        if [[ "$DECALAGE" -lt $((${#LIGNES[@]} - 1)) ]]; then
           DECALAGE=$((DECALAGE + 1))
         fi ;;
       "$ESC[C" | "${ESC}OC" | l)
-        if [ ${#LIENS[@]} -gt 0 ]; then
+        if [[ ${#LIENS[@]} -gt 0 ]]; then
           CHOIX=$(((CHOIX + 1) % ${#LIENS[@]}))
         fi ;;
       "$ESC[D" | "${ESC}OD" | h)
-        if [ ${#LIENS[@]} -gt 0 ]; then
+        if [[ ${#LIENS[@]} -gt 0 ]]; then
           CHOIX=$(((CHOIX + ${#LIENS[@]} - 1) % ${#LIENS[@]}))
         fi ;;
       '')
@@ -150,7 +150,7 @@ manette() {
             charger "${LIENS[$CHOIX]}" ;;
         esac ;;
       b | B)
-        if [ ${#HISTORIQUE[@]} -gt 0 ]; then
+        if [[ ${#HISTORIQUE[@]} -gt 0 ]]; then
           dernier=$((${#HISTORIQUE[@]} - 1))
           charger "${HISTORIQUE[$dernier]}"
           unset "HISTORIQUE[$dernier]"

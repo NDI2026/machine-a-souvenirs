@@ -22,7 +22,11 @@ describe("service de sessions", () => {
     const { svc, sessions, horloge } = service();
     const s = svc.creer();
     horloge.t = JOUR_MS - 1;
-    expect(svc.lire(s.id)).toEqual({ id: "s0", creeeLe: 0 });
+    expect(svc.lire(s.id)).toEqual({
+      id: "s0",
+      creeeLe: 0,
+      eroom: { dernierPoids: null, dernierPalier: null, poidsTotal: 0, pages: 0 },
+    });
     horloge.t = JOUR_MS;
     expect(svc.lire(s.id)).toBeUndefined();
     expect(sessions.size).toBe(0);
@@ -50,5 +54,31 @@ describe("service de sessions", () => {
 
   it("renvoie undefined sans identifiant", () => {
     expect(service().svc.lire(undefined)).toBeUndefined();
+  });
+
+  it("cumule les mesures EROOM et conserve le poids de la dernière page", () => {
+    const { svc } = service();
+    const session = svc.creer();
+    expect(svc.lireEroom(session.id)).toEqual({
+      dernierPoids: null,
+      dernierPalier: null,
+      poidsTotal: 0,
+      pages: 0,
+    });
+    expect(svc.definirPalierEroom(session.id, "T2")?.dernierPalier).toBe("T2");
+    expect(svc.mesurerEroom(session.id, 12_000)).toEqual({
+      dernierPoids: 12_000,
+      dernierPalier: "T2",
+      poidsTotal: 12_000,
+      pages: 1,
+    });
+    expect(svc.mesurerEroom(session.id, 8_000)).toEqual({
+      dernierPoids: 8_000,
+      dernierPalier: "T2",
+      poidsTotal: 20_000,
+      pages: 2,
+    });
+    expect(svc.mesurerEroom(undefined, 1_000)).toBeUndefined();
+    expect(svc.definirPalierEroom(undefined, "T3")).toBeUndefined();
   });
 });

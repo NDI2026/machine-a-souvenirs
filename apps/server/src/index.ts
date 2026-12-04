@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { relative } from "node:path";
 import { serve } from "@hono/node-server";
@@ -12,9 +11,7 @@ if (process.env.NODE_ENV === "production") {
   // Build du front (npm run build) servi par le même serveur.
   const dist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
   const racine = relative(process.cwd(), dist) || ".";
-  const pageSalle = await readFile(`${dist}salle.html`, "utf8");
 
-  app.get("/salle/:id", (c) => c.html(pageSalle));
   app.use("/*", serveStatic({ root: racine }));
 }
 

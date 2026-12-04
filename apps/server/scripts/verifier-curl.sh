@@ -38,7 +38,7 @@ verifier() {
   local seuil=${3:-$SEUIL}
   local reponse corps meta code temps type ligne large max=0 raisons= nom=$1
   local poster=
-  if [ -n "${4:-}" ]; then
+  if [[ -n "${4:-}" ]]; then
     poster="-d $4"
     nom="POST $1 ($4)"
   fi
@@ -54,21 +54,21 @@ verifier() {
   temps=${temps%% *}
   type=${meta#* * }
 
-  [ "$code" = "$2" ] || raisons="$raisons HTTP $code (attendu $2)"
+  [[ "$code" = "$2" ]] || raisons="$raisons HTTP $code (attendu $2)"
   case "$type" in text/plain*) ;; *) raisons="$raisons type « $type »" ;; esac
   awk -v t="$temps" -v s="$seuil" 'BEGIN { exit !(t < s) }' ||
     raisons="$raisons ${temps} s ≥ ${seuil} s"
 
   while IFS= read -r ligne; do
     large=${#ligne}
-    [ "$large" -gt "$max" ] && max=$large
+    [[ "$large" -gt "$max" ]] && max=$large
   done <<FIN
 $(printf '%s\n' "$corps" | sed "s/$ESC\[[0-9;?]*[A-Za-z]//g")
 FIN
-  [ "$max" -le "$COLONNES" ] || raisons="$raisons ligne de $max colonnes"
+  [[ "$max" -le "$COLONNES" ]] || raisons="$raisons ligne de $max colonnes"
 
   TOTAL=$((TOTAL + 1))
-  if [ -z "$raisons" ]; then
+  if [[ -z "$raisons" ]]; then
     printf 'OK    %6s s  %3s col  %s\n' "$temps" "$max" "$nom"
   else
     ECHECS=$((ECHECS + 1))
@@ -94,7 +94,7 @@ echo "Site : $SITE · seuil : $SEUIL s · $(curl --version | head -n 1)"
 echo
 
 accueil=$(curl -sL --max-time 10 "$SITE/?nocolor")
-if [ -z "$accueil" ]; then
+if [[ -z "$accueil" ]]; then
   echo "ÉCHEC : l'accueil ne répond pas (réseau, DNS ou anti-bot ?)" >&2
   exit 1
 fi
@@ -121,4 +121,4 @@ verifier "/salle/espace?oeuvre=inconnue" 404
 
 echo
 echo "$((TOTAL - ECHECS)) / $TOTAL routes conformes."
-[ "$ECHECS" -eq 0 ]
+[[ "$ECHECS" -eq 0 ]]
