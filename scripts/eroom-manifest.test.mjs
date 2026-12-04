@@ -76,7 +76,9 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("eroom-manifest", () => {
-  it("pèse la rotonde : HTML, JS, CSS, polices, modèle 3D et données de l'API, compressés", async () => {
+  // Les polices ne sont pas dans ce plancher : le navigateur ne charge que les variantes
+  // utiles (woff2, unicode-range), et sa mesure les compte. Les compter toutes gonflerait T0.
+  it("pèse la rotonde : HTML, JS, CSS, modèle 3D et données de l'API, compressés, sans les polices", async () => {
     buildComplet();
 
     const manifeste = await generer();
@@ -91,7 +93,6 @@ describe("eroom-manifest", () => {
       "assets/hub.js",
       "assets/site.css",
       "assets/three.js",
-      "assets/police.woff2",
       "index.html",
       "favicon.svg",
       "scenes/hub.glb",

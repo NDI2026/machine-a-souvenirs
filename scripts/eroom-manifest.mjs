@@ -59,12 +59,17 @@ function fichierGzipOctets(fichier) {
   return gzipSync(readFileSync(chemin)).byteLength;
 }
 
+// Polices : le navigateur ne télécharge que les variantes utiles (woff2, unicode-range), et sa
+// mesure les compte. Le manifeste est le plancher des ressources toujours chargées : y compter
+// les 36 fichiers de police (woff et woff2) gonflerait T0 d'environ 330 Ko jamais téléchargés.
+const POLICE = /\.(woff2?|ttf|otf|eot)$/i;
+
 function ressourcesEntree(cle, manifeste, rassemble = new Set()) {
   const entree = manifeste[cle];
   if (!entree) throw new Error(`Entrée Vite absente : ${cle}`);
   rassemble.add(entree.file);
   for (const css of entree.css ?? []) rassemble.add(css);
-  for (const asset of entree.assets ?? []) rassemble.add(asset);
+  for (const asset of entree.assets ?? []) if (!POLICE.test(asset)) rassemble.add(asset);
   for (const dependance of entree.imports ?? []) ressourcesEntree(dependance, manifeste, rassemble);
   return rassemble;
 }
