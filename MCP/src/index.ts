@@ -8,6 +8,13 @@ import { enregistrerVerifierUnSouvenir } from "./tools/verifier-un-souvenir";
 
 export type { DependancesMcp, MuseeLecture } from "./musee";
 
+/** Retire les « / » finaux (sans regex, pour éviter tout retour arrière coûteux). */
+function sansBarreFinale(url: string): string {
+  let fin = url.length;
+  while (fin > 0 && url[fin - 1] === "/") fin--;
+  return url.slice(0, fin);
+}
+
 const INSTRUCTIONS =
   "La Machine à Souvenirs est un musée des réussites de l'Humanité, de 2006 à 2046 : des faits " +
   "réels (jusqu'en 2026), des souvenirs du futur (spéculations) et une salle secrète d'archives " +
@@ -28,7 +35,7 @@ export function creerMachineMcp(deps: DependancesMcp) {
     serveur(base: string): McpServer {
       const ctx: ContexteOutils = {
         musee: deps.musee,
-        base: base.replace(/\/+$/, ""),
+        base: sansBarreFinale(base),
         rng: deps.rng,
         jetons,
         autoriserLancer,
