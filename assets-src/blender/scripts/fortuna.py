@@ -7,7 +7,7 @@ Prérequis (une seule fois) : l'extension MPFB et le pack « makehuman_system_as
 Blender. Produit `Fortuna.blend` (textures embarquées), que `croupiere.py` place dans la rotonde : les autres
 membres de l'équipe n'ont donc pas besoin de MPFB.
 
-Showgirl de casino : bikini à sequins rouges cerclé d'or, sandales dorées, ras-de-cou, coiffe à plumes.
+Croupière glamour : robe de soirée en satin pailleté rouge, ceinture et bijoux dorés, longs cheveux bruns.
 Rig « game engine » (os préfixés « Fortuna_ ») posé en contrapposto, bras droit qui présente la roue.
 """
 
@@ -161,12 +161,31 @@ peau = peau * (1 - 0.18 * m_joues[..., None]) + np.array([0.75, 0.3, 0.28]) * 0.
 chemin_peau = os.path.join(TEX, "fortuna_peau.jpg")
 ecrire(np.concatenate([np.clip(peau, 0, 1), np.ones((N, N, 1))], -1), chemin_peau)
 
-# cheveux brun profond, reflets chauds
-a = lire(os.path.join(DATA, "hair", "long01", "long01_diffuse.png"))
-lum = a[..., :3].mean(-1, keepdims=True)
-a[..., :3] = np.clip(lum ** 1.4 * np.array([0.16, 0.085, 0.05]) * 1.3, 0, 1)
+# cheveux : atlas de mèches (4 variantes côte à côte), fins brins bruns à reflets chauds, pointes effilées
+rng = np.random.default_rng(2046)
+H_, W_ = 1024, 512
+meches = np.zeros((H_, W_, 4), dtype=np.float32)
+v = np.linspace(0, 1, H_)[:, None]   # 0 = racine (les lignes sont stockées de bas en haut, comme les UV)
+for variante in range(4):
+    x0 = variante * W_ // 4
+    for _ in range(150):
+        cx = rng.uniform(4, W_ // 4 - 4)
+        larg = rng.uniform(0.8, 2.2)
+        onde = rng.uniform(0, 2.5) * np.sin(v * rng.uniform(4, 9) + rng.uniform(0, 6))
+        fin = rng.uniform(0.75, 1.0)   # longueur du brin
+        xs = np.arange(W_ // 4)[None, :]
+        brin = np.exp(-((xs - cx - onde) / larg) ** 2) * (v < fin) * (1 - np.clip((v - fin + 0.15) / 0.15, 0, 1))
+        teinte = np.array([0.17, 0.095, 0.058]) * rng.uniform(0.55, 1.5)   # brun chocolat, reflets cuivrés
+        zone = meches[:, x0:x0 + W_ // 4]
+        a_ = np.clip(brin, 0, 1)[..., None]
+        zone[..., :3] = zone[..., :3] * (1 - a_) + teinte * a_
+        zone[..., 3:] = np.maximum(zone[..., 3:], a_)
+meches[..., :3] = np.where(meches[..., 3:] > 0.01, meches[..., :3], np.array([0.1, 0.055, 0.034]))
+# masse de cheveux sous les brins : la mèche reste dense vue de loin (le site détoure par seuil d'opacité)
+fond = 0.5 * (1 - np.clip((v - 0.7) / 0.3, 0, 1))
+meches[..., 3] = np.clip(np.maximum(meches[..., 3] * 1.6, fond), 0, 1)
 chemin_cheveux = os.path.join(TEX, "fortuna_cheveux.png")
-ecrire(a, chemin_cheveux)
+ecrire(meches, chemin_cheveux)
 
 # iris noisette (la texture brune d'origine tire sur l'orange)
 y = lire(os.path.join(DATA, "eyes", "materials", "brown_eye.png"))
@@ -180,7 +199,7 @@ ecrire(y, chemin_yeux)
 # ------------------------------------------------------------------ 3. rig, yeux, cils, sourcils, cheveux
 rig = HumanService.add_builtin_rig(corps, "game_engine")
 for t, f in [("Eyes", "eyes/high-poly/high-poly.mhclo"), ("Eyebrows", "eyebrows/eyebrow012/eyebrow012.mhclo"),
-             ("Eyelashes", "eyelashes/eyelashes04/eyelashes04.mhclo"), ("Hair", "hair/long01/long01.mhclo")]:
+             ("Eyelashes", "eyelashes/eyelashes04/eyelashes04.mhclo")]:
     HumanService.add_mhclo_asset(os.path.join(DATA, f), corps, asset_type=t, subdiv_levels=0, material_type="MAKESKIN")
 
 
@@ -230,10 +249,6 @@ for o in list(rig.children):
     elif "high-poly" in o.name:
         nouveau, _ = principled("Fortuna_Yeux", chemin_yeux, rugosite=0.08,
                                 alpha=True)
-    elif "long01" in o.name:
-        nouveau, bc = principled("Fortuna_Cheveux", chemin_cheveux, rugosite=0.35, alpha=True)
-        bc.inputs["Specular IOR Level"].default_value = 0.15
-        bc.inputs["Roughness"].default_value = 0.55
     else:   # cils, sourcils
         nouveau, _ = principled(f"Fortuna_{o.name.split('.')[-1]}", image_de(o), couleur=(0.02, 0.015, 0.01),
                                 rugosite=0.6, alpha=True)
@@ -576,43 +591,90 @@ for c, cote in ((1, "l"), (-1, "r")):
             bm.faces.new(q[::-1])
     pieces_or.append(tissu(f"Fortuna_Sandale_Semelle_{cote}", bm, -0.012))
 
-# coiffe de showgirl : broche d'or sur le côté de la tête, d'où jaillit un éventail de plumes rouges
-haut_tete = rig.matrix_world @ rig.data.bones["head"].tail_local
-hit, n, *_ = TETE.ray_cast(Vector((0.4, haut_tete.y + 0.02, haut_tete.z - 0.06)), Vector((-1, 0, 0.25)).normalized())
-broche_pos = hit + n * 0.01 if hit is not None else Vector((0.08, 0, haut_tete.z - 0.05))
+# chevelure : ~1100 mèches plantées sur le cuir chevelu (raie sur le côté), qui retombent avec la gravité
+# et glissent sur la tête, les épaules et le dos (collision avec la peau) ; chaque mèche est un ruban texturé
+tete_os = rig.data.bones["head"]
+C_TETE = rig.matrix_world @ (tete_os.head_local + (tete_os.tail_local - tete_os.head_local) * 0.5)
+CORPS_BVH = BVHTree.FromPolygons(POS, [list(p.vertices) for p in corps.data.polygons])
+RAIE_X = 0.025   # raie sur son côté gauche
+
+
+def cuir_chevelu(p):
+    d = (p - C_TETE).normalized()
+    h = math.hypot(d.x, d.y) + 1e-6
+    devant, derriere = max(0.0, -d.y) / h, max(0.0, d.y) / h
+    return math.asin(max(-1.0, min(1.0, d.z))) > -0.3 + 0.66 * devant ** 1.1 - 0.3 * derriere ** 1.5
+
+
+faces_cuir = [p for p in corps.data.polygons
+              if all(DOMINANT[i] == "head" for i in p.vertices) and cuir_chevelu(MW @ p.center)]
+# le cuir chevelu est teinté sous les cheveux (aucune peau claire entre les mèches)
+m_cuir = masque(uv_de(corps, {i for p in faces_cuir for i in p.vertices}), N, 6)
+peau_img = lire(chemin_peau)
+peau_img[..., :3] = peau_img[..., :3] * (1 - m_cuir[..., None]) + np.array([0.1, 0.055, 0.034]) * m_cuir[..., None]
+ecrire(peau_img, chemin_peau)
+bpy.data.images[os.path.basename(chemin_peau)].reload()
+
+aires = np.array([p.area for p in faces_cuir])
+choix = rng.choice(len(faces_cuir), size=1300, p=aires / aires.sum())
 bm = bmesh.new()
-bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=0.028)
-bmesh.ops.scale(bm, vec=(0.45, 1.0, 1.0), verts=bm.verts)
-bmesh.ops.translate(bm, vec=broche_pos, verts=bm.verts)
-broche = bpy.data.objects.new("Fortuna_Coiffe_Broche", bpy.data.meshes.new("Fortuna_Coiffe_Broche"))
-bm.to_mesh(broche.data)
+uv_l = bm.loops.layers.uv.new("UVMap")
+SEGMENTS = 12
+for n_, fi in enumerate(choix):
+    f = faces_cuir[fi]
+    vs = [POS[i] for i in f.vertices]
+    w = rng.dirichlet(np.ones(len(vs)))
+    racine = sum((v_ * float(wi) for v_, wi in zip(vs, w)), Vector())
+    normale = (MW.to_3x3() @ f.normal).normalized()
+    d = (racine - C_TETE).normalized()
+    devant = max(0.0, -d.y) / (math.hypot(d.x, d.y) + 1e-6)
+    cote = 1.0 if racine.x > RAIE_X else -1.0
+    direction = (normale * 0.35 + Vector((cote * 0.3, 0.45 * devant + 0.15, 0.2))).normalized()
+    longueur = rng.uniform(0.5, 0.62) * (1 - 0.15 * devant)
+    pas = longueur / SEGMENTS
+    volume = rng.uniform(0.004, 0.014)
+    points = [racine + normale * 0.002]
+    for k in range(SEGMENTS):
+        direction = (direction + Vector((0, 0, -0.8)) + Vector(rng.normal(0, 0.04, 3))).normalized()
+        p = points[-1] + direction * pas
+        loc, nrm, _, dist = CORPS_BVH.find_nearest(p)
+        if loc is not None and (p - loc).dot(nrm) < volume:   # glisse sur la peau, sans la traverser
+            p = loc + nrm * volume
+        direction = (p - points[-1]).normalized()
+        points.append(p)
+    variante = int(rng.integers(4))
+    largeur = rng.uniform(0.024, 0.034)
+    paires = []
+    for k, p in enumerate(points):
+        t = k / SEGMENTS
+        tangente = (points[min(k + 1, SEGMENTS)] - points[max(k - 1, 0)]).normalized()
+        dehors = Vector((p.x - C_TETE.x, p.y - C_TETE.y, 0 if p.z < C_TETE.z - 0.1 else p.z - C_TETE.z)).normalized()
+        travers = tangente.cross(dehors).normalized() * largeur * (1 - 0.45 * t) / 2
+        paires.append((bm.verts.new(p - travers), bm.verts.new(p + travers)))
+    for k in range(SEGMENTS):
+        a1, b1 = paires[k]
+        a2, b2 = paires[k + 1]
+        face = bm.faces.new((a1, b1, b2, a2))
+        u0, u1 = variante / 4, (variante + 1) / 4
+        for l, uv in zip(face.loops, ((u0, k / SEGMENTS), (u1, k / SEGMENTS), (u1, (k + 1) / SEGMENTS),
+                                      (u0, (k + 1) / SEGMENTS))):
+            l[uv_l].uv = uv
+me = bpy.data.meshes.new("Fortuna_Cheveux")
+bm.to_mesh(me)
 bm.free()
-bpy.context.scene.collection.objects.link(broche)
-for p in broche.data.polygons:
+cheveux = bpy.data.objects.new("Fortuna_Cheveux", me)
+bpy.context.scene.collection.objects.link(cheveux)
+for p in me.polygons:
     p.use_smooth = True
-pieces_or.append(broche)
-bm = bmesh.new()
-for i, ang in enumerate(np.linspace(-0.75, 0.55, 9)):
-    longueur = 0.24 + 0.08 * math.cos(ang * 1.6)
-    rot = Matrix.Rotation(-1.05, 3, "Y") @ Matrix.Rotation(float(ang) + 0.35, 3, "X")
-    cotes = []
-    for j in range(17):
-        u = j / 16
-        larg = 0.028 * math.sin(math.pi * min(1.0, u * 1.08)) ** 0.7 + 0.002
-        courbe = 0.05 * u * u
-        cotes.append([bm.verts.new(broche_pos + rot @ Vector((cote * larg, courbe + abs(cote) * 0.004, u * longueur)))
-                      for cote in (-1, 0, 1)])
-    for j in range(16):
-        for c in range(2):
-            bm.faces.new((cotes[j][c], cotes[j + 1][c], cotes[j + 1][c + 1], cotes[j][c + 1]))
-plumes = tissu("Fortuna_Coiffe_Plumes", bm, 0.0015)
+cheveux_mat, bc = principled("Fortuna_Cheveux", chemin_cheveux, rugosite=0.42, alpha=True)
+bc.inputs["Specular IOR Level"].default_value = 0.2
+bc.inputs["Roughness"].default_value = 0.5
+me.materials.append(cheveux_mat)
 
 # matières
 sequins, b = principled("Fortuna_Sequins", couleur=(0.3, 0.006, 0.02), rugosite=0.4, metal=0.45)   # satin pailleté
 bijoux, _ = principled("Fortuna_Or", couleur=(0.95, 0.72, 0.36), rugosite=0.22, metal=1.0)
-plume_mat, b = principled("Fortuna_Plumes", couleur=(0.2, 0.004, 0.012), rugosite=0.8)
-b.inputs["Specular IOR Level"].default_value = 0.1
-for liste, mat in ((pieces_sequins, sequins), (pieces_or, bijoux), ([plumes], plume_mat)):
+for liste, mat in ((pieces_sequins, sequins), (pieces_or, bijoux)):
     for o in liste:
         o.data.materials.clear()
         o.data.materials.append(mat)
@@ -622,7 +684,7 @@ kd = KDTree(len(POS))
 for i, p in enumerate(POS):
     kd.insert(p, i)
 kd.balance()
-for o in pieces_sequins + pieces_or + [plumes]:
+for o in pieces_sequins + pieces_or + [cheveux]:
     for nom in VG:
         o.vertex_groups.new(name=nom)
     for v in o.data.vertices:
@@ -639,10 +701,15 @@ for o in pieces_sequins + pieces_or + [plumes]:
                 if w > 0:
                     o.vertex_groups[nom].add([v.index], w, "REPLACE")
             continue
-        if o == plumes:
-            source = corps.data.vertices[kd.find(haut_tete)[1]]
-        else:
-            source = corps.data.vertices[kd.find(o.matrix_world @ v.co)[1]]
+        if o == cheveux:
+            # racines sur la tête ; les longueurs suivent le haut du dos (elles ne fouettent pas quand elle tourne la tête)
+            t = (v.index // 2 % (SEGMENTS + 1)) / SEGMENTS
+            dos = min(1.0, max(0.0, (t - 0.3) / 0.4))
+            for nom, w in (("head", 1 - dos), ("spine_03", dos)):
+                if w > 0:
+                    o.vertex_groups[nom].add([v.index], w, "REPLACE")
+            continue
+        source = corps.data.vertices[kd.find(o.matrix_world @ v.co)[1]]
         for g in source.groups:
             if VG[g.group] in OS:
                 o.vertex_groups[g.group].add([v.index], g.weight, "REPLACE")

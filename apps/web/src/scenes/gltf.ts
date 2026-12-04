@@ -92,7 +92,8 @@ export function preparerMaquette(racine: Object3D) {
     ) {
       // mèches, cils, cornée : détourés (pas de tri de transparence)
       mat.transparent = false;
-      mat.alphaTest = 0.3;
+      mat.alphaTest = nom.startsWith("Fortuna_Cheveux") ? 0.2 : 0.3; // brins fins : seuil bas
+      mat.depthWrite = true; // GLTFLoader la coupe pour les matériaux « BLEND » : le décor passerait devant
       mat.side = DoubleSide;
     }
     if (nom === "Fortuna_Or" || nom === "Fortuna_Sequins") mat.envMapIntensity = 0.9;
