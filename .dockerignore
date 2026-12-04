@@ -1,6 +1,11 @@
 # Liste blanche : tout est exclu du contexte de build, sauf ce qu'il faut
 # pour installer et construire. Un fichier oublié (.env, clé, export d'IDE…)
 # ne peut donc jamais finir dans l'image, même avec un COPY de dossier.
+#
+# Chaque chemin est écrit en entier, sans joker (pas de « packages/*/… ») :
+# le builder Docker de Heroku (legacy) ne descend dans un dossier exclu par « * »
+# que si une exception le nomme littéralement. Avec un joker, packages/core et
+# apps/server étaient ignorés et le déploiement échouait.
 *
 
 # Racine du monorepo
@@ -9,15 +14,21 @@
 !tsconfig.base.json
 
 # Paquets partagés
-!packages/*/package.json
-!packages/*/tsconfig.json
-!packages/*/src/
+!packages/content/package.json
+!packages/content/tsconfig.json
+!packages/content/src/
 !packages/content/data/
+!packages/core/package.json
+!packages/core/tsconfig.json
+!packages/core/src/
 
 # Applications
-!apps/*/package.json
-!apps/*/tsconfig.json
-!apps/*/src/
+!apps/server/package.json
+!apps/server/tsconfig.json
+!apps/server/src/
+!apps/web/package.json
+!apps/web/tsconfig.json
+!apps/web/src/
 !apps/web/index.html
 !apps/web/salle.html
 !apps/web/vite.config.ts
