@@ -122,9 +122,18 @@ const questionAnnee = (o: OeuvreContenu): Brouillon => ({
   grille: [String(o.annee)],
 });
 
+/** « NASA, ESA et CSA » → trois points : citer un seul acteur donne déjà « partiel ». */
+export function decouperAuteurs(auteurs: string): string[] {
+  const parties = auteurs
+    .split(/,| et /)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parties.length > 0 ? parties.slice(0, 4) : [auteurs];
+}
+
 const questionAuteurs = (o: OeuvreContenu): Brouillon => ({
   question: `Qui est à l'origine de « ${o.titre} » ?`,
-  grille: [o.auteurs],
+  grille: decouperAuteurs(o.auteurs),
 });
 
 /**

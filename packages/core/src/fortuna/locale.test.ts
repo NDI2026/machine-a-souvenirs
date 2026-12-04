@@ -3,6 +3,7 @@ import { seqRng } from "../rng";
 import type { QuestionDeRetour } from "./contenu";
 import { SALLE_FACTICE_FUTURE, SALLE_FACTICE_REELLE } from "./fixtures";
 import {
+  decouperAuteurs,
   distance,
   evaluerLocalement,
   genererQuestionLocale,
@@ -113,7 +114,19 @@ describe("genererQuestionLocale", () => {
     expect(annee.question).toMatch(/pont vivant/);
     expect(annee.grille).toEqual(["2043"]);
     const auteurs = genererQuestionLocale(SALLE_FACTICE_FUTURE, seqRng([0, 2]));
-    expect(auteurs.grille).toEqual(["Coopérative Brisemer, dirigée par l'ingénieure Ilka Varenne"]);
+    expect(auteurs.grille).toEqual([
+      "Coopérative Brisemer",
+      "dirigée par l'ingénieure Ilka Varenne",
+    ]);
+  });
+
+  it("découpe les auteurs : citer un seul acteur donne déjà « partiel »", () => {
+    expect(decouperAuteurs("NASA, ESA et CSA")).toEqual(["NASA", "ESA", "CSA"]);
+    expect(decouperAuteurs("Une seule équipe")).toEqual(["Une seule équipe"]);
+    expect(decouperAuteurs(" , ")).toEqual([" , "]);
+    const q = genererQuestionLocale(SALLE_FACTICE_REELLE, seqRng([1, 2]));
+    const nasa = { ...q, grille: decouperAuteurs("NASA, ESA et CSA") };
+    expect(evaluerLocalement(nasa, "en 2021, par la NASA").verdict).toBe("partiel");
   });
 
   it("se rabat sur les auteurs quand l'œuvre n'a pas de quiz", () => {
