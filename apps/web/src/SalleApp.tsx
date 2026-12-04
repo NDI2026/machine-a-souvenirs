@@ -3,6 +3,7 @@ import { api, type SalleDetaillee } from "./api";
 import { FichePanel } from "./components/FichePanel";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
+import { oeuvreVisee } from "./logic/navigation";
 import { archivesZero } from "./logic/archives";
 import { ROMAINS, soclesUtilises } from "./logic/salles";
 import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
@@ -35,6 +36,8 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
       .then((salle) => {
         setEtat({ type: "ok", salle });
         document.title = `${salle.nom} · Machine à Souvenirs`;
+        // Suivi de visite : au retour au hall, Fortuna interrogera sur cette salle
+        api.entree(salle.id).catch(() => undefined);
       })
       .catch(() => setEtat({ type: "introuvable" }));
   }, [idSalle]);
@@ -43,11 +46,18 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   useEffect(() => {
     if (etat.type !== "ok") return;
     const id = window.setTimeout(
-      () => setCouloir(false),
+      () => {
+        setCouloir(false);
+        // ?oeuvre=<id> (lien « Revoir l'œuvre » de Fortuna) : on avance jusqu'à elle
+        const { oeuvres } = etat.salle;
+        const socles = soclesUtilises(oeuvres.length);
+        const visee = oeuvreVisee(oeuvres, window.location.search, socles);
+        if (visee > 0) naviguer(visee);
+      },
       animationsReduites ? 800 : DUREE_COULOIR * 1000 - 300,
     );
     return () => window.clearTimeout(id);
-  }, [etat.type, animationsReduites]);
+  }, [etat, animationsReduites]);
 
   if (etat.type === "chargement") return <p className="sr-only">Chargement de la salle…</p>;
 

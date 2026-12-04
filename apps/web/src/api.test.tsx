@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { simulerFetch, uneSalle, uneSalleDetaillee } from "./test/fixtures";
 
@@ -50,9 +50,68 @@ describe("api", () => {
   it.each([
     ["GET", () => api.salles(), "GET /api/salles → 500"],
     ["POST", () => api.roulette(), "POST /api/roulette → 500"],
+    ["POST", () => api.sortie(), "POST /api/visite/sortie → 500"],
+    ["POST", () => api.repondre("x"), "POST /api/fortuna/reponse → 500"],
   ])("rejette une réponse HTTP en erreur (%s)", async (_methode, appel, message) => {
     simulerFetch({ erreur: "panne" }, 500);
 
     await expect(appel()).rejects.toThrow(message);
+  });
+});
+
+describe("api Fortuna", () => {
+  const sansContenu = () => {
+    const fetchSimule = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+    vi.stubGlobal("fetch", fetchSimule);
+    return fetchSimule;
+  };
+
+  it("signale l'entrée dans une salle", async () => {
+    const fetchSimule = sansContenu();
+
+    await expect(api.entree("espace")).resolves.toBeUndefined();
+    expect(fetchSimule).toHaveBeenCalledWith("/api/visite/entree", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ salleId: "espace" }),
+    });
+  });
+
+  it("au retour au hall : la question, ou null s'il n'y en a pas", async () => {
+    const question = { salleId: "espace", nomSalle: "Espace", question: "?", oeuvres: [] };
+    simulerFetch(question);
+    await expect(api.sortie()).resolves.toEqual(question);
+    sansContenu();
+    await expect(api.sortie()).resolves.toBeNull();
+  });
+
+  it("envoie la réponse et renvoie le verdict", async () => {
+    const verdict = { verdict: "juste", points_couverts: [], points_manquants: [], feedback: "!" };
+    const fetchSimule = simulerFetch(verdict);
+
+    await expect(api.repondre("en 2021")).resolves.toEqual({ type: "verdict", verdict });
+    expect(fetchSimule).toHaveBeenCalledWith(
+      "/api/fortuna/reponse",
+      expect.objectContaining({ body: JSON.stringify({ texte: "en 2021" }) }),
+    );
+  });
+
+  it.each([
+    [
+      400,
+      { erreur: "Écrivez au moins un mot" },
+      { type: "refus", message: "Écrivez au moins un mot" },
+    ],
+    [413, { erreur: "Trop long" }, { type: "refus", message: "Trop long" }],
+    [429, { erreur: "Trop de requêtes" }, { type: "pause" }],
+    [409, { erreur: "Aucune question" }, { type: "sans_question" }],
+  ])("traduit le statut %i", async (statut, corps, attendu) => {
+    simulerFetch(corps, statut);
+    await expect(api.repondre("x")).resolves.toEqual(attendu);
+  });
+
+  it("rejette un refus sans message lisible", async () => {
+    simulerFetch({ erreur: 42 }, 400);
+    await expect(api.repondre("x")).rejects.toThrow("→ 400");
   });
 });

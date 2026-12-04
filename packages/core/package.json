@@ -7,6 +7,12 @@
     ".": "./src/index.ts",
     "./roulette": "./src/roulette.ts",
     "./rng": "./src/rng.ts",
-    "./ascii": "./src/ascii/index.ts"
+    "./ascii": "./src/ascii/index.ts",
+    "./fortuna": "./src/fortuna/index.ts",
+    "./fortuna/reponse": "./src/fortuna/reponse.ts",
+    "./fortuna/fixtures": "./src/fortuna/fixtures.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

@@ -98,6 +98,17 @@ Principes :
 
 ---
 
+## 🎰 Fortuna, la croupière IA (défi All in)
+
+À chaque retour au hall, Fortuna pose une **question ouverte** sur la salle qu'on vient de quitter et commente la réponse : _juste_, _en partie_ ou _à revoir_, avec l'œuvre à revoir. Non bloquant, répétable sans pénalité. Spec : `03-defi-all-in-casino.md` du dépôt docs.
+
+- **Logique pure et testée** : `packages/core/src/fortuna/` (suivi de visite, validation de la réponse, prompts anti-injection, Fortuna sans LLM).
+- **API** (seule porte d'entrée pour le web, curl et le MCP) : `POST /api/visite/entree`, `POST /api/visite/sortie`, `GET /api/fortuna/question`, `POST /api/fortuna/reponse`.
+- **Choix du modèle** dans `.env` (voir `.env.example`), **sans toucher au code** : `FORTUNA_LLM_*` pour toute API compatible OpenAI (Qwen via Ollama, vLLM ou DashScope…), ou `AZURE_OPENAI_*`. Sans configuration, ou si le modèle tombe en panne, Fortuna fonctionne **sans LLM** (questions tirées des fiches, correction par mots-clés).
+- **Comparer les modèles** : `npx tsx --env-file=.env scripts/evaluer-fortuna.ts` joue 20 réponses types (justes, avec fautes, hors sujet, injections…). Le critère éliminatoire : **aucun faux « juste »**. Référence sans LLM : 16/20.
+
+---
+
 ## 🌿 Git : comment on travaille
 
 ```

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import type { RoomScene } from "./scenes/RoomScene";
 import { SalleApp } from "./SalleApp";
@@ -77,6 +77,37 @@ describe("SalleApp", () => {
       vi.spyOn(api, "salle").mockResolvedValue(
         uneSalleDetaillee(OEUVRES, { id: "espace", nom: "L'Espace" }),
       );
+      vi.spyOn(api, "entree").mockResolvedValue(undefined);
+    });
+
+    afterEach(() => {
+      window.history.replaceState(null, "", "/");
+    });
+
+    it("signale l'entrée dans la salle (question de retour de Fortuna)", async () => {
+      await afficher();
+
+      expect(api.entree).toHaveBeenCalledExactlyOnceWith("espace");
+    });
+
+    it("continue la visite si le signalement échoue", async () => {
+      vi.spyOn(api, "entree").mockRejectedValue(new Error("hors ligne"));
+      await afficher();
+      act(() => vi.runAllTimers());
+
+      expect(screen.getByRole("heading", { level: 2, name: "James Webb" })).toBeTruthy();
+    });
+
+    it("?oeuvre= (lien « Revoir l'œuvre ») amène la scène jusqu'à l'œuvre", async () => {
+      window.history.replaceState(null, "", "/salle/espace?oeuvre=mars-2039");
+      const ecoute = vi.fn();
+      window.addEventListener("mas:naviguer", ecoute);
+      await afficher();
+      act(() => vi.runAllTimers());
+
+      window.removeEventListener("mas:naviguer", ecoute);
+      expect(ecoute).toHaveBeenCalledOnce();
+      expect((ecoute.mock.calls[0]?.[0] as CustomEvent<number>).detail).toBe(1);
     });
 
     it("titre la page et transmet les œuvres à la scène 3D", async () => {
