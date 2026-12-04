@@ -20,9 +20,3 @@ export const LIBELLES_STATUT = {
   futur: "SOUVENIR DU FUTUR",
   corrompu: "ARCHIVE CORROMPUE · FICTION",
 } as const;
-
-/** Nettoie le pseudo saisi (même règle que le serveur, pour un retour immédiat). */
-export function pseudoValide(pseudo: string): boolean {
-  const p = pseudo.trim();
-  return p.length > 0 && p.length <= 24 && /^[\p{L}\p{N} _-]+$/u.test(p);
-}

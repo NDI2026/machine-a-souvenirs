@@ -4,7 +4,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+
+// npx installé à côté du node qui exécute ce script : chemin absolu, pas de recherche dans le PATH.
+const NPX = join(dirname(process.execPath), "npx");
 
 const BLENDER =
   process.env.BLENDER ??
@@ -25,7 +28,7 @@ for (const [scene, nom] of [
   });
   // Les noms des objets sont utilisés par le site : on ne fusionne ni n'aplatit rien.
   execFileSync(
-    "npx",
+    NPX,
     [
       "--yes",
       "@gltf-transform/cli",

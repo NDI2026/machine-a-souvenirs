@@ -17,12 +17,53 @@ function routesSalles(): Plugin {
   };
 }
 
+const SERVEUR = "http://localhost:3000";
+/** Même règle que le middleware du serveur (apps/server/src/terminal/middlewares). */
+const CLIENT_TERMINAL = /^(curl|wget|httpie|xh)\//i;
+
+/**
+ * En dev : les requêtes de curl, wget… sur les pages sont relayées au serveur Hono,
+ * qui répond la version terminal. Les navigateurs, eux, restent sur Vite.
+ * (En prod, inutile : c'est directement le serveur Hono qui répond.)
+ */
+function versionTerminal(): Plugin {
+  return {
+    name: "version-terminal",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const userAgent = req.headers["user-agent"] ?? "";
+        const accept = req.headers.accept ?? "";
+        const url = req.url ?? "";
+        const fichier = /^\/(?:@|src\/|node_modules\/)/.test(url) || /\.\w+(?:\?|$)/.test(url);
+        if (!CLIENT_TERMINAL.test(userAgent) || accept.includes("text/html") || fichier) {
+          return next();
+        }
+        try {
+          const reponse = await fetch(SERVEUR + req.url, {
+            headers: { "user-agent": userAgent, accept },
+          });
+          res.statusCode = reponse.status;
+          res.setHeader("content-type", reponse.headers.get("content-type") ?? "text/plain");
+          res.end(await reponse.text());
+        } catch {
+          res.statusCode = 502;
+          res.setHeader("content-type", "text/plain; charset=utf-8");
+          res.end(
+            "Serveur Hono injoignable sur le port 3000 : lancez « npm run dev » à la racine.\n",
+          );
+        }
+      });
+    },
+  };
+}
+
 export default defineConfig({
   appType: "mpa",
-  plugins: [react(), routesSalles()],
+  // versionTerminal en premier : il doit voir les requêtes avant la réécriture de /salle/<id>
+  plugins: [versionTerminal(), react(), routesSalles()],
   server: {
     port: 5173,
-    proxy: { "/api": "http://localhost:3000" },
+    proxy: { "/api": SERVEUR },
   },
   build: {
     // La 3D (three + R3F) pèse naturellement ~370 Ko gzip
