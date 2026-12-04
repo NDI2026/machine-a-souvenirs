@@ -5,7 +5,7 @@ import { api } from "./api";
 import { Intro } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
-import { pseudoValide, urlSalle } from "./logic/navigation";
+import { pseudoAssaini, pseudoValide, urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
 import { HubCanvas, type Lancer } from "./scenes/Hub";
 
@@ -198,8 +198,8 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
       {!pseudo && (
         <Intro
           onEntrer={(p) => {
-            // On ne mémorise que des pseudos conformes à la règle partagée avec le serveur.
-            if (pseudoValide(p)) sessionStorage.setItem(CLE_PSEUDO, p.trim());
+            const propre = pseudoAssaini(p);
+            if (propre !== null) sessionStorage.setItem(CLE_PSEUDO, propre);
             setPseudo(p);
           }}
         />

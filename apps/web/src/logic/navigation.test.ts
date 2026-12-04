@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexActif, pseudoValide, salleIdDepuisChemin, urlSalle } from "./navigation";
+import { indexActif, pseudoAssaini, pseudoValide, salleIdDepuisChemin, urlSalle } from "./navigation";
 
 describe("navigation", () => {
   it("lit l'id de salle dans l'URL", () => {
@@ -29,5 +29,12 @@ describe("navigation", () => {
     expect(pseudoValide("   ")).toBe(false);
     expect(pseudoValide("<script>")).toBe(false);
     expect(pseudoValide("x".repeat(25))).toBe(false);
+  });
+
+  it("renvoie une copie assainie du pseudo, ou null", () => {
+    expect(pseudoAssaini("  Clem_42 ")).toBe("Clem_42");
+    expect(pseudoAssaini("Élodie")).toBe("Élodie");
+    expect(pseudoAssaini("<script>")).toBeNull();
+    expect(pseudoAssaini("   ")).toBeNull();
   });
 });
