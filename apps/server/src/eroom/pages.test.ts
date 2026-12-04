@@ -68,6 +68,10 @@ describe("pages EROOM", () => {
             ? gunzipSync(buffer).toString("utf8")
             : buffer.toString("utf8");
         expect(html).toContain(`data-eroom-palier="${palier}"`);
+        if (palier !== "T1") {
+          // Sans icône déclarée, le navigateur demande /favicon.ico et reçoit une 404.
+          expect(html).toContain('<link rel="icon" href="/favicon.svg"');
+        }
         const poidsCourant = palier === "T1" ? 30_000 : buffer.byteLength;
         expect(poidsCourant).toBeLessThanOrEqual(
           Math.max((2 / 3) * poidsPrecedent, SEUIL_EROOM_OCTETS),
