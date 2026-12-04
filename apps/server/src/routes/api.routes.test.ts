@@ -37,6 +37,15 @@ describe("API contenu", () => {
     expect((await lire(res)).titre).toMatch(/trou noir/);
   });
 
+  it("ne renvoie jamais les questions ouvertes ni leurs réponses", async () => {
+    const salle = await lire(await app.request("/api/salles/espace"));
+    for (const o of salle.oeuvres) expect(o).not.toHaveProperty("questions");
+    const oeuvre = await lire(await app.request("/api/oeuvres/trou-noir-2019"));
+    expect(oeuvre).not.toHaveProperty("questions");
+    const catalogue = await app.request("/api/catalogue/oeuvres/trou-noir-2019");
+    expect(JSON.stringify(await catalogue.json())).not.toContain('"questions"');
+  });
+
   it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {
     expect((await app.request("/api/oeuvres/nope")).status).toBe(404);
     const inconnue = await app.request("/api/nope");
