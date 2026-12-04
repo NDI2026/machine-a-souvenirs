@@ -47,6 +47,8 @@ export function creerRoutesApi(
 
   api.post("/session", limite(limites.session), limiteCorps, corpsJson, session.creer);
   api.get("/me", session.moi);
+  api.get("/eroom", session.eroom);
+  api.post("/eroom/mesure", limiteCorps, corpsJson, session.mesurerEroom);
 
   api.post("/roulette", limite(limites.roulette), limiteCorps, corpsJson, roulette.tirer);
 

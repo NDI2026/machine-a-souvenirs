@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { Hono } from "hono";
 import { creerCryptoRng } from "@mas/core";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
@@ -10,6 +11,7 @@ import { creerRoutesApi } from "./routes/api.routes";
 import { museeService } from "./services/musee.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
+import { ajouterPagesEroom } from "./eroom/pages";
 import { creerModuleTerminal } from "./terminal";
 
 export type { Dependances, Limites, Session } from "./models";
@@ -49,6 +51,10 @@ export function creerApp(deps: Partial<Dependances> = {}) {
       { limites: config.limites, maintenant: config.maintenant, demarreLe },
     ),
   );
+  if (process.env.NODE_ENV === "production") {
+    const dist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+    ajouterPagesEroom(app, sessions, museeService, dist);
+  }
   app.notFound(terminal.introuvable);
   // Filet de sécurité : une exception ne fait jamais tomber le serveur ni ne fuit de pile d'appels.
   app.onError((err, c) => {
