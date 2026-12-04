@@ -63,7 +63,7 @@ export function createMuseeMcp(deps: Services) {
 | `voir_classement` | lecture | Prix du public, derniers tirages, statistiques du casino | — |
 | `voter_prix_du_public` | **action** | Vote pour une œuvre | Le classement change sur l'écran du hub et en curl |
 | `signer_livre_dor` | **action** | Message (≤ 140 caractères, modéré) | Visible dans le hub et en curl |
-| `faire_tourner_roulette` | **action** | Mise des Chronos d'un pseudo et tire une salle | Solde et « derniers tirages » mis à jour partout |
+| `faire_tourner_roulette` | **action** | Mise des Chronos de la session et tire une salle | Solde et « derniers tirages » mis à jour partout |
 | `creer_visite_guidee` | **action** | Crée une **exposition éphémère** : liste ordonnée d'œuvres, titre, commentaire de guide, public visé. Renvoie une URL `/visite/:code` | **La visite est jouable dans le musée 3D** |
 | `proposer_oeuvre` | **action** (sensible) | Propose une nouvelle réussite pour la salle « Exposition éphémère » | Mise **en attente de modération**, puis visible après validation |
 
