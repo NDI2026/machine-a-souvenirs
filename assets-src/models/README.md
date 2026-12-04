@@ -1,5 +1,7 @@
 # Modèles sources (Blender)
 
+> Ce dossier ne contient que les statuettes des œuvres. La rotonde, la salle et Fortuna sont dans [`machine-a-souvenirs-blender`](https://github.com/NDI2026/machine-a-souvenirs-blender).
+
 1. Exportez depuis Blender en **glTF binaire (.glb)** dans ce dossier.
 2. Nommez le fichier **exactement comme l'id de l'œuvre** : `jwst-2021.glb`, `fusion-nif-2022.glb`…
    (les ids sont dans `packages/content/data/oeuvres/<salle>.json`).
