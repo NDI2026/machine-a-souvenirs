@@ -401,16 +401,132 @@ def tissu(nom, bm, epaisseur):
 
 
 pieces_sequins, pieces_or = [], []
-# haut : deux triangles sur les seins, cerclés d'un lien d'or, bretelles nouées à la nuque
-for t in TETONS:
-    c = 1 if t.x > 0 else -1
-    tri = [(t.x - c * 0.072, t.z - 0.062), (t.x + c * 0.068, t.z - 0.058), (t.x + c * 0.012, t.z + 0.085)]
-    pieces_sequins.append(patch(f"Fortuna_Haut_{'G' if c > 0 else 'D'}", tri, TRONC, 1))
-pieces_or.append(anneau_sur("Fortuna_Lien_Buste", TRONC, Z_SEIN - 0.066, Vector((0, 0.0, 0)), 0.0035))
+# robe de soirée à sequins : bustier au décolleté en cœur, bretelles dorées nouées à la nuque,
+# ceinture d'or, jupe évasée jusqu'au genou fendue sur la jambe gauche
+
+
+def enveloppe(points):
+    """Enveloppe convexe 2D (chaîne monotone) : le tissu passe par-dessus les creux (décolleté, entre les jambes)."""
+    pts = sorted(set(points))
+    if len(pts) < 3:
+        return pts
+    def croix(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    bas, haut = [], []
+    for p in pts:
+        while len(bas) >= 2 and croix(bas[-2], bas[-1], p) <= 0:
+            bas.pop()
+        bas.append(p)
+    for p in reversed(pts):
+        while len(haut) >= 2 and croix(haut[-2], haut[-1], p) <= 0:
+            haut.pop()
+        haut.append(p)
+    return bas[:-1] + haut[:-1]
+
+
+def rayon_enveloppe(env, centre, theta):
+    """Distance du centre au bord de l'enveloppe dans la direction theta."""
+    d = (math.cos(theta), math.sin(theta))
+    meilleur = 0.0
+    for (x1, y1), (x2, y2) in zip(env, env[1:] + env[:1]):
+        ex, ey = x2 - x1, y2 - y1
+        den = d[0] * ey - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        ox, oy = x1 - centre[0], y1 - centre[1]
+        t = (ox * ey - oy * ex) / den
+        u = (ox * d[1] - oy * d[0]) / den
+        if t > 0 and -1e-6 <= u <= 1 + 1e-6:
+            meilleur = max(meilleur, t)
+    return meilleur
+
+
+def coupe(z, os_gardes, epaisseur=0.012):
+    """Coupe horizontale du corps (os choisis) : enveloppe convexe et centre."""
+    pts = [(p.x, p.y) for p, d in zip(POS, DOMINANT)
+           if abs(p.z - z) < epaisseur and any(d.startswith(o) for o in os_gardes)]
+    env = enveloppe(pts)
+    xs, ys = [p[0] for p in env], [p[1] for p in env]
+    return env, ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
+
+
+def anneaux_vers_maillage(nom, anneaux, ouverture=None):
+    """Assemble des anneaux de même nombre de points (du haut vers le bas) en un tube de tissu."""
+    bm = bmesh.new()
+    uv_l = bm.loops.layers.uv.new("UVMap")
+    vs = [[bm.verts.new(p) for p in anneau] for anneau in anneaux]
+    n = len(anneaux[0])
+    for k in range(len(vs) - 1):
+        for i in range(n):
+            j = (i + 1) % n
+            if ouverture and ouverture(k, i):
+                continue
+            f = bm.faces.new((vs[k][i], vs[k][j], vs[k + 1][j], vs[k + 1][i]))
+            for l, (uu, vv) in zip(f.loops, ((i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1))):
+                l[uv_l].uv = (uu / n * 8, vv / 6)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    return tissu(nom, bm, 0.003)
+
+
+NA = 96   # points par anneau ; theta = −π/2 : face avant (−Y)
+THETAS = [-math.pi / 2 + 2 * math.pi * i / NA for i in range(NA)]
+Z_TAILLE = min((Z_SEIN - 0.25 + 0.01 * k for k in range(18)),
+               key=lambda z: rayon_enveloppe(*coupe(z, ("spine", "pelvis")), -math.pi / 2)
+               + rayon_enveloppe(*coupe(z, ("spine", "pelvis")), 0.0))
+
+
+def haut_bustier(theta):
+    """Bord supérieur : décolleté en cœur devant (pointe entre les seins), dos plus bas."""
+    x, y = math.cos(theta), math.sin(theta)
+    devant = max(0.0, -y)
+    coeur = 0.05 * devant * math.exp(-(x / 0.13) ** 2)
+    return Z_SEIN - 0.045 + 0.1 * devant ** 0.6 - coeur
+
+
+# bustier : projeté sur le torse (enveloppe convexe : il couvre le décolleté sans s'y creuser)
+anneaux = []
+NZ = 16
+for k in range(NZ + 1):
+    anneau = []
+    for theta in THETAS:
+        z = haut_bustier(theta) + (Z_TAILLE - 0.01 - haut_bustier(theta)) * k / NZ
+        env, centre = coupe(z, ("spine", "pelvis"))
+        r = rayon_enveloppe(env, centre, theta) + 0.006
+        anneau.append(Vector((centre[0] + r * math.cos(theta), centre[1] + r * math.sin(theta), z)))
+    anneaux.append(anneau)
+pieces_sequins.append(anneaux_vers_maillage("Fortuna_Robe_Bustier", anneaux))
+pieces_or.append(anneau_sur("Fortuna_Robe_Ceinture", TRONC, Z_TAILLE, Vector((0, 0.0, 0)), 0.006, ecart=0.008))
+
+# jupe : de la hanche au-dessus du genou, évasée, fendue devant sur la jambe gauche
+Z_GENOU = hauteur_os("calf_l") + 0.07
+Z_JUPE = Z_TAILLE + 0.012   # la jupe part de la taille (sous la ceinture), sans marche aux hanches
+NJ = 18
+anneaux, rayons_prec = [], None
+for k in range(NJ + 1):
+    u = k / NJ
+    z = Z_JUPE + (Z_GENOU - Z_JUPE) * u
+    env, centre = coupe(z, ("pelvis", "thigh", "spine", "calf"))
+    rayons = [rayon_enveloppe(env, centre, t) + 0.007 + 0.035 * u ** 1.6 for t in THETAS]
+    if rayons_prec:   # une jupe ne rentre jamais vers le bas
+        rayons = [max(r, rp) for r, rp in zip(rayons, rayons_prec)]
+    rayons_prec = rayons
+    anneaux.append([Vector((centre[0] + r * math.cos(t), centre[1] + r * math.sin(t), z))
+                    for r, t in zip(rayons, THETAS)])
+fente = math.atan2(-0.95, 0.32)   # devant, côté jambe gauche (+X)
+
+
+def dans_fente(k, i):
+    ecart_angle = abs((THETAS[i] - fente + math.pi) % (2 * math.pi) - math.pi)
+    return k >= NJ * 0.45 and ecart_angle < 0.05 + 0.12 * (k / NJ - 0.45)
+
+
+jupe = anneaux_vers_maillage("Fortuna_Robe_Jupe", anneaux, dans_fente)
+pieces_sequins.append(jupe)
+
 cou_z = hauteur_os("neck_01") + 0.045
 for t in TETONS:
     c = 1 if t.x > 0 else -1
-    a = Vector((t.x + c * 0.012, 0, t.z + 0.08))
+    a = Vector((t.x + c * 0.01, 0, haut_bustier(math.atan2(t.y, t.x)) - 0.005))
     b_ = Vector((c * 0.045, 0, cou_z))
     pts = []
     for i in range(13):
@@ -424,15 +540,6 @@ centre_cou = sum((p for p, d in zip(POS, DOMINANT) if d == "neck_01"), Vector())
 pieces_or.append(anneau_sur("Fortuna_RasDeCou", bvh(("neck_01", "head", "spine_03")), hauteur_os("neck_01") + 0.045,
                             centre_cou, 0.0045,
                             ecart=0.0015))
-
-# bas : échancré, triangle devant, culotte brésilienne derrière, liens dorés sur les hanches
-devant = [(-0.135, Z_HANCHE), (0.135, Z_HANCHE), (0.028, Z_ENTREJAMBE - 0.02), (-0.028, Z_ENTREJAMBE - 0.02)]
-derriere = [(-0.16, Z_HANCHE - 0.01), (0.16, Z_HANCHE - 0.01), (0.1, Z_ENTREJAMBE + 0.05), (0.03, Z_ENTREJAMBE - 0.01),
-            (-0.03, Z_ENTREJAMBE - 0.01), (-0.1, Z_ENTREJAMBE + 0.05)]
-pieces_sequins.append(patch("Fortuna_Bas_Devant", devant, BASSIN, 1, pas=0.0065))
-pieces_sequins.append(patch("Fortuna_Bas_Derriere", derriere, BASSIN, -1, pas=0.0065))
-pieces_or.append(anneau_sur("Fortuna_Lien_Hanches", BASSIN, Z_HANCHE + 0.002, Vector((0, 0.01, 0)), 0.0035,
-                            inclinaison=0.012))
 
 # bracelets manchettes et sandales dorées
 for c, cote in ((1, "l"), (-1, "r")):
@@ -501,8 +608,7 @@ for i, ang in enumerate(np.linspace(-0.75, 0.55, 9)):
 plumes = tissu("Fortuna_Coiffe_Plumes", bm, 0.0015)
 
 # matières
-sequins, b = principled("Fortuna_Sequins", couleur=(0.42, 0.012, 0.03), rugosite=0.26, metal=0.65)
-b.inputs["Coat Weight"].default_value = 0.4
+sequins, b = principled("Fortuna_Sequins", couleur=(0.3, 0.006, 0.02), rugosite=0.4, metal=0.45)   # satin pailleté
 bijoux, _ = principled("Fortuna_Or", couleur=(0.95, 0.72, 0.36), rugosite=0.22, metal=1.0)
 plume_mat, b = principled("Fortuna_Plumes", couleur=(0.2, 0.004, 0.012), rugosite=0.8)
 b.inputs["Specular IOR Level"].default_value = 0.1
@@ -520,6 +626,19 @@ for o in pieces_sequins + pieces_or + [plumes]:
     for nom in VG:
         o.vertex_groups.new(name=nom)
     for v in o.data.vertices:
+        if o == jupe:
+            # la jupe suit le bassin en haut, puis chaque cuisse de son côté vers l'ourlet
+            co = o.matrix_world @ v.co
+            jambes = 0.85 * min(1.0, max(0.0, (Z_JUPE - co.z) / (Z_JUPE - Z_GENOU)))
+            gauche = min(1.0, max(0.0, (co.x + 0.07) / 0.14))
+            poids = {"thigh_l": jambes * gauche, "thigh_r": jambes * (1 - gauche)}
+            for g in corps.data.vertices[kd.find(co)[1]].groups:   # en haut : comme la peau dessous
+                if VG[g.group] in OS:
+                    poids[VG[g.group]] = poids.get(VG[g.group], 0.0) + g.weight * (1 - jambes)
+            for nom, w in poids.items():
+                if w > 0:
+                    o.vertex_groups[nom].add([v.index], w, "REPLACE")
+            continue
         if o == plumes:
             source = corps.data.vertices[kd.find(haut_tete)[1]]
         else:
