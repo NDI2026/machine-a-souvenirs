@@ -769,6 +769,31 @@ button {
   color: var(--or);
 }
 
+/* ---------- Musique d'ambiance : bouton toujours visible, au-dessus de l'intro ---------- */
+.btn-musique {
+  position: fixed;
+  top: 1rem;
+  right: 1.5rem;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: rgb(11 10 8 / 55%);
+  color: var(--ivoire-doux);
+  cursor: pointer;
+}
+
+.btn-musique:hover,
+.btn-musique:focus-visible,
+.btn-musique[aria-pressed="true"] {
+  color: var(--or);
+}
+
 /* l'interface du hub arrive après l'intro */
 .apparition {
   animation: fondu 0.9s ease both;
