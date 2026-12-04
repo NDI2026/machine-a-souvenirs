@@ -997,9 +997,20 @@
       function afficher() {
         const id = decodeURIComponent(location.hash.slice(1));
         const f = AFFICHES[id];
-        document.getElementById("scene").innerHTML = f
-          ? `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${f()}</svg>`
-          : `<p style="color:#fff">inconnu : ${id}</p>`;
+        // l'affiche est analysée comme un document SVG puis insérée : pas d'innerHTML,
+        // et un identifiant inconnu s'affiche en texte brut
+        const scene = document.getElementById("scene");
+        if (f) {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${f()}</svg>`;
+          scene.replaceChildren(
+            new DOMParser().parseFromString(svg, "image/svg+xml").documentElement,
+          );
+        } else {
+          const p = document.createElement("p");
+          p.style.color = "#fff";
+          p.textContent = `inconnu : ${id}`;
+          scene.replaceChildren(p);
+        }
         return Object.keys(AFFICHES).join(",");
       }
       window.addEventListener("hashchange", afficher);
