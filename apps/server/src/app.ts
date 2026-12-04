@@ -5,6 +5,7 @@ import { CONTENU_BRUT } from "@mas/content";
 import { creerCryptoRng } from "@mas/core";
 import { creerMachineMcp } from "@mas/mcp";
 import { creerCatalogueController } from "./controllers/catalogue.controller";
+import { creerQuestionnaireController } from "./controllers/questionnaire.controller";
 import { creerOeuvresController } from "./controllers/oeuvres.controller";
 import { creerRouletteController } from "./controllers/roulette.controller";
 import { creerSallesController } from "./controllers/salles.controller";
@@ -12,7 +13,10 @@ import { creerSessionController } from "./controllers/session.controller";
 import { LIMITES_PAR_DEFAUT, type Dependances } from "./models";
 import { creerRoutesApi } from "./routes/api.routes";
 import { creerRoutesMcp } from "./routes/mcp.routes";
+import { configAzureDepuisEnv, creerClientAzure } from "./services/azure.client";
+import { creerJugeIa, type Juge } from "./services/juge-ia.service";
 import { museeService } from "./services/musee.service";
+import { creerQuestionnaireService } from "./services/questionnaire.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
 import { creerRouletteService } from "./services/roulette.service";
 import { creerSessionService } from "./services/session.service";
@@ -31,6 +35,12 @@ const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
  * Assemble l'application : dépendances → services → controllers → routes.
  * `index.ts` y ajoute ensuite le front compilé (production).
  */
+/** Le juge Azure si `AZURE_OPENAI_*` est renseigné, sinon aucun (vérification indisponible). */
+function jugeDepuisEnv(): Juge | undefined {
+  const config = configAzureDepuisEnv();
+  return config ? creerJugeIa(creerClientAzure(config), randomUUID) : undefined;
+}
+
 export function creerApp(deps: Partial<Dependances> = {}) {
   const config: Dependances = {
     rng: creerCryptoRng(randomInt),
@@ -42,6 +52,8 @@ export function creerApp(deps: Partial<Dependances> = {}) {
     secretMcp: process.env.MCP_SECRET?.trim() || randomBytes(32).toString("hex"),
     limites: LIMITES_PAR_DEFAUT,
     ...deps,
+    // Lu seulement si les tests n'en fournissent pas.
+    juge: "juge" in deps ? deps.juge : jugeDepuisEnv(),
   };
   const demarreLe = config.maintenant();
 
@@ -77,6 +89,9 @@ export function creerApp(deps: Partial<Dependances> = {}) {
         session: creerSessionController(sessions),
         roulette: creerRouletteController(roulette),
         catalogue: creerCatalogueController(catalogue),
+        questionnaire: creerQuestionnaireController(
+          creerQuestionnaireService(museeService, config.rng, config.juge),
+        ),
       },
       {
         limites: config.limites,

@@ -14,10 +14,14 @@ export interface Limites {
   roulette: RegleDebit;
   /** Écritures du catalogue (routes CRUD, réservées à l'administration). */
   catalogue: RegleDebit;
+  /** Vérification du questionnaire de sortie : chaque appel sollicite l'IA (Azure), donc payant. */
+  questionnaire: RegleDebit;
   /** Taille maximale d'un corps JSON, en octets. */
   corpsMaxOctets: number;
   /** Taille maximale d'un corps JSON du catalogue (une salle entière avec ses œuvres). */
   corpsCatalogueMaxOctets: number;
+  /** Taille maximale du corps d'une vérification (3 réponses libres). */
+  corpsQuestionnaireMaxOctets: number;
   /** Nombre maximal de sessions gardées en mémoire. */
   sessionsMax: number;
 }
@@ -29,7 +33,9 @@ export const LIMITES_PAR_DEFAUT: Limites = {
   session: { max: 10, fenetreMs: MINUTE },
   roulette: { max: 30, fenetreMs: MINUTE },
   catalogue: { max: 30, fenetreMs: MINUTE },
+  questionnaire: { max: 10, fenetreMs: MINUTE },
   corpsMaxOctets: 1024,
   corpsCatalogueMaxOctets: 128 * 1024,
+  corpsQuestionnaireMaxOctets: 8 * 1024,
   sessionsMax: 10_000,
 };
