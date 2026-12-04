@@ -1,4 +1,5 @@
 import type { Rng } from "@mas/core";
+import type { Limites } from "./limites.model";
 import type { Session } from "./session.model";
 
 /** Tout ce que l'application reçoit de l'extérieur : remplaçable dans les tests. */
@@ -10,4 +11,6 @@ export interface Dependances {
   maintenant: () => number;
   /** URL publique du site, affichée dans les commandes de la version terminal. */
   urlPublique: string | undefined;
+  /** Garde-fous : débit, taille des corps, nombre de sessions. */
+  limites: Limites;
 }

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { seqRng } from "@mas/core";
 import { creerApp, type Session } from "../app";
+import { LIMITES_PAR_DEFAUT } from "../models";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lire = async (res: Response): Promise<any> => res.json();
@@ -95,5 +96,50 @@ describe("API roulette", () => {
     const app = creerApp();
     expect((await app.request("/api/roulette", json({ pari: "mars" }))).status).toBe(400);
     expect((await app.request("/api/roulette", json({ mise: -5 }))).status).toBe(400);
+  });
+});
+
+describe("API résilience", () => {
+  it("répond sur /api/sante avec le temps depuis le démarrage", async () => {
+    const horloge = { t: 1_000 };
+    const app = creerApp({ maintenant: () => horloge.t });
+    horloge.t = 6_500;
+    const res = await app.request("/api/sante");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ statut: "ok", depuisSecondes: 5 });
+  });
+
+  it("limite la création de sessions (429), mais jamais /api/sante", async () => {
+    const app = creerApp({
+      limites: {
+        ...LIMITES_PAR_DEFAUT,
+        api: { max: 3, fenetreMs: 60_000 },
+        session: { max: 1, fenetreMs: 60_000 },
+      },
+    });
+    expect((await app.request("/api/session", { method: "POST" })).status).toBe(201);
+    expect((await app.request("/api/session", { method: "POST" })).status).toBe(429);
+    await app.request("/api/salles");
+    expect((await app.request("/api/salles")).status).toBe(429);
+    expect((await app.request("/api/sante")).status).toBe(200);
+  });
+
+  it("refuse un corps trop volumineux (413)", async () => {
+    const res = await creerApp().request("/api/roulette", json({ bourrage: "x".repeat(5_000) }));
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ erreur: "Corps trop volumineux" });
+  });
+
+  it("transforme une exception en 500 JSON sans détail interne", async () => {
+    const panne = () => {
+      throw new Error("secret interne");
+    };
+    const app = creerApp({ rng: panne });
+    const erreur = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await app.request("/api/roulette", { method: "POST" });
+    expect(res.status).toBe(500);
+    expect(await res.text()).not.toMatch(/secret/);
+    expect(erreur).toHaveBeenCalled();
+    erreur.mockRestore();
   });
 });
