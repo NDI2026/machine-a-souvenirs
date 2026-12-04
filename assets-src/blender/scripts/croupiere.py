@@ -1,5 +1,5 @@
 """
-Place Fortuna, la croupière, dans la rotonde.
+Place Fortuna, l'hôtesse de l'intro, dans la rotonde (le site la masque une fois l'accueil terminé).
 
   Blender -b Musée3D_v2.blend --python scripts/croupiere.py
 
@@ -19,8 +19,8 @@ from mathutils import Vector
 O = bpy.data.objects
 HUB = bpy.data.scenes["Hub"]
 SOURCE = os.path.join(os.path.dirname(bpy.data.filepath), "Fortuna.blend")
-POSITION = (1.95, 3.05)        # près de la roulette, côté salle 0, légèrement décalée
-REGARD = (0.0, -1.5)           # elle fait face à l'entrée (et à la roue)
+POSITION = (0.0, -5.0)         # devant la roue, côté entrée : elle n'apparaît que dans l'intro du site
+REGARD = (0.0, -12.0)          # elle fait face au visiteur qui arrive
 ECHELLE = 1.08                 # à l'échelle monumentale de la rotonde (portes de 6 m)
 
 # on retire l'ancienne croupière (automate) et toute version précédente

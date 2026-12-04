@@ -3,16 +3,17 @@ import { createRoot } from "react-dom/client";
 import type { Salle } from "@mas/content";
 import { probabilite } from "@mas/core/roulette";
 import { api } from "./api";
-import { Intro } from "./components/Intro";
+import { Intro, REPLIQUES_INTRO } from "./components/Intro";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { urlSalle } from "./logic/navigation";
 import { ROMAINS } from "./logic/salles";
-import { HubCanvas, type Lancer } from "./scenes/Hub";
+import { HubCanvas, type EtapeIntro, type Lancer } from "./scenes/Hub";
 import "./theme/fonts";
 import "./theme/tokens.css";
 
-const CLE_PSEUDO = "mas:pseudo";
+/** L'intro n'est jouée qu'une fois par visite (pas au retour d'une salle). */
+const CLE_INTRO = "mas:intro-vue";
 /** Temps laissé pour admirer la porte désignée avant d'y entrer. */
 const DELAI_AVANT_SALLE_MS = 3200;
 
@@ -26,11 +27,13 @@ interface Tirage {
 
 function HubApp() {
   // ?intro=non permet d'arriver directement dans la rotonde (liens directs, démo)
-  const [pseudo, setPseudo] = useState<string | null>(
-    () =>
-      sessionStorage.getItem(CLE_PSEUDO) ??
-      (new URLSearchParams(window.location.search).get("intro") === "non" ? "Visiteur" : null),
+  const [intro, setIntro] = useState<EtapeIntro | null>(() =>
+    sessionStorage.getItem(CLE_INTRO) ||
+    new URLSearchParams(window.location.search).get("intro") === "non"
+      ? null
+      : "arrivee",
   );
+  const [ligne, setLigne] = useState(0);
   const [salles, setSalles] = useState<Salle[]>([]);
   const [lancer, setLancer] = useState<Lancer | null>(null);
   const [tirage, setTirage] = useState<Tirage | null>(null);
@@ -110,7 +113,22 @@ function HubApp() {
   );
 
   const publiques = salles.filter((s) => !s.secrete);
-  const accueil = `Bonsoir${pseudo && pseudo !== "Visiteur" ? `, ${pseudo}` : ""}. Je suis Fortuna, votre croupière. Faites vos jeux !`;
+
+  const finirIntro = useCallback(() => {
+    sessionStorage.setItem(CLE_INTRO, "1");
+    setIntro(null);
+  }, []);
+  const surIntro = useCallback(
+    (fin: EtapeIntro) => {
+      if (fin === "arrivee") setIntro("accueil");
+      if (fin === "sortie") finirIntro();
+    },
+    [finirIntro],
+  );
+  const repliqueSuivante = useCallback(() => {
+    if (ligne < REPLIQUES_INTRO.length - 1) setLigne(ligne + 1);
+    else setIntro("sortie");
+  }, [ligne]);
 
   return (
     <>
@@ -120,83 +138,86 @@ function HubApp() {
         animationsReduites={animationsReduites}
         onArret={surArret}
         onPorte={choisirPorte}
-        replique={pseudo ? annonce || accueil : undefined}
+        intro={intro}
+        ligne={ligne}
+        onIntro={surIntro}
       />
 
-      <header className="barre">
-        <span className="marque">
-          <Logo />
-          <span className="marque__nom">Machine à Souvenirs</span>
-        </span>
-        {pseudo && <span className="barre__pseudo">Visiteur · {pseudo}</span>}
-      </header>
-
-      <main className="hub-ui">
-        <div className="hub-jeu">
-          {/* Fortuna le dit dans sa bulle ; ce texte le lit aux lecteurs d'écran */}
-          <p className="sr-only" aria-live="assertive">
-            {annonce && `Fortuna : ${annonce}`}
-          </p>
-          <button
-            className="btn btn--principal"
-            onClick={lancerLaRoue}
-            disabled={enCours || !salles.length}
-          >
-            Lancer la roue
-          </button>
-          <p className="mention">
-            Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.
-          </p>
-        </div>
-
-        {tirage && (
-          <article className="cartel cartel--tirage" aria-labelledby="tirage-titre">
-            <p className="cartel__surtitre">Tirage</p>
-            <h2 id="tirage-titre" className="cartel__titre">
-              <Picto salle={tirage.salle} taille={28} /> La bille s'arrête sur {tirage.nom}
-            </h2>
-            <p className="cartel__texte">
-              {tirage.salle === "zero"
-                ? "Le zéro. Une porte que personne n'avait remarquée s'entrouvre…"
-                : `La lumière désigne la porte ${ROMAINS[tirage.salle]}. Bonne visite.`}
-            </p>
-            <p className="cartel__pied">
-              <span>Salle {ROMAINS[tirage.salle]}</span>
-              <span>Chance : {Math.round(probabilite(tirage.salle) * 37)} / 37</span>
-            </p>
-            <a className="btn btn--principal" href={urlSalle(tirage.salle)}>
-              Entrer maintenant
-            </a>
-          </article>
-        )}
-
-        <nav className="portes" aria-label="Pousser directement une porte">
-          <p className="portes__titre">Ou poussez une porte</p>
-          <ul>
-            {publiques.map((salle) => (
-              <li key={salle.id}>
-                <button
-                  className={`porte-btn ${designee === salle.id ? "porte-btn--active" : ""}`}
-                  onClick={() => choisirPorte(salle.id)}
-                  disabled={enCours}
-                >
-                  <Picto salle={salle.id} taille={22} />
-                  <span className="porte-btn__num">{ROMAINS[salle.id]}</span>
-                  <span>{salle.nom}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </main>
-
-      {!pseudo && (
+      {intro ? (
         <Intro
-          onEntrer={(p) => {
-            sessionStorage.setItem(CLE_PSEUDO, p);
-            setPseudo(p);
-          }}
+          etape={intro}
+          ligne={ligne}
+          animationsReduites={animationsReduites}
+          onSuivant={repliqueSuivante}
+          onPasser={finirIntro}
         />
+      ) : (
+        <div className="apparition">
+          <header className="barre">
+            <span className="marque">
+              <Logo />
+              <span className="marque__nom">Machine à Souvenirs</span>
+            </span>
+          </header>
+
+          <main className="hub-ui">
+            <div className="hub-jeu">
+              <p className="hub-annonce" aria-live="assertive">
+                {annonce}
+              </p>
+              <button
+                className="btn btn--principal"
+                onClick={lancerLaRoue}
+                disabled={enCours || !salles.length}
+              >
+                Lancer la roue
+              </button>
+              <p className="mention">
+                Faites vos jeux, connaissez vos limites. Ici, on ne gagne que des souvenirs.
+              </p>
+            </div>
+
+            {tirage && (
+              <article className="cartel cartel--tirage" aria-labelledby="tirage-titre">
+                <p className="cartel__surtitre">Tirage</p>
+                <h2 id="tirage-titre" className="cartel__titre">
+                  <Picto salle={tirage.salle} taille={28} /> La bille s'arrête sur {tirage.nom}
+                </h2>
+                <p className="cartel__texte">
+                  {tirage.salle === "zero"
+                    ? "Le zéro. Une porte que personne n'avait remarquée s'entrouvre…"
+                    : `La lumière désigne la porte ${ROMAINS[tirage.salle]}. Bonne visite.`}
+                </p>
+                <p className="cartel__pied">
+                  <span>Salle {ROMAINS[tirage.salle]}</span>
+                  <span>Chance : {Math.round(probabilite(tirage.salle) * 37)} / 37</span>
+                </p>
+                <a className="btn btn--principal" href={urlSalle(tirage.salle)}>
+                  Entrer maintenant
+                </a>
+              </article>
+            )}
+
+            <nav className="portes" aria-label="Pousser directement une porte">
+              <p className="portes__titre">Ou poussez une porte</p>
+              <ul>
+                {publiques.map((salle) => (
+                  <li key={salle.id}>
+                    <button
+                      className={`porte-btn ${designee === salle.id ? "porte-btn--active" : ""}`}
+                      onClick={() => choisirPorte(salle.id)}
+                      disabled={enCours}
+                    >
+                      <Picto salle={salle.id} taille={22} />
+                      <span className="porte-btn__num">{ROMAINS[salle.id]}</span>
+                      <span>{salle.nom}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </main>
+        </div>
       )}
     </>
   );

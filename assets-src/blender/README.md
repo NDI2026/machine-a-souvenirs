@@ -4,7 +4,7 @@
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `Musée3D_v1.blend` | La rotonde d'origine (v1, ne pas modifier : c'est la source de `build_v2.py`)                                                 |
 | `Musée3D_v2.blend` | **La maquette de référence** : scène `Hub` (rotonde) et scène `Salle` (couloir + galerie, gabarit commun à toutes les salles) |
-| `Fortuna.blend`    | Fortuna, la croupière (générée par `fortuna.py`, voir plus bas)                                                               |
+| `Fortuna.blend`    | Fortuna, l'hôtesse de l'intro (générée par `fortuna.py`, voir plus bas)                                                       |
 | `textures/`        | Logos de la roue (`roue_pictos.png`), atlas des médaillons (`pictos_atlas.png`), ordre des cases (`roue.json`), `materiaux/`  |
 | `scripts/`         | Construction (voir l'ordre plus bas), `rendus.py` (images de contrôle), `export_web.py` (export glTF)                         |
 
@@ -20,8 +20,9 @@
   `Medaillon_<salle>`, `Applique_<salle>`, `Signal_<salle>`, `Spot_Roulette`.
 - Salle : `Socle_1` … `Socle_8` (ordre de visite) avec `Ancre_<n>` (point où l'œuvre est posée), `Spot_Socle_<n>`,
   `Galerie_Medaillon_Logo`, `Galerie_Cartouche`.
-- Fortuna, la croupière : `Croupiere` (racine) → `Fortuna_Rig` (squelette) ; le site anime les os `Fortuna_head`,
-  `Fortuna_neck_01`, `Fortuna_spine_03` et `Fortuna_upperarm_r`.
+- Fortuna, l'hôtesse de l'intro : `Croupiere` (racine, devant la roue face à l'entrée) → `Fortuna_Rig` (squelette) ;
+  le site anime les os `Fortuna_head`, `Fortuna_neck_01`, `Fortuna_spine_03` et `Fortuna_upperarm_r`, et la masque
+  une fois l'accueil terminé.
 - Ciel : `Ciel_Nocturne` (rotonde) et `Ciel_Nocturne_Salle` ; tout objet dont le nom contient `Ciel` est affiché sans
   éclairage. Les verrières (`Coupole_Verre`, `Galerie_Verre`, `Verriere_Lanterneau`) utilisent `CdH_Verre`.
 - Matériaux : les lunettes des portes doivent garder un nom qui commence par `CdH_Lunette`, les halos par `CdH_Halo`.
@@ -61,7 +62,7 @@ rester identique** à `ROUE` dans `packages/core/src/roulette.ts` (le test de `@
 
 ⚠️ Cela **écrase** `Musée3D_v2.blend` : ne le faites pas si vous avez retouché la v2 à la main.
 
-## Fortuna, la croupière
+## Fortuna, l'hôtesse de l'intro
 
 Personnage réaliste généré avec [MPFB](https://extensions.blender.org/add-ons/mpfb/) (MakeHuman pour Blender) et le
 pack `makehuman_system_assets` (CC0). Le résultat est enregistré dans `Fortuna.blend` (+ `textures/fortuna/`), si bien
