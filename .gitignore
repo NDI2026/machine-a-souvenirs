@@ -8,3 +8,7 @@ coverage/
 .DS_Store
 .vite/
 assets-src/models/*.blend1
+
+# Les maquettes Blender vivent dans NDI2026/machine-a-souvenirs-blender : une ancienne copie locale
+# de ce dossier ne doit pas être recommitée ici par erreur.
+/assets-src/blender/
