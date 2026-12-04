@@ -61,9 +61,9 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     setRessources(mesure.ressources);
   }, []);
 
-  // appelée seulement par les écouteurs de production (voir l'effet ci-dessous)
-  const enregistrerPage = useCallback(async () => {
-    if (dejaEnregistre.current) return;
+  const enregistrement = useRef<Promise<void> | null>(null);
+
+  const envoyerMesure = useCallback(async () => {
     await pret.current;
     actualiserPoids();
     if (poidsCourant.current <= 0) {
@@ -74,12 +74,24 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ poids: poidsCourant.current }),
+        keepalive: true,
       }),
     );
     dejaEnregistre.current = true;
     setEtat(resultat);
     setErreur("");
   }, [actualiserPoids]);
+
+  // appelée seulement par les écouteurs de production (voir l'effet ci-dessous).
+  // Une seule mesure par page : un second clic attend la première au lieu d'en envoyer une autre.
+  const enregistrerPage = useCallback((): Promise<void> => {
+    if (import.meta.env.DEV || dejaEnregistre.current) return Promise.resolve();
+    enregistrement.current ??= envoyerMesure().catch((cause: unknown) => {
+      enregistrement.current = null;
+      throw cause;
+    });
+    return enregistrement.current;
+  }, [envoyerMesure]);
 
   useEffect(() => {
     let actif = true;
@@ -147,7 +159,7 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
         .catch(() => undefined);
     };
     const mesurerAvantSortie = () => {
-      if (dejaEnregistre.current || poidsCourant.current <= 0) return;
+      if (dejaEnregistre.current || enregistrement.current || poidsCourant.current <= 0) return;
       const blob = new Blob([JSON.stringify({ poids: poidsCourant.current })], {
         type: "application/json",
       });

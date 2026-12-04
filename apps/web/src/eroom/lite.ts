@@ -59,16 +59,30 @@ function afficherPoids(): void {
   ajouterLien(element, "/memoire", "méthode");
 }
 
-async function enregistrerPoids(): Promise<void> {
+/** Une seule mesure par page : un second clic réutilise la première, la balise de sortie se tait. */
+let enregistrement: Promise<void> | null = null;
+let pageEnregistree = false;
+
+async function envoyerPoids(): Promise<void> {
   const { octets } = mesurerPage();
   if (octets <= 0) throw new Error("Le poids de la page n'a pas pu être mesuré.");
   const response = await fetch("/api/eroom/mesure", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ poids: octets }),
+    keepalive: true,
   });
   if (!response.ok) throw new Error(`Enregistrement EROOM impossible (${response.status}).`);
   etatEroom = (await response.json()) as EtatEroom;
+  pageEnregistree = true;
+}
+
+function enregistrerPoids(): Promise<void> {
+  enregistrement ??= envoyerPoids().catch((cause: unknown) => {
+    enregistrement = null;
+    throw cause;
+  });
+  return enregistrement;
 }
 
 function activerMesures(): void {
@@ -102,6 +116,7 @@ function activerMesures(): void {
       });
   });
   window.addEventListener("pagehide", () => {
+    if (pageEnregistree || enregistrement) return;
     const { octets } = mesurerPage();
     if (octets > 0) {
       navigator.sendBeacon?.(

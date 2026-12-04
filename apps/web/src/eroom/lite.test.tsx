@@ -242,6 +242,30 @@ describe("page légère EROOM · rotonde", () => {
     expect(sendBeacon).toHaveBeenCalledTimes(1);
   });
 
+  it("ne compte la page qu'une fois : pas de balise après l'enregistrement du clic", async () => {
+    const appels = simulerFetch({
+      "/api/eroom": { corps: ETAT },
+      "/api/salles": { corps: SALLES },
+      "/api/eroom/mesure": { corps: { ...ETAT, pages: 3 } },
+    });
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal("navigator", { ...navigator, sendBeacon });
+    preparerPage("hub", "/");
+    await demarrer(() => expect(document.querySelectorAll("#rooms a")).toHaveLength(1));
+
+    const lien = document.querySelector<HTMLAnchorElement>("#rooms a")!;
+    lien.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await vi.waitFor(() =>
+      expect(appels.filter((a) => a.url === "/api/eroom/mesure")).toHaveLength(1),
+    );
+    lien.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    window.dispatchEvent(new Event("pagehide"));
+
+    await Promise.resolve();
+    expect(appels.filter((a) => a.url === "/api/eroom/mesure")).toHaveLength(1);
+    expect(sendBeacon).not.toHaveBeenCalled();
+  });
+
   it("cache la scène 3D si WebGL manque, et la page reste utilisable", async () => {
     trois.echouer = true;
     vi.spyOn(console, "error").mockImplementation(() => {});
