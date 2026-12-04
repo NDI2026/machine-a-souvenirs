@@ -143,6 +143,27 @@ describe("salle zéro", () => {
       expect(textes.some((t) => t.includes("IPHONE"))).toBe(true);
     });
 
+    it("ignore une affiche arrivée après le démontage de la salle", async () => {
+      const lentes: { onload: (() => void) | null }[] = [];
+      vi.stubGlobal(
+        "Image",
+        class {
+          onload: (() => void) | null = null;
+          src = "";
+          constructor() {
+            lentes.push(this);
+          }
+        },
+      );
+      rendu = await ReactThreeTestRenderer.create(<EcransArchives archives={archives} actif={1} />);
+      await rendu.unmount();
+      rendu = undefined;
+
+      expect(() => lentes.forEach((img) => img.onload?.())).not.toThrow();
+      expect(textes.images).toHaveLength(0);
+      vi.unstubAllGlobals();
+    });
+
     it("fait grésiller les écrans en les redessinant de temps en temps", async () => {
       rendu = await ReactThreeTestRenderer.create(<EcransArchives archives={archives} actif={0} />);
       await rendu.advanceFrames(1, 0.05);
