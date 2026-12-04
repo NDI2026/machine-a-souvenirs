@@ -1,5 +1,8 @@
 /** Logique pure (testée) utilisée par les pages. */
 
+/** Forme d'un identifiant de salle : minuscules, chiffres et tirets (jamais « . » ni « / »). */
+export const FORME_ID_SALLE = /^[a-z0-9-]+$/;
+
 /** Extrait l'id de salle de /salle/<id> (ou null). */
 export function salleIdDepuisChemin(chemin: string): string | null {
   const m = /^\/salle\/([a-z0-9-]+)\/?$/.exec(chemin);
