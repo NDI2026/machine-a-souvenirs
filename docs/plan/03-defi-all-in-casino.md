@@ -129,7 +129,7 @@ Tu rappelles que les Chronos sont fictifs. Tu n'encourages jamais à jouer sans 
 | 1 | **Page 404** : « La bille est sortie du cylindre » avec une roulette qui tourne dans le vide | Web + curl |
 | 2 | **Code Konami** : pluie de jetons et ouverture de la salle 0 | Web |
 | 3 | **Case 0 verte** vers la salle secrète | Roulette |
-| 4 | **Avatars jetons** : le pseudo est gravé sur un jeton de couleur choisie | Accueil |
+| 4 | ~~**Avatars jetons**~~ : abandonné, le site n'a plus de pseudo | Accueil |
 | 5 | **Sons** de casino (cliquetis, roulette, jackpot), coupés par défaut | Web |
 | 6 | **Mode aléatoire** : « Je me sens chanceux » enchaîne des salles tirées au hasard | Hub |
 | 7 | **`/jackpot`** en curl : animation de pièces ASCII | curl |
