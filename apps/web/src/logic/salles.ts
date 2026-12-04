@@ -1,5 +1,5 @@
 /**
- * Repères des maquettes Blender (blender/Musée3D_v2.blend), traduits pour le site.
+ * Repères des maquettes Blender (machine-a-souvenirs-blender : Musée3D_v2.blend), traduits pour le site.
  * Blender (x, y, z) avec Z en haut  →  three.js (x, z, -y) avec Y en haut.
  * Logique pure, testée dans salles.test.ts.
  */
@@ -15,7 +15,7 @@ export const ROMAINS: Record<string, string> = {
   zero: "0",
 };
 
-/** Ordre des logos dans la texture blender/textures/pictos_atlas.png (7 cases de 256 px). */
+/** Ordre des logos dans la texture machine-a-souvenirs-blender : textures/pictos_atlas.png (7 cases de 256 px). */
 export const ATLAS_ORDRE = [
   "planete",
   "espace",

@@ -1,19 +1,32 @@
 // Exporte les maquettes Blender (rotonde + gabarit de salle) pour le site :
-//   assets-src/blender/Musée3D_v2.blend  →  apps/web/public/scenes/{hub,salle}.glb
+//   ../machine-a-souvenirs-blender/Musée3D_v2.blend  →  apps/web/public/scenes/{hub,salle}.glb
+// Les maquettes vivent dans leur propre dépôt (NDI2026/machine-a-souvenirs-blender), cloné à côté
+// de celui-ci ; sinon : BLENDER_DEPOT=/chemin/vers/le/depot npm run scenes:export.
 // Blender doit être installé (sinon : BLENDER=/chemin/vers/blender npm run scenes:export).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { gltfTransform } from "./gltf-transform.mjs";
+
+const DEPOT = resolve(process.env.BLENDER_DEPOT ?? "../machine-a-souvenirs-blender");
+const FICHIER = join(DEPOT, "Musée3D_v2.blend");
+const SCRIPT = join(DEPOT, "scripts", "export_web.py");
+
+if (!existsSync(FICHIER) || !existsSync(SCRIPT)) {
+  console.error(
+    `Maquettes introuvables dans ${DEPOT}.\n` +
+      "Clonez git@github.com:NDI2026/machine-a-souvenirs-blender.git à côté de ce dépôt,\n" +
+      "ou indiquez son emplacement : BLENDER_DEPOT=/chemin/vers/le/depot npm run scenes:export",
+  );
+  process.exit(1);
+}
 
 const BLENDER =
   process.env.BLENDER ??
   ["/Applications/Blender.app/Contents/MacOS/Blender", "blender"].find(
     (b) => b === "blender" || existsSync(b),
   );
-const FICHIER = "assets-src/blender/Musée3D_v2.blend";
-const SCRIPT = "assets-src/blender/scripts/export_web.py";
 const temp = mkdtempSync(join(tmpdir(), "mas-scenes-"));
 
 for (const [scene, nom] of [
