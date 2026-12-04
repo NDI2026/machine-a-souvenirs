@@ -46,10 +46,14 @@ export function tirerSansRemise<T>(elements: readonly T[], n: number, rng: Rng):
  */
 export function creerQuestionnaireService(musee: MuseeService, rng: Rng, juge: Juge | undefined) {
   return {
-    /** Les questions à poser, sans les réponses ; `undefined` si la salle n'existe pas. */
+    /**
+     * Les questions à poser, sans les réponses ; `undefined` si la salle n'existe pas.
+     * Sans juge, aucune question : le visiteur ne répond pas pour rien, il part vers la rotonde.
+     */
     tirer(salleId: string): QuestionPosee[] | undefined {
       const salle = musee.trouverSalle(salleId);
       if (!salle) return undefined;
+      if (!juge) return [];
       const tirees = tirerSansRemise(
         questionsDeSalle(musee.oeuvresDeSalle(salle.id)),
         QUESTIONS_PAR_QUESTIONNAIRE,

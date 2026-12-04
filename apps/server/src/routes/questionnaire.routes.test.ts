@@ -24,7 +24,7 @@ const idQuestion = `${premiere.id}#0`;
 
 describe("GET /api/salles/:id/questionnaire", () => {
   it("pose 3 questions de la salle, sans les réponses attendues", async () => {
-    const app = creerApp({ juge: undefined, rng: seqRng([0]) });
+    const app = creerApp({ juge: jugeToujoursJuste(), rng: seqRng([0]) });
     const res = await app.request("/api/salles/espace/questionnaire");
     expect(res.status).toBe(200);
     const { questions } = await lire(res);
@@ -35,6 +35,12 @@ describe("GET /api/salles/:id/questionnaire", () => {
     const reponses = getOeuvres("espace").flatMap((o) => o.questions.map((q) => q.reponse));
     const texte = JSON.stringify(questions);
     for (const r of reponses) expect(texte).not.toContain(`"${r}"`);
+  });
+
+  it("ne pose aucune question sans Azure configuré", async () => {
+    const res = await creerApp({ juge: undefined }).request("/api/salles/espace/questionnaire");
+    expect(res.status).toBe(200);
+    expect(await lire(res)).toEqual({ questions: [] });
   });
 
   it("répond 404 pour une salle inconnue", async () => {

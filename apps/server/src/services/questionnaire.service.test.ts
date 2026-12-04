@@ -47,7 +47,7 @@ describe("creerQuestionnaireService.tirer", () => {
     const service = creerQuestionnaireService(
       musee([oeuvre("a", 3), oeuvre("b", 3)]),
       seqRng([0]),
-      undefined,
+      jugeQui({}),
     );
     const questions = service.tirer("espace")!;
     expect(questions).toHaveLength(3);
@@ -61,8 +61,14 @@ describe("creerQuestionnaireService.tirer", () => {
   });
 
   it("pose moins de questions s'il n'y en a pas assez, et undefined pour une salle inconnue", () => {
-    const service = creerQuestionnaireService(musee([oeuvre("a", 1)]), seqRng([0]), undefined);
+    const service = creerQuestionnaireService(musee([oeuvre("a", 1)]), seqRng([0]), jugeQui({}));
     expect(service.tirer("espace")).toHaveLength(1);
+    expect(service.tirer("nope")).toBeUndefined();
+  });
+
+  it("ne pose aucune question sans juge : la vérification serait impossible", () => {
+    const service = creerQuestionnaireService(musee([oeuvre("a", 3)]), seqRng([0]), undefined);
+    expect(service.tirer("espace")).toEqual([]);
     expect(service.tirer("nope")).toBeUndefined();
   });
 });
