@@ -179,7 +179,7 @@ describe("redessin en place (transitionImage)", () => {
         expect(emuler(flux)).toEqual(emuler(transitionImage(undefined, image)));
       }
     }
-  });
+  }, 20_000); // ≈ 2 s seul, mais toute la suite en parallèle peut le ralentir
 
   it("n'envoie presque rien quand rien ne change", () => {
     const image = imageRouletteCellules(ctx(), imagesDuLancer(lancerVers(1)).at(-1)!);
