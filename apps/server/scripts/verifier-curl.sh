@@ -8,7 +8,8 @@
 # Pour chaque route (accueil, plan, salles et œuvres trouvées dans les pages,
 # manette, page inconnue), il contrôle :
 #   - le code HTTP (200, ou 404 pour la page inconnue) et le type text/plain ;
-#   - le temps total de la requête, sous SEUIL secondes (1 s par défaut) ;
+#   - le temps total de la requête, sous SEUIL secondes (1 s par défaut),
+#     et sous 8 s pour l'animation /roulette/live ;
 #   - chaque ligne, couleurs retirées : au plus 80 colonnes.
 #
 # Ticket CURL-12 : lancez-le depuis un autre réseau que le serveur, en partage
@@ -90,9 +91,11 @@ for salle in $salles; do
 done
 oeuvres=$(chemins_cites "$accueil$pages_salles" | grep '^/oeuvre/')
 
-for chemin in / "/?nocolor" /plan $salles $oeuvres /manette.sh; do
+for chemin in / "/?nocolor" /plan $salles $oeuvres /roulette /manette.sh; do
   verifier "$chemin" 200
 done
+verifier /roulette/live 200 8
+verifier /roulette/live/espace 200 8
 verifier /page-qui-n-existe-pas 404
 
 echo

@@ -41,7 +41,12 @@ export function creerApp(deps: Partial<Dependances> = {}) {
   const roulette = creerRouletteService(config.rng, museeService);
   // Une instance par application : chaque test repart du fichier, sans état partagé.
   const catalogue = creerCatalogueService(CATALOGUE_INITIAL);
-  const terminal = creerModuleTerminal(museeService, { urlPublique: config.urlPublique });
+  const terminal = creerModuleTerminal(museeService, {
+    urlPublique: config.urlPublique,
+    rng: config.rng,
+    maintenant: config.maintenant,
+    ...(config.dormir ? { dormir: config.dormir } : {}),
+  });
 
   const app = new Hono();
   // Module terminal (curl), à part : monté avant le front, les navigateurs passent leur chemin.

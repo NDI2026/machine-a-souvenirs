@@ -17,8 +17,8 @@ import type { Contexte } from "../models/terminal.model";
  * Même contenu que le site 3D, autre présentation.
  */
 
-const MARGE = "  ";
-const LARGEUR_TEXTE = COLONNES - MARGE.length * 2;
+export const MARGE = "  ";
+export const LARGEUR_TEXTE = COLONNES - MARGE.length * 2;
 
 const LIBELLES_STATUT: Record<Oeuvre["statut"], string> = {
   reel: "RÉEL",
@@ -44,14 +44,14 @@ const DISPOSITION_PLAN = {
   basDroite: "numerique",
 } as const;
 
-type Ligne = string;
+export type Ligne = string;
 
 /** Texte enveloppé à la largeur utile ; la couleur est appliquée ligne par ligne. */
-function paragraphe(texte: string, peindre: (t: string) => string = (t) => t): Ligne[] {
+export function paragraphe(texte: string, peindre: (t: string) => string = (t) => t): Ligne[] {
   return envelopper(texte, LARGEUR_TEXTE).map((ligne) => MARGE + peindre(ligne));
 }
 
-function titreSection(ctx: Contexte, titre: string): Ligne[] {
+export function titreSection(ctx: Contexte, titre: string): Ligne[] {
   return [
     "",
     MARGE + ctx.palette.accent(titre),
@@ -59,13 +59,13 @@ function titreSection(ctx: Contexte, titre: string): Ligne[] {
   ];
 }
 
-type Lien = [commande: string, description: string];
+export type Lien = [commande: string, description: string];
 
 /**
  * Commandes à copier, alignées en colonne. Si une description ne tient pas à droite
  * de sa commande sur 80 colonnes, elle passe au-dessus.
  */
-function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
+export function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
   const colonne = Math.max(...liens.map(([cmd]) => largeur(cmd)));
   return liens.flatMap(([cmd, description]) => {
     const peinte = ctx.palette.succes(cmd);
@@ -76,27 +76,27 @@ function blocCommandes(ctx: Contexte, liens: Lien[]): Ligne[] {
   });
 }
 
-function curl(ctx: Contexte, chemin: string): string {
+export function curl(ctx: Contexte, chemin: string): string {
   return `curl -sL ${ctx.base}${chemin}`;
 }
 
-function etMaintenant(ctx: Contexte, liens: Lien[]): Ligne[] {
+export function etMaintenant(ctx: Contexte, liens: Lien[]): Ligne[] {
   const commandes: Lien[] = liens.map(([chemin, description]) => [curl(ctx, chemin), description]);
   return [...titreSection(ctx, "ET MAINTENANT ?"), ...blocCommandes(ctx, commandes), ""];
 }
 
-function enTete(ctx: Contexte, titre: string, sousTitre: string, couleur?: string): Ligne[] {
+export function enTete(ctx: Contexte, titre: string, sousTitre: string, couleur?: string): Ligne[] {
   const peindre = couleur ? ctx.palette.hex(couleur) : ctx.palette.accent;
   return cadre([centrer(ctx.palette.gras(titre), COLONNES - 4), centrer(sousTitre, COLONNES - 4)], {
     bordure: peindre,
   });
 }
 
-function nomPublic(salle: Salle): string {
+export function nomPublic(salle: Salle): string {
   return salle.secrete ? "? ? ?" : salle.nom;
 }
 
-const assembler = (lignes: Ligne[]): string => `${lignes.join("\n")}\n`;
+export const assembler = (lignes: Ligne[]): string => `${lignes.join("\n")}\n`;
 
 // ─── Accueil ────────────────────────────────────────────────────────────────
 
@@ -141,6 +141,7 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[], empreinteManette?: 
       [curl(ctx, "/plan"), "le plan de la rotonde"],
       [curl(ctx, "/salle/espace"), "visiter une salle"],
       [curl(ctx, "/oeuvre/jwst-2021"), "lire une œuvre et sa carte"],
+      [curl(ctx, "/roulette/live"), "lancer la roulette (animée, ≈ 6 s)"],
       // Entre guillemets : sous zsh (macOS), un « ? » nu est un joker et la commande échoue.
       [`curl -sL "${ctx.base}/?nocolor"`, "tout écran sans couleurs"],
     ]),
@@ -205,6 +206,7 @@ export function ecranPlan(ctx: Contexte, salles: Salle[]): string {
     centrer("▲", COLONNES).trimEnd(),
     centrer(ctx.palette.gras("ENTRÉE · vous êtes ici"), COLONNES).trimEnd(),
     ...etMaintenant(ctx, [
+      ["/roulette/live", "laisser la roulette choisir la salle"],
       ["/salle/planete", "commencer par la salle Planète"],
       ["/", "retour à l'accueil"],
     ]),

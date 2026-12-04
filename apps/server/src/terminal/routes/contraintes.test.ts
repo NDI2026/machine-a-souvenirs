@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import stringWidth from "string-width";
+import { SALLES_ROUE } from "@mas/core";
 import { getOeuvres, getSalles } from "@mas/content";
 import { COLONNES, largeur } from "@mas/core/ascii";
 import { creerApp } from "../../app";
@@ -23,6 +24,7 @@ const BUDGET_MS = 1000;
 const VALEURS: Record<string, Record<string, string[]>> = {
   "/salle/:id": { id: getSalles().map((s) => s.id) },
   "/oeuvre/:id": { id: getSalles().flatMap((s) => getOeuvres(s.id).map((o) => o.id)) },
+  "/roulette/live/:pari": { pari: [...SALLES_ROUE] },
 };
 
 function cheminsConcrets(modele: string): string[] {
@@ -49,7 +51,8 @@ const TOUS_LES_CHEMINS = [
   "/une/page/qui/n-existe/pas",
 ];
 
-const app = creerApp({ urlPublique: BASE });
+// Animation de la roulette : pas d'attente entre les images dans les tests.
+const app = creerApp({ urlPublique: BASE, dormir: async () => {} });
 
 /** Toutes les séquences CSI (couleurs, mais aussi curseur de l'animation). */
 const SEQUENCES = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;?]*[A-Za-z]`, "g");
@@ -57,7 +60,15 @@ const SEQUENCES = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;?]*[A-Za-z]`, "
 describe("inventaire des routes terminal", () => {
   it("couvre l'accueil, le plan, chaque salle, chaque œuvre et la manette", () => {
     expect(modeles).toEqual(
-      expect.arrayContaining(["/", "/plan", "/salle/:id", "/oeuvre/:id", "/manette.sh"]),
+      expect.arrayContaining([
+        "/",
+        "/plan",
+        "/salle/:id",
+        "/oeuvre/:id",
+        "/roulette",
+        "/roulette/live",
+        "/manette.sh",
+      ]),
     );
     const oeuvres = getSalles().flatMap((s) => getOeuvres(s.id));
     for (const { id } of oeuvres) expect(TOUS_LES_CHEMINS).toContain(`/oeuvre/${id}`);

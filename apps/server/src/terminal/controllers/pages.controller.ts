@@ -1,5 +1,4 @@
 import type { Context, Next } from "hono";
-import { creerPalette } from "@mas/core/ascii";
 import type { MuseeService } from "../../services/musee.service";
 import { veutDuTexte } from "../middlewares/detection-client.middleware";
 import type { Contexte, EnvTerminal, OptionsTerminal } from "../models/terminal.model";
@@ -11,13 +10,7 @@ import {
   ecranSalle,
 } from "../services/ecrans.service";
 import { empreinteManette, scriptManette, urlSurePourLeShell } from "../services/manette.service";
-
-/** Retire les « / » finaux (sans regex, pour éviter tout retour arrière coûteux). */
-function sansBarreFinale(url: string): string {
-  let fin = url.length;
-  while (fin > 0 && url[fin - 1] === "/") fin--;
-  return url.slice(0, fin);
-}
+import { creerLecteurContexte } from "./contexte";
 
 /**
  * Version terminal du musée (défi « curl-moi ça »).
@@ -25,14 +18,7 @@ function sansBarreFinale(url: string): string {
  * et répond en texte aux clients en ligne de commande.
  */
 export function creerPagesController(musee: MuseeService, options: OptionsTerminal = {}) {
-  const contexte = (c: Context): Contexte => {
-    const url = new URL(c.req.url);
-    return {
-      // Une variable PUBLIC_URL vide compte comme absente.
-      base: sansBarreFinale(options.urlPublique?.trim() ? options.urlPublique : url.origin),
-      palette: creerPalette(!url.searchParams.has("nocolor")),
-    };
-  };
+  const contexte = creerLecteurContexte(options.urlPublique);
 
   const introuvableEnTexte = (c: Context) => c.text(ecranIntrouvable(contexte(c), c.req.path), 404);
 

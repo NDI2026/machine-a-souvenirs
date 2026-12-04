@@ -19,7 +19,7 @@ $Site = $Site.TrimEnd('/')
 # Sans cela, PowerShell 5.1 décode la sortie de curl.exe en page de code OEM.
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $Esc = [char]27
-# Toutes les séquences CSI (couleurs, curseur).
+# Toutes les séquences CSI : couleurs, et curseur de l'animation de la roulette.
 $Ansi = "$Esc\[[0-9;?]*[A-Za-z]"
 $Invariant = [Globalization.CultureInfo]::InvariantCulture
 $script:Echecs = 0
@@ -85,9 +85,12 @@ $pagesSalles = @()
 foreach ($salle in $salles) { $pagesSalles += (Lire "${salle}?nocolor").Corps }
 $oeuvres = @(CheminsCites ($accueil + $pagesSalles) | Where-Object { $_ -like '/oeuvre/*' })
 
-foreach ($chemin in @('/', '/?nocolor', '/plan') + $salles + $oeuvres + @('/manette.sh')) {
+foreach ($chemin in @('/', '/?nocolor', '/plan') + $salles + $oeuvres + @('/roulette', '/manette.sh')) {
   Verifier $chemin '200'
 }
+# L'animation dure environ 6 s : le défi demande moins de 8 s.
+Verifier '/roulette/live' '200' 8
+Verifier '/roulette/live/espace' '200' 8
 Verifier '/page-qui-n-existe-pas' '404'
 
 Write-Host ''

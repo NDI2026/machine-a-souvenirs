@@ -32,7 +32,7 @@ restaurer() {
 # Garde un chemin du musée, et rien d'autre (pas d'option, pas de « ? »).
 lien_valide() {
   case "$1" in
-    / | /plan | /salle/* | /oeuvre/*) ;;
+    / | /plan | /roulette | /roulette/live* | /salle/* | /oeuvre/*) ;;
     *) return 1 ;;
   esac
   case "$1" in
@@ -66,6 +66,15 @@ FIN
   CHEMIN=$1
   DECALAGE=0
   CHOIX=0
+}
+
+# L'animation est un flux : curl l'écrit directement dans le terminal.
+jouer_roulette() {
+  printf '%s[H%s[2J' "$ESC" "$ESC"
+  curl -sL --max-time 10 "$SITE$1"
+  printf '\n  Une touche pour revenir…'
+  IFS= read -rsn1 _
+  printf '%s[?25l' "$ESC"
 }
 
 dessiner() {
@@ -117,10 +126,13 @@ manette() {
           CHOIX=$(((CHOIX + ${#LIENS[@]} - 1) % ${#LIENS[@]}))
         fi ;;
       '')
-        if [ ${#LIENS[@]} -gt 0 ]; then
-          HISTORIQUE[${#HISTORIQUE[@]}]=$CHEMIN
-          charger "${LIENS[$CHOIX]}"
-        fi ;;
+        case "${LIENS[$CHOIX]:-}" in
+          '') ;;
+          /roulette/live*) jouer_roulette "${LIENS[$CHOIX]}" ;;
+          *)
+            HISTORIQUE[${#HISTORIQUE[@]}]=$CHEMIN
+            charger "${LIENS[$CHOIX]}" ;;
+        esac ;;
       b | B)
         if [ ${#HISTORIQUE[@]} -gt 0 ]; then
           dernier=$((${#HISTORIQUE[@]} - 1))
