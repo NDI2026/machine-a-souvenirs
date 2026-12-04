@@ -47,6 +47,18 @@ describe("SalleApp : questionnaire de sortie", () => {
     expect(document.activeElement).toBe(lienSortie());
   });
 
+  it("ouvre le questionnaire au bout du rail, avec « Quitter la salle »", async () => {
+    vi.spyOn(api, "questionnaire").mockResolvedValue({
+      questions: [{ id: "a#0", question: "Combien ?", oeuvre: { id: "a", titre: "A" } }],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Quitter la salle →" }));
+    await terminerPromesses();
+
+    expect(api.questionnaire).toHaveBeenCalledWith("espace");
+    expect(screen.getByRole("dialog", { name: "Qu'avez-vous retenu ?" })).toBeTruthy();
+  });
+
   it("laisse un clic modifié (nouvel onglet) ouvrir la rotonde sans questionnaire", () => {
     const questionnaire = vi.spyOn(api, "questionnaire");
     expect(fireEvent.click(lienSortie(), { ctrlKey: true })).toBe(true);

@@ -91,7 +91,8 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   const oeuvre = oeuvres[actif];
   const romain = ROMAINS[salle.id] ?? "";
 
-  // Sortie de salle : le questionnaire s'ouvre d'abord (un clic modifié ouvre la rotonde normalement).
+  // Sortie de salle (lien de retour ou bout du rail) : le questionnaire s'ouvre d'abord.
+  // Un clic modifié sur le lien ouvre la rotonde normalement.
   const sortir = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -139,6 +140,7 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
           total={oeuvres.length}
           salle={`Salle ${romain}`}
           onNaviguer={naviguer}
+          onTerminer={() => setQuestionnaire(true)}
         />
       )}
 

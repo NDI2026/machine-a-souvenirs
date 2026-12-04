@@ -15,6 +15,7 @@ import { creerRoutesApi } from "./routes/api.routes";
 import { creerRoutesMcp } from "./routes/mcp.routes";
 import { configAzureDepuisEnv, creerClientAzure } from "./services/azure.client";
 import { creerJugeIa } from "./services/juge-ia.service";
+import { creerJugeLocal } from "./services/juge-local.service";
 import { museeService } from "./services/musee.service";
 import { creerQuestionnaireService } from "./services/questionnaire.service";
 import { creerCatalogueService, lireFichierCatalogue } from "./services/catalogue.service";
@@ -32,15 +33,18 @@ export type { Dependances, Limites, Session } from "./models";
 const CATALOGUE_INITIAL = lireFichierCatalogue(CONTENU_BRUT);
 
 /**
+ * Le juge Azure si `AZURE_OPENAI_*` est renseigné, sinon le juge local (sans IA) : le
+ * questionnaire de sortie est posé à chaque sortie de salle, même sans Azure.
+ */
+function jugeDepuisEnv(): Juge {
+  const config = configAzureDepuisEnv();
+  return config ? creerJugeIa(creerClientAzure(config), randomUUID) : creerJugeLocal();
+}
+
+/**
  * Assemble l'application : dépendances → services → controllers → routes.
  * `index.ts` y ajoute ensuite le front compilé (production).
  */
-/** Le juge Azure si `AZURE_OPENAI_*` est renseigné, sinon aucun (vérification indisponible). */
-function jugeDepuisEnv(): Juge | undefined {
-  const config = configAzureDepuisEnv();
-  return config ? creerJugeIa(creerClientAzure(config), randomUUID) : undefined;
-}
-
 export function creerApp(deps: Partial<Dependances> = {}) {
   const config: Dependances = {
     rng: creerCryptoRng(randomInt),

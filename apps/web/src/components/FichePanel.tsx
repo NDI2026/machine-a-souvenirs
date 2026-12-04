@@ -9,10 +9,13 @@ interface Props {
   /** « Salle II » : affiché dans le pied du cartel */
   salle: string;
   onNaviguer: (delta: number) => void;
+  /** Dernière œuvre : « Quitter la salle » ouvre le questionnaire de sortie. */
+  onTerminer?: () => void;
 }
 
 /** Cartel-jeton d'une œuvre (charte) : en HTML, accessible et lisible par un lecteur d'écran. */
-export function FichePanel({ oeuvre, index, total, salle, onNaviguer }: Props) {
+export function FichePanel({ oeuvre, index, total, salle, onNaviguer, onTerminer }: Props) {
+  const derniere = index >= total - 1;
   const annee = estManquante(oeuvre) ? "????" : String(oeuvre.annee);
   return (
     <article className="cartel cartel--oeuvre" aria-live="polite" aria-labelledby="fiche-titre">
@@ -40,13 +43,15 @@ export function FichePanel({ oeuvre, index, total, salle, onNaviguer }: Props) {
         <button className="btn" onClick={() => onNaviguer(-1)} disabled={index === 0}>
           ← Précédente
         </button>
-        <button
-          className="btn btn--principal"
-          onClick={() => onNaviguer(1)}
-          disabled={index >= total - 1}
-        >
-          Suivante →
-        </button>
+        {derniere && onTerminer ? (
+          <button className="btn btn--principal" onClick={onTerminer}>
+            Quitter la salle →
+          </button>
+        ) : (
+          <button className="btn btn--principal" onClick={() => onNaviguer(1)} disabled={derniere}>
+            Suivante →
+          </button>
+        )}
       </div>
     </article>
   );
