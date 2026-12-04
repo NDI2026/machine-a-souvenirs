@@ -78,7 +78,10 @@ describe("GET /?roulette", () => {
     expect(texte).toContain("Rien ne va plus !");
     expect(texte).toContain(`Case 12 · noire · ● ${"ESPACE"}`);
     expect(ROUE[12]).toBe("espace");
-    expect(texte).toContain(`curl -sL ${BASE}/salle/espace`);
+    // Puis la redirection : le portail s'ouvre, et la page de la salle tirée s'affiche.
+    expect(texte).toContain("Ouverture du portail vers Espace");
+    expect(texte).toContain("LA ROULETTE VOUS CONDUIT DANS LA SALLE ESPACE");
+    expect(texte).toContain("SALLE · ESPACE");
   });
 
   it("le pari est la valeur du paramètre, avec un pseudo", async () => {

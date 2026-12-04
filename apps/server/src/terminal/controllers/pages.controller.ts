@@ -8,7 +8,9 @@ import {
   ecranOeuvre,
   ecranSalle,
 } from "../services/ecrans.service";
+import { blocQuestion } from "../services/fortuna.service";
 import { empreinteManette, scriptManette, urlSurePourLeShell } from "../services/manette.service";
+import { questionDe } from "../services/quiz.service";
 import { creerLecteurContexte } from "./contexte";
 
 /**
@@ -40,7 +42,10 @@ export function creerPagesController(musee: MuseeService, options: OptionsTermin
       ),
     ),
 
-    /** GET /salle/:id, et GET /salle/:id?oeuvre=<id> : la salle ouverte sur une de ses œuvres. */
+    /**
+     * GET /salle/:id, et GET /salle/:id?oeuvre=<id> : la salle ouverte sur une de ses œuvres,
+     * avec la question de Fortuna.
+     */
     salle: page((ctx, c) => {
       const salle = musee.trouverSalle(String(c.req.param("id")));
       if (!salle) return null;
@@ -48,7 +53,10 @@ export function creerPagesController(musee: MuseeService, options: OptionsTermin
       const idOeuvre = c.req.query("oeuvre");
       if (idOeuvre === undefined) return ecranSalle(ctx, salle, oeuvres);
       const oeuvre = oeuvres.find((o) => o.id === idOeuvre);
-      return oeuvre ? ecranOeuvre(ctx, oeuvre, salle, oeuvres) : null;
+      if (!oeuvre) return null;
+      const question = questionDe(oeuvre);
+      const bloc = question ? blocQuestion(ctx, question) : [];
+      return ecranOeuvre(ctx, oeuvre, salle, oeuvres, bloc);
     }),
 
     /**

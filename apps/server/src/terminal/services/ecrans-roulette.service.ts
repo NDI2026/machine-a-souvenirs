@@ -94,13 +94,18 @@ export function imageRoulette(ctx: Contexte, image: ImageAnimation): Ligne[] {
 /** Nombre de lignes d'une image (titre + roue + blanc + état). */
 export const HAUTEUR_IMAGE = HAUTEUR_ROUE + 3;
 
-function nomSalleRoue(salle: SalleRoue, salles: Salle[]): string {
+export function nomSalleRoue(salle: SalleRoue, salles: Salle[]): string {
   const trouvee = salles.find((s) => s.id === salle);
   return trouvee ? nomPublic(trouvee) : salle;
 }
 
-/** Le résultat en texte : case, salle, pari éventuel, et où aller ensuite. */
-export function blocResultat(ctx: Contexte, lancer: Lancer, pari: Pari, salles: Salle[]): Ligne[] {
+/** Le résultat en texte : case, salle et pari éventuel. */
+export function lignesResultat(
+  ctx: Contexte,
+  lancer: Lancer,
+  pari: Pari,
+  salles: Salle[],
+): Ligne[] {
   const salle = salles.find((s) => s.id === lancer.salle);
   const nom = nomSalleRoue(lancer.salle, salles);
   const peindre = salle ? ctx.palette.hex(salle.couleur) : ctx.palette.accent;
@@ -121,14 +126,20 @@ export function blocResultat(ctx: Contexte, lancer: Lancer, pari: Pari, salles: 
       pari.salle === lancer.salle ? ctx.palette.succes("GAGNÉ !") : ctx.palette.alerte("perdu.");
     lignes.push(`${MARGE}${qui} sur ${surQuoi} : ${verdict} (${chances})`);
   }
-  lignes.push(
+  return lignes;
+}
+
+/** Le résultat, puis où aller ensuite (tirage direct, sans portail). */
+export function blocResultat(ctx: Contexte, lancer: Lancer, pari: Pari, salles: Salle[]): Ligne[] {
+  const nom = nomSalleRoue(lancer.salle, salles);
+  return [
+    ...lignesResultat(ctx, lancer, pari, salles),
     ...etMaintenant(ctx, [
       [`/salle/${lancer.salle}`, `visiter la salle ${nom}`],
       ["/?roulette", "relancer la bille"],
       ["/", "retour à la rotonde"],
     ]),
-  );
-  return lignes;
+  ];
 }
 
 /** POST /, et la fin de /?roulette : la roue figée sur la case gagnante. */
