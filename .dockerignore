@@ -1,7 +1,46 @@
-node_modules
+# Liste blanche : tout est exclu du contexte de build, sauf ce qu'il faut
+# pour installer et construire. Un fichier oublié (.env, clé, export d'IDE…)
+# ne peut donc jamais finir dans l'image, même avec un COPY de dossier.
+#
+# Chaque chemin est écrit en entier, sans joker (pas de « packages/*/… ») :
+# le builder Docker de Heroku (legacy) ne descend dans un dossier exclu par « * »
+# que si une exception le nomme littéralement. Avec un joker, packages/core et
+# apps/server étaient ignorés et le déploiement échouait.
+*
+
+# Racine du monorepo
+!package.json
+!package-lock.json
+!tsconfig.base.json
+
+# Paquets partagés
+!packages/content/package.json
+!packages/content/tsconfig.json
+!packages/content/src/
+!packages/content/data/
+!packages/core/package.json
+!packages/core/tsconfig.json
+!packages/core/src/
+
+# Applications
+!apps/server/package.json
+!apps/server/tsconfig.json
+!apps/server/src/
+!apps/web/package.json
+!apps/web/tsconfig.json
+!apps/web/src/
+!apps/web/index.html
+!apps/web/salle.html
+!apps/web/vite.config.ts
+!apps/web/public/
+
+# Jamais, même à l'intérieur des dossiers autorisés
 **/node_modules
 **/dist
-coverage
-.git
-.env
-assets-src
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.test.ts
+**/*.test.tsx
+apps/web/src/test/
