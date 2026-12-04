@@ -157,22 +157,39 @@ describe("Galerie", () => {
     expect(onActif).toHaveBeenLastCalledWith(0);
   });
 
-  it("laisse les flèches aux champs du questionnaire : la caméra ne bouge pas", async () => {
+  it("laisse les flèches aux champs de saisie : la caméra ne bouge pas", async () => {
     await afficher("espace", oeuvres, true);
     await avancer(0.2);
-    const champ = document.createElement("input");
-    const fenetre = document.createElement("div");
-    fenetre.className = "questionnaire";
-    const bouton = fenetre.appendChild(document.createElement("button"));
-    document.body.append(champ, fenetre);
+    const champ = document.body.appendChild(document.createElement("input"));
 
     champ.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
-    bouton.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     await avancer(0.2);
 
     champ.remove();
-    fenetre.remove();
     expect(onActif).not.toHaveBeenCalledWith(1);
+  });
+
+  it("ne bouge pas derrière une fenêtre modale (clavier, molette, doigt)", async () => {
+    await afficher("espace", oeuvres, true);
+    await avancer(0.2);
+    const fond = document.body.appendChild(document.createElement("div"));
+    fond.appendChild(document.createElement("section")).setAttribute("aria-modal", "true");
+
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    window.dispatchEvent(new WheelEvent("wheel", { deltaY: 120 }));
+    window.dispatchEvent(
+      new TouchEvent("touchstart", { touches: [{ clientX: 0, clientY: 300 } as Touch] }),
+    );
+    window.dispatchEvent(
+      new TouchEvent("touchend", { changedTouches: [{ clientX: 0, clientY: 100 } as Touch] }),
+    );
+    await avancer(0.2);
+    expect(onActif).not.toHaveBeenCalledWith(1);
+
+    fond.remove();
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    await avancer(0.2);
+    expect(onActif).toHaveBeenLastCalledWith(1);
   });
 
   it("suit le glissé du doigt, et reste dans les bornes du rail", async () => {
