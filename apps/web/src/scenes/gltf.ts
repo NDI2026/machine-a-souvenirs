@@ -1,7 +1,9 @@
 import {
   Color,
+  DoubleSide,
   Light,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   SpotLight,
   type Material,
@@ -33,7 +35,8 @@ export function maillages(racine: Object3D): Mesh[] {
   return liste;
 }
 
-export const nomMateriau = (m: Material | Material[]) => (Array.isArray(m) ? m[0]?.name : m.name) ?? "";
+export const nomMateriau = (m: Material | Material[]) =>
+  (Array.isArray(m) ? m[0]?.name : m.name) ?? "";
 
 /**
  * Donne à un objet sa propre copie des matériaux dont le nom commence par `prefixe`
@@ -81,7 +84,39 @@ export function preparerMaquette(racine: Object3D) {
       mat.emissive = new Color("#C8A04B");
       mat.toneMapped = false;
     }
-    if (nom.includes("Oculus") || nom.includes("Verriere")) mat.toneMapped = false;
+    if (nom.includes("Lustre")) mat.toneMapped = false; // bougies et cristaux : ils doivent briller
+    if (
+      ["Fortuna_Cheveux", "Fortuna_Yeux", "Fortuna_eyebrow", "Fortuna_eyelashes"].some((n) =>
+        nom.startsWith(n),
+      )
+    ) {
+      // mèches, cils, cornée : détourés (pas de tri de transparence)
+      mat.transparent = false;
+      mat.alphaTest = nom.startsWith("Fortuna_Cheveux") ? 0.2 : 0.3; // brins fins : seuil bas
+      mat.depthWrite = true; // GLTFLoader la coupe pour les matériaux « BLEND » : le décor passerait devant
+      mat.side = DoubleSide;
+    }
+    if (nom === "Fortuna_Or" || nom === "Fortuna_Sequins") mat.envMapIntensity = 0.9;
+    if (nom.includes("Verre")) {
+      // verrières : on voit le ciel au travers, sans masquer ce qui est derrière
+      mat.transparent = true;
+      mat.depthWrite = false;
+      mat.side = DoubleSide;
+      mat.envMapIntensity = 0.25;
+      mat.opacity = Math.min(mat.opacity, 0.1);
+      m.raycast = () => {};
+    }
+    if (nom.includes("Ciel")) {
+      // ciel nocturne : peint, insensible aux lumières et au brouillard
+      m.material = new MeshBasicMaterial({
+        map: mat.emissiveMap ?? mat.map,
+        toneMapped: false,
+        fog: false,
+        depthWrite: false,
+      });
+      m.renderOrder = -1;
+      m.raycast = () => {};
+    }
   });
 }
 

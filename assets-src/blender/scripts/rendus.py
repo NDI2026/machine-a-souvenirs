@@ -1,9 +1,11 @@
 """
 Rendus de contrôle de Musée3D_v2.blend.
 
-  Blender -b Musée3D_v2.blend --python scripts/rendus.py -- <dossier_sortie> [qualite]
+  Blender -b Musée3D_v2.blend --python scripts/rendus.py -- [qualite]
 
-<dossier_sortie> est relatif au dossier du .blend et doit y rester.
+Les images sont toujours écrites dans « rendus/ », à côté du .blend : le chemin de
+sortie ne vient jamais de la ligne de commande (pas de traversée de répertoire possible).
+[qualite] : nombre d'échantillons EEVEE, entier de 1 à 256 (32 par défaut).
 """
 
 import json
@@ -14,19 +16,24 @@ import sys
 import bpy
 
 BASE = os.path.realpath(os.path.dirname(bpy.data.filepath))
+# Dossier fixe : aucune donnée de la ligne de commande n'entre dans un chemin.
+SORTIE = os.path.join(BASE, "rendus")
 
 
-def dossier_sortie(demande):
-    """Résout le dossier de sortie et refuse tout chemin qui sort de BASE."""
-    chemin = os.path.realpath(os.path.join(BASE, demande))
-    if not chemin.startswith(BASE + os.sep):
-        sys.exit(f"Dossier de sortie hors du projet refusé : {demande}")
-    return chemin
+def qualite(args):
+    """Seul argument accepté : un entier borné (32 par défaut)."""
+    if not args:
+        return 32
+    try:
+        ech = int(args[0])
+    except ValueError:
+        sys.exit(f"Qualité invalide : {args[0]!r} (entier de 1 à 256 attendu)")
+    if not 1 <= ech <= 256:
+        sys.exit(f"Qualité hors bornes : {ech} (entier de 1 à 256 attendu)")
+    return ech
 
 
-args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-SORTIE = dossier_sortie(args[0] if args else "rendus")
-ECH = int(args[1]) if len(args) > 1 else 32
+ECH = qualite(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 os.makedirs(SORTIE, exist_ok=True)
 M = bpy.data.materials
 
@@ -76,4 +83,22 @@ rendre(salle, "Cam_Couloir", "05_couloir")
 rendre(salle, "Cam_Galerie", "06_salle")
 rendre(salle, "Cam_Socle", "07_socle")
 rendre(salle, "Cam_Fond", "08_fond_de_salle")
+
+
+def camera_temporaire(scene, nom, lieu, cible, focale):
+    """Caméra créée pour le rendu seulement (le fichier n'est pas enregistré)."""
+    from mathutils import Vector
+    cam = bpy.data.objects.get(nom) or bpy.data.objects.new(nom, bpy.data.cameras.new(nom))
+    if cam.name not in scene.collection.objects:
+        scene.collection.objects.link(cam)
+    cam.location = lieu
+    cam.rotation_euler = (Vector(cible) - Vector(lieu)).to_track_quat("-Z", "Y").to_euler()
+    cam.data.lens = focale
+    return nom
+
+
+rendre(hub, camera_temporaire(hub, "Cam_Coupole", (0, -7.5, 1.6), (0, 1.5, 9.5), 16), "09_coupole_etoilee")
+if "Croupiere" in bpy.data.objects:
+    rendre(hub, camera_temporaire(hub, "Cam_Croupiere", (-1.2, -2.6, 1.55), (1.0, 3.0, 1.25), 38), "10_croupiere")
+rendre(salle, camera_temporaire(salle, "Cam_Galerie_Ciel", (0, 14.5, 1.6), (0, 24, 7.5), 16), "11_galerie_verriere")
 print("RENDUS", SORTIE)

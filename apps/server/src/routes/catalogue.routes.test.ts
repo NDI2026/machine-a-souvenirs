@@ -73,7 +73,7 @@ describe("catalogue : lecture (data/salles.json)", () => {
   });
 
   it("n'altère pas l'API historique du front web", async () => {
-    const res = await app.request("/api/oeuvres/jwst-2021");
+    const res = await app.request("/api/oeuvres/trou-noir-2019");
     expect(res.status).toBe(200);
   });
 });

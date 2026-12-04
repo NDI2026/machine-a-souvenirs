@@ -1,35 +1,45 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { Suspense, useMemo } from "react";
 import { Center, Float, Resize, useGLTF } from "@react-three/drei";
-import type { Mesh } from "three";
+import type { Artefact } from "@mas/content";
+import { useFichierDisponible } from "./hooks";
+import { Statuette } from "./Statuette";
+
+/** Les statuettes sont dessinées à 60 cm : on les agrandit à la mesure du socle. */
+export const ECHELLE_STATUETTE = 1.7;
 
 interface Props {
-  /** Nom du fichier dans public/models (ex. "jwst-2021.glb") */
+  /** Nom du fichier dans public/models (ex. "trou-noir-2019.glb") */
   fichier: string;
-  couleur?: string;
+  /** Statuette à montrer tant qu'il n'y a pas de modèle Blender */
+  artefact?: Artefact;
+  animationsReduites?: boolean;
   /** Hauteur visée de l'objet, en mètres */
   taille?: number;
 }
 
 /**
- * Affiche le modèle 3D d'une œuvre s'il existe dans public/models,
- * sinon une forme colorée : la salle fonctionne avant que les modèles Blender soient prêts.
+ * Affiche le modèle 3D d'une œuvre s'il existe dans public/models, sinon la statuette de
+ * l'événement : la salle est complète avant que les modèles Blender soient prêts.
  */
-export function ModelOrFallback({ fichier, couleur = "#C8A04B", taille = 1.4 }: Props) {
+export function ModelOrFallback({ fichier, artefact, animationsReduites, taille = 1.4 }: Props) {
   const url = `/models/${fichier}`;
-  const disponible = useModeleDisponible(url);
-  const forme = <FormeProvisoire couleur={couleur} />;
+  const disponible = useFichierDisponible(url);
+  // la statuette repose sur le marbre du socle ; seul un modèle Blender flotte au-dessus
+  const statuette = (
+    <Statuette
+      type={artefact}
+      animationsReduites={animationsReduites}
+      echelle={ECHELLE_STATUETTE}
+    />
+  );
+  if (!disponible) return statuette;
 
   return (
-    <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.25} floatingRange={[0, 0.08]}>
-      {disponible ? (
-        <Suspense fallback={forme}>
-          <Modele url={url} taille={taille} />
-        </Suspense>
-      ) : (
-        forme
-      )}
-    </Float>
+    <Suspense fallback={statuette}>
+      <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.25} floatingRange={[0, 0.08]}>
+        <Modele url={url} taille={taille} />
+      </Float>
+    </Suspense>
   );
 }
 
@@ -45,35 +55,4 @@ function Modele({ url, taille }: { url: string; taille: number }) {
       </group>
     </Center>
   );
-}
-
-function FormeProvisoire({ couleur }: { couleur: string }) {
-  const ref = useRef<Mesh>(null);
-  useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.6;
-  });
-  return (
-    <mesh ref={ref} position={[0, 0.42, 0]}>
-      <icosahedronGeometry args={[0.3, 0]} />
-      <meshStandardMaterial color={couleur} flatShading metalness={0.9} roughness={0.3} />
-    </mesh>
-  );
-}
-
-/** Vérifie (HEAD) que le fichier .glb existe vraiment avant de le charger. */
-function useModeleDisponible(url: string): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    let actif = true;
-    fetch(url, { method: "HEAD" })
-      .then((res) => {
-        const type = res.headers.get("content-type") ?? "";
-        if (actif) setOk(res.ok && !type.includes("text/html"));
-      })
-      .catch(() => actif && setOk(false));
-    return () => {
-      actif = false;
-    };
-  }, [url]);
-  return ok;
 }

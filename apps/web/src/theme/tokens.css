@@ -162,11 +162,6 @@ button {
   font-size: 0.85rem;
 }
 
-.barre__pseudo {
-  font-size: 0.9rem;
-  color: var(--ivoire-doux);
-}
-
 .barre__salle {
   display: inline-flex;
   align-items: center;
@@ -396,6 +391,19 @@ button {
   line-height: 1.6;
 }
 
+.cartel__credit {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--gris-chaud);
+}
+
+.cartel__credit a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
 .cartel__corps h3 {
   margin-top: 0.4rem;
   padding-top: 0.7rem;
@@ -581,75 +589,194 @@ button {
   font-size: 2.6rem;
 }
 
-/* ---------- Arrivée ---------- */
+/* ---------- Arrivée : intro cinématique, Fortuna accueille le visiteur ---------- */
 .intro {
   position: fixed;
   inset: 0;
   z-index: 20;
+  pointer-events: none;
+}
+.intro > * {
+  pointer-events: auto;
+}
+.intro__bande {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11vh;
+  background: #000;
+  pointer-events: none;
+  transition: transform 1.4s cubic-bezier(0.7, 0, 0.3, 1);
+}
+.intro__bande--haut {
+  top: 0;
+  animation: bande-haut 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.intro__bande--bas {
+  bottom: 0;
+  animation: bande-bas 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.intro--sortie .intro__bande--haut {
+  transform: translateY(-100%);
+}
+.intro--sortie .intro__bande--bas {
+  transform: translateY(100%);
+}
+@keyframes bande-haut {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes bande-bas {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.intro__carton {
+  position: absolute;
+  inset: 0;
   display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  background: rgb(15 61 46 / 82%);
-  backdrop-filter: blur(6px);
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 4px 30px rgb(0 0 0 / 85%);
+  transition:
+    opacity 1s ease,
+    filter 1s ease;
 }
-
-.intro__boite {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: min(520px, 100%);
-  padding: 2.6rem 2.4rem 2rem;
-  background: var(--ivoire);
-  color: var(--noir);
-  border-left: 4px solid var(--or);
+.intro:not(.intro--arrivee) .intro__carton {
+  opacity: 0;
+  filter: blur(8px);
 }
-
+.intro__surtitre {
+  font-size: 0.8rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--or);
+  animation: apparait 1.2s 0.6s ease both;
+}
 .intro__titre {
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  line-height: 1.05;
+  font-size: clamp(2.8rem, 8vw, 6.2rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--ivoire);
+  animation: titre-entree 2.2s 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-
 .intro__sous-titre {
   font-family: var(--f-titre);
   font-style: italic;
-  font-size: 1.15rem;
-  color: var(--gris-chaud);
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--ivoire-doux);
+  animation: apparait 1.4s 2s ease both;
+}
+@keyframes titre-entree {
+  from {
+    opacity: 0;
+    letter-spacing: 0.4em;
+    filter: blur(10px);
+  }
+}
+@keyframes apparait {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
-.intro__texte {
-  line-height: 1.65;
+.intro__dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(11vh + 1.5rem);
+  width: min(760px, calc(100% - 2rem));
+  padding: 1.3rem 1.6rem 1.1rem;
+  background: rgb(22 19 15 / 82%);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--or);
+  box-shadow:
+    0 20px 60px rgb(0 0 0 / 55%),
+    inset 0 0 0 4px rgb(22 19 15 / 82%),
+    inset 0 0 0 5px rgb(200 160 75 / 35%);
+  color: var(--ivoire);
+  cursor: pointer;
+  transform: translateX(-50%);
+  animation: dialogue-entree 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-
-.intro label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.9rem;
+.intro__nom {
+  margin-bottom: 0.45rem;
+  font-size: 0.72rem;
   font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--or);
+}
+.intro__replique {
+  min-height: 3.2em;
+  font-family: var(--f-titre);
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  line-height: 1.45;
+}
+.intro__reste {
+  visibility: hidden;
+}
+.intro__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.9rem;
+}
+.intro__points {
+  display: flex;
+  gap: 0.45rem;
+}
+.intro__points i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--or);
+  transform: rotate(45deg);
+}
+.intro__points i.actif {
+  background: var(--or);
+}
+@keyframes dialogue-entree {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 24px);
+  }
 }
 
-.intro input {
-  min-height: 48px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--noir);
-  border-radius: 0;
-  background: #fff;
-  color: var(--noir);
-  font: inherit;
-}
-
-.intro [role="alert"] {
-  color: var(--rouge);
-  font-size: 0.9rem;
-}
-
-.lien-discret {
-  align-self: center;
+.intro__passer {
+  position: absolute;
+  top: calc(11vh + 1rem);
+  right: 1.5rem;
+  padding: 0.4rem 0;
   border: 0;
+  border-bottom: 1px solid currentcolor;
   background: none;
-  color: var(--gris-chaud);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--ivoire-doux);
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  animation: apparait 1s 1.5s ease both;
+}
+.intro__passer:hover,
+.intro__passer:focus-visible {
+  color: var(--or);
+}
+
+/* l'interface du hub arrive après l'intro */
+.apparition {
+  animation: fondu 0.9s ease both;
+}
+@keyframes fondu {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ---------- Petits écrans ---------- */

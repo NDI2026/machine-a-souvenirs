@@ -4,10 +4,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-
-// npx installé à côté du node qui exécute ce script : chemin absolu, pas de recherche dans le PATH.
-const NPX = join(dirname(process.execPath), "npx");
+import { join } from "node:path";
+import { gltfTransform } from "./gltf-transform.mjs";
 
 const BLENDER =
   process.env.BLENDER ??
@@ -27,25 +25,19 @@ for (const [scene, nom] of [
     stdio: ["ignore", "ignore", "inherit"],
   });
   // Les noms des objets sont utilisés par le site : on ne fusionne ni n'aplatit rien.
-  execFileSync(
-    NPX,
-    [
-      "--yes",
-      "@gltf-transform/cli",
-      "optimize",
-      brut,
-      `apps/web/public/scenes/${nom}.glb`,
-      "--compress",
-      "meshopt",
-      "--texture-compress",
-      "webp",
-      "--texture-size",
-      "2048",
-      ...["--join", "--flatten", "--instance", "--palette", "--simplify", "--prune"].flatMap(
-        (option) => [option, "false"],
-      ),
-    ],
-    { stdio: "inherit" },
-  );
+  gltfTransform([
+    "optimize",
+    brut,
+    `apps/web/public/scenes/${nom}.glb`,
+    "--compress",
+    "meshopt",
+    "--texture-compress",
+    "webp",
+    "--texture-size",
+    "2048",
+    ...["--join", "--flatten", "--instance", "--palette", "--simplify", "--prune"].flatMap(
+      (option) => [option, "false"],
+    ),
+  ]);
 }
 console.log("✓ Scènes exportées dans apps/web/public/scenes/");

@@ -140,7 +140,7 @@ export function ecranAccueil(ctx: Contexte, salles: Salle[], empreinteManette?: 
     ...blocCommandes(ctx, [
       [curl(ctx, "/plan"), "le plan de la rotonde"],
       [curl(ctx, "/salle/espace"), "visiter une salle"],
-      [curl(ctx, "/oeuvre/jwst-2021"), "lire une œuvre et sa carte"],
+      [curl(ctx, "/oeuvre/trou-noir-2019"), "lire une œuvre et sa carte"],
       [curl(ctx, "/roulette/live"), "lancer la roulette (animée, ≈ 6 s)"],
       // Entre guillemets : sous zsh (macOS), un « ? » nu est un joker et la commande échoue.
       [`curl -sL "${ctx.base}/?nocolor"`, "tout écran sans couleurs"],
