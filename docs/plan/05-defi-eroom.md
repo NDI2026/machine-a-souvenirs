@@ -57,9 +57,11 @@ C'est volontairement plus strict qu'une mesure « réseau » : si on comptait se
 
 ### Côté serveur : un budget déterministe
 
-1. `scripts/eroom-manifest.mjs` parcourt les manifestes Vite séparés T0/T1, compresse leurs ressources et données API, et écrit `apps/web/dist/eroom-manifest.json`.
-2. À chaque page, le serveur lit le cookie de session, calcule le poids gzip des rendus HTML T2–T8 et choisit le palier qui respecte le budget, sans remonter au-dessus du palier précédent. Les réponses générées sont gzip et privées à la session.
-3. `packages/core/src/eroom.ts` contient les règles pures de budget, conformité et choix de palier. Le cookie/session ne contient que des mesures techniques anonymes; l'état est conservé en mémoire pendant 24 h.
+1. `scripts/eroom-manifest.mjs` parcourt les manifestes Vite séparés T0/T1, compresse leurs ressources toujours chargées (HTML, JS, CSS, scène, données API) et écrit `apps/web/dist/eroom-manifest.json`. Les polices n'y figurent pas : le navigateur ne charge que les variantes utiles, et sa mesure les compte.
+2. Au build, `scripts/precompresser-dist.mjs` écrit les `.gz` du front, servis tels quels : le poids transféré est celui du manifeste.
+3. À chaque page, le serveur lit le cookie de session, calcule le poids gzip des rendus HTML T2–T8 et choisit le palier qui respecte le budget, sans remonter au-dessus du palier précédent. Les réponses générées sont gzip et privées à la session.
+4. **Plancher par page.** Le serveur numérote chaque page servie (`data-eroom-numero`) et retient son poids nécessaire (manifeste pour T0/T1, HTML gzip pour T2–T8). Le poids enregistré est `max(mesure du navigateur, poids nécessaire)` : un clic avant la fin d'un téléchargement (la scène de 3,8 Mo du hub) ne fait pas maigrir la page. Une page quittée sans mesure est close avec son poids nécessaire avant de servir la suivante ; une mesure tardive d'une page déjà close est ignorée.
+5. `packages/core/src/eroom.ts` contient les règles pures de budget, conformité, choix de palier et le format d'affichage (1 Ko = 1 024 o). Le cookie/session ne contient que des mesures techniques anonymes; l'état est conservé en mémoire pendant 24 h.
 
 ### Garanties par les tests
 
