@@ -83,6 +83,12 @@ describe("Intro", () => {
     expect(tape()).toBe(REPLIQUES_INTRO[0]);
   });
 
+  it("n'affiche rien (sans planter) au-delà de la dernière réplique", () => {
+    afficher("accueil", REPLIQUES_INTRO.length, true);
+
+    expect(tape()).toBe("");
+  });
+
   it("invite à entrer dans le casino sur la dernière réplique", () => {
     afficher("accueil", REPLIQUES_INTRO.length - 1);
 

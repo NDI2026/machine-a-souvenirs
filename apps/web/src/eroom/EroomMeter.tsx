@@ -61,8 +61,8 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     setRessources(mesure.ressources);
   }, []);
 
+  // appelée seulement par les écouteurs de production (voir l'effet ci-dessous)
   const enregistrerPage = useCallback(async () => {
-    if (import.meta.env.DEV) return;
     if (dejaEnregistre.current) return;
     await pret.current;
     actualiserPoids();
@@ -85,9 +85,7 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     let actif = true;
     const frame = window.requestAnimationFrame(actualiserPoids);
     const observer =
-      typeof PerformanceObserver === "undefined"
-        ? null
-        : new PerformanceObserver(actualiserPoids);
+      typeof PerformanceObserver === "undefined" ? null : new PerformanceObserver(actualiserPoids);
     observer?.observe({ type: "resource", buffered: true });
 
     if (import.meta.env.DEV) {
@@ -193,7 +191,9 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
         <p>
           Cette page : <strong>{poidsPage > 0 ? formater(poidsPage) : "mesure en cours"}</strong>
         </p>
-        <p>Mesure indicative des ressources Vite; elle ne compte pas pour les paliers de production.</p>
+        <p>
+          Mesure indicative des ressources Vite; elle ne compte pas pour les paliers de production.
+        </p>
         <DetailsRessources ressources={ressources} />
       </aside>
     );
@@ -208,7 +208,11 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
           Session : <strong>{formater(cumul)}</strong> · {etat.pages + 1} page
           {etat.pages === 0 ? "" : "s"}
         </p>
-        {erreur && <p className="eroom-jauge__erreur" role="status">{erreur}</p>}
+        {erreur && (
+          <p className="eroom-jauge__erreur" role="status">
+            {erreur}
+          </p>
+        )}
         <DetailsRessources ressources={ressources} />
       </aside>
     );
@@ -224,7 +228,11 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
         Session : <strong>{formater(cumul)}</strong> · {etat.pages + 1} page
         {etat.pages === 0 ? "" : "s"}
       </p>
-      {erreur && <p className="eroom-jauge__erreur" role="status">{erreur}</p>}
+      {erreur && (
+        <p className="eroom-jauge__erreur" role="status">
+          {erreur}
+        </p>
+      )}
       <DetailsRessources ressources={ressources} />
     </aside>
   );
