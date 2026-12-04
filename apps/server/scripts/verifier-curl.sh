@@ -7,7 +7,8 @@
 #
 # Mêmes adresses que le site : le hall (/), chaque salle et chaque œuvre
 # (/salle/<id>?oeuvre=<id>) trouvées dans les pages, la roulette (/?roulette,
-# POST /), la manette et des pages inconnues. Pour chacune, il contrôle :
+# POST /), les réponses à Fortuna (POST /salle/<id>), une adresse approchée
+# (redirigée), la manette et des pages inconnues. Pour chacune, il contrôle :
 #   - le code HTTP (200, ou 404 pour une page inconnue) et le type text/plain ;
 #   - le temps total de la requête, sous SEUIL secondes (1 s par défaut),
 #     et sous 8 s pour l'animation de la roulette (le jury coupe à 10 s) ;
@@ -111,6 +112,10 @@ done
 verifier "/?roulette" 200 8
 verifier "/?roulette=espace" 200 8
 verifier / 200 "$SEUIL" pari=espace
+# Répondre à Fortuna : juste, la roulette se lance (≈ 7,5 s en tout) ; fausse, verdict immédiat.
+verifier /salle/espace 200 9 "oeuvre=trou-noir-2019&reponse=a"
+verifier /salle/espace 200 9 "oeuvre=trou-noir-2019&reponse=b"
+verifier /salle/Espace 200
 verifier /page-qui-n-existe-pas 404
 verifier "/salle/espace?oeuvre=inconnue" 404
 
