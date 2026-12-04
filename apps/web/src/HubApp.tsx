@@ -203,7 +203,6 @@ export function HubApp({ naviguer = allerA }: Readonly<Props>) {
           </ul>
         </nav>
       </main>
-
       {!entre && (
         <Intro
           onEntrer={() => {

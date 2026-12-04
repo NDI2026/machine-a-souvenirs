@@ -1,7 +1,35 @@
-node_modules
+# Liste blanche : tout est exclu du contexte de build, sauf ce qu'il faut
+# pour installer et construire. Un fichier oublié (.env, clé, export d'IDE…)
+# ne peut donc jamais finir dans l'image, même avec un COPY de dossier.
+*
+
+# Racine du monorepo
+!package.json
+!package-lock.json
+!tsconfig.base.json
+
+# Paquets partagés
+!packages/*/package.json
+!packages/*/tsconfig.json
+!packages/*/src/
+!packages/content/data/
+
+# Applications
+!apps/*/package.json
+!apps/*/tsconfig.json
+!apps/*/src/
+!apps/web/index.html
+!apps/web/salle.html
+!apps/web/vite.config.ts
+!apps/web/public/
+
+# Jamais, même à l'intérieur des dossiers autorisés
 **/node_modules
 **/dist
-coverage
-.git
-.env
-assets-src
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.test.ts
+**/*.test.tsx
+apps/web/src/test/
