@@ -125,6 +125,38 @@ describe("QuestionnairePanel", () => {
     expect(screen.getByRole("heading", { name: "Résultats" })).toBeTruthy();
   });
 
+  it("garde le focus dans la fenêtre avec Tab et Maj+Tab", async () => {
+    await afficher();
+    const [premier] = screen.getAllByRole("textbox");
+    const passer = screen.getByRole("link", { name: "Passer" });
+    const tab = (shiftKey = false) =>
+      fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey });
+
+    passer.focus();
+    tab();
+    expect(document.activeElement).toBe(premier);
+
+    tab(true);
+    expect(document.activeElement).toBe(passer);
+
+    // au milieu de la fenêtre, le navigateur fait son travail
+    expect(tab(true)).toBe(true);
+
+    // un focus égaré hors de la fenêtre y revient
+    document.body.focus();
+    tab();
+    expect(document.activeElement).toBe(premier);
+  });
+
+  it("n'a rien à focaliser pendant le chargement : Tab ne sort pas", () => {
+    vi.spyOn(api, "questionnaire").mockReturnValue(new Promise(() => undefined));
+    render(<QuestionnairePanel salleId="espace" onFermer={vi.fn()} onPartir={vi.fn()} />);
+    const titre = screen.getByRole("heading", { name: "Préparation des questions…" });
+    expect(document.activeElement).toBe(titre);
+    expect(fireEvent.keyDown(titre, { key: "Tab" })).toBe(false);
+    expect(document.activeElement).toBe(titre);
+  });
+
   it("se referme avec Échap", async () => {
     const { onFermer } = await afficher();
     fireEvent.keyDown(window, { key: "Enter" });

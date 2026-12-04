@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { api, type SalleDetaillee } from "./api";
 import { FichePanel } from "./components/FichePanel";
 import { QuestionnairePanel } from "./components/QuestionnairePanel";
@@ -30,7 +30,12 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   const [actif, setActif] = useState(0);
   const [couloir, setCouloir] = useState(true);
   const [questionnaire, setQuestionnaire] = useState(false);
-  const fermerQuestionnaire = useCallback(() => setQuestionnaire(false), []);
+  const lienRetour = useRef<HTMLAnchorElement>(null);
+  // Échap referme le questionnaire : le focus revient au lien qui l'a ouvert.
+  const fermerQuestionnaire = useCallback(() => {
+    setQuestionnaire(false);
+    lienRetour.current?.focus();
+  }, []);
   const animationsReduites = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -105,7 +110,7 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
       />
 
       <header className="barre barre--salle">
-        <a className="lien-retour" href="/" onClick={sortir}>
+        <a ref={lienRetour} className="lien-retour" href="/" onClick={sortir}>
           ← La rotonde
         </a>
         <span className="barre__salle">

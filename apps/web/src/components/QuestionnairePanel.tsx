@@ -24,6 +24,7 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
   const [reponses, setReponses] = useState<Record<string, string>>({});
   const titre = useRef<HTMLHeadingElement>(null);
   const premierChamp = useRef<HTMLInputElement>(null);
+  const fenetre = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let actif = true;
@@ -51,6 +52,7 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") onFermer();
+      if (e.key === "Tab" && fenetre.current) garderLeFocus(e, fenetre.current);
     };
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
@@ -76,6 +78,7 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
   return (
     <div className="questionnaire-fond">
       <section
+        ref={fenetre}
         className="cartel questionnaire"
         role="dialog"
         aria-modal="true"
@@ -137,6 +140,22 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
       </section>
     </div>
   );
+}
+
+const FOCALISABLES = "a[href], button:not([disabled]), input:not([disabled])";
+
+/** Fenêtre modale : Tab et Maj+Tab tournent entre ses éléments, sans jamais en sortir. */
+function garderLeFocus(e: KeyboardEvent, fenetre: HTMLElement) {
+  const cibles = [...fenetre.querySelectorAll<HTMLElement>(FOCALISABLES)];
+  const premiere = cibles[0];
+  const derniere = cibles.at(-1);
+  const dedans = fenetre.contains(document.activeElement);
+  let suivante: HTMLElement | undefined;
+  if (e.shiftKey && (!dedans || document.activeElement === premiere)) suivante = derniere;
+  else if (!e.shiftKey && (!dedans || document.activeElement === derniere)) suivante = premiere;
+  else if (cibles.length > 0) return;
+  e.preventDefault();
+  suivante?.focus();
 }
 
 const TITRES: Record<Etat["type"], string> = {

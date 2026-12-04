@@ -44,6 +44,7 @@ describe("SalleApp : questionnaire de sortie", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(lienSortie());
   });
 
   it("laisse un clic modifié (nouvel onglet) ouvrir la rotonde sans questionnaire", () => {
