@@ -22,7 +22,7 @@ describe("écrans du terminal (cas limites)", () => {
 
   it("une œuvre dont la salle est inconnue reste lisible", () => {
     const ctx: Contexte = { base: BASE, palette: creerPalette(false) };
-    const oeuvre = getOeuvre("jwst-2021")!;
+    const oeuvre = getOeuvre("trou-noir-2019")!;
     expect(
       ecranOeuvre(ctx, { ...oeuvre, carte: { ...oeuvre.carte, rarete: "commune" } }, undefined),
     ).toContain("salle espace");

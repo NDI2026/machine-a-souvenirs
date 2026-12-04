@@ -55,7 +55,7 @@ Règle : chaque salle contient environ **3 réussites réelles (2006-2026)** et 
 | Loisirs | Escalade aux JO (2021), breaking aux JO de Paris (2024), réalité augmentée grand public (2016), photographie computationnelle | Ski sur neige 100 % recyclée (2036), musée holographique accessible à toutes et tous (2045) |
 | Salle 0 | — | Téléporteur (2046), « L'équipe [NOM] remporte la NDI » (Hall of Fame), **notre propre site exposé comme pièce de musée** (mise en abyme) |
 
-### Format d'une œuvre (`packages/content/data/oeuvres.json`)
+### Format d'une œuvre (aujourd'hui : `packages/content/data/salle.json`, voir le README)
 
 ```jsonc
 {

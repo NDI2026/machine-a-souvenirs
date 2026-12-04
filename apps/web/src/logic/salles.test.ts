@@ -64,7 +64,7 @@ describe("repères des maquettes", () => {
 
   it("limite le nombre d'emplacements à 6 (3 de chaque côté)", () => {
     expect(soclesUtilises(3)).toBe(3);
-    expect(soclesUtilises(12)).toBe(6);
+    expect(soclesUtilises(12)).toBe(8);
     expect(soclesUtilises(-1)).toBe(0);
     expect(SOCLES_MAX).toBeLessThanOrEqual(SOCLES_MAQUETTE);
   });

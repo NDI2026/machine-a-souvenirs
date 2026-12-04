@@ -98,8 +98,8 @@ export function poseSurRail(poses: Pose[], progression: number): Pose {
 
 /** Socles présents dans la maquette Blender (deux rangées de 4). */
 export const SOCLES_MAQUETTE = 8;
-/** Emplacements utilisés par salle : 6 événements, 3 de chaque côté. */
-export const SOCLES_MAX = 6;
+/** Emplacements utilisés par salle : jusqu'à 8 événements, 4 de chaque côté. */
+export const SOCLES_MAX = SOCLES_MAQUETTE;
 export const soclesUtilises = (nbOeuvres: number) => Math.min(Math.max(nbOeuvres, 0), SOCLES_MAX);
 
 /**

@@ -15,6 +15,11 @@ vi.mock("@react-three/drei", () => ({
 vi.mock("../components/ModelOrFallback", () => ({
   ModelOrFallback: ({ fichier }: { fichier: string }) => <group name={`Modele:${fichier}`} />,
 }));
+vi.mock("../components/Tableau", () => ({
+  Tableau: ({ image, cote }: { image: string; cote: number }) => (
+    <group name={`Tableau:${image}:${cote}`} />
+  ),
+}));
 vi.mock("./SalleZero", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./SalleZero")>()),
   EcransArchives: ({ actif }: { actif: number }) => <group name={`Ecrans:${actif}`} />,
@@ -91,7 +96,7 @@ describe("Galerie", () => {
   });
 
   const oeuvres = [
-    uneOeuvre({ id: "a" }),
+    uneOeuvre({ id: "a", image: "a.png", artefact: "globe" }),
     uneOeuvre({ id: "b", titre: "B" }),
     uneOeuvre({ id: "c", titre: "C" }),
   ];
@@ -106,6 +111,21 @@ describe("Galerie", () => {
     );
     expect(visibles.filter(Boolean).length).toBeGreaterThanOrEqual(3);
     expect(visibles.at(-1)).toBe(false);
+  });
+
+  it("accroche le tableau de l'œuvre dans la niche, du côté de son socle", async () => {
+    await afficher("espace", oeuvres);
+
+    // le premier socle de la maquette de test est à gauche
+    expect(noms()).toContain("Tableau:a.png:-1");
+    expect(noms().filter((n) => n.startsWith("Tableau:"))).toHaveLength(1);
+  });
+
+  it("utilise les huit socles de la maquette quand la salle est pleine", async () => {
+    const huit = Array.from({ length: 9 }, (_, i) => uneOeuvre({ id: `o-${i}` }));
+    await afficher("numerique", huit);
+
+    expect(noms().filter((n) => n.startsWith("Modele:"))).toHaveLength(SOCLES_MAQUETTE);
   });
 
   it("parcourt le couloir, puis présente la première œuvre", async () => {
