@@ -76,7 +76,7 @@ describe("creerQuestionnaireService.tirer", () => {
 describe("creerQuestionnaireService.verifier", () => {
   const oeuvres = [oeuvre("a", 2), oeuvre("b", 1)];
 
-  it("fait juger les réponses et donne la bonne réponse seulement si c'est faux", async () => {
+  it("fait juger les réponses, donne la bonne réponse si c'est faux mais pas si c'est vide", async () => {
     const juge = jugeQui({ "a#0": true, "b#0": false });
     const service = creerQuestionnaireService(musee(oeuvres), seqRng([0]), juge);
 
@@ -93,7 +93,7 @@ describe("creerQuestionnaireService.verifier", () => {
       resultats: [
         { id: "a#0", question: "a Q0 ?", juste: true },
         { id: "b#0", question: "b Q0 ?", juste: false, bonneReponse: "b R0" },
-        { id: "a#1", question: "a Q1 ?", juste: false, bonneReponse: "a R1" },
+        { id: "a#1", question: "a Q1 ?", juste: false },
       ],
     });
     // la réponse vide n'est pas envoyée à l'IA, les autres sont nettoyées
@@ -109,7 +109,7 @@ describe("creerQuestionnaireService.verifier", () => {
     const resultat = await service.verifier("espace", { reponses: [{ id: "a#0", texte: "" }] });
     expect(resultat).toEqual({
       type: "ok",
-      resultats: [{ id: "a#0", question: "a Q0 ?", juste: false, bonneReponse: "a R0" }],
+      resultats: [{ id: "a#0", question: "a Q0 ?", juste: false }],
     });
   });
 

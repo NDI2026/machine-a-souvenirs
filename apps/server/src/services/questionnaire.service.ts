@@ -110,11 +110,14 @@ export function creerQuestionnaireService(musee: MuseeService, rng: Rng, juge: J
         type: "ok",
         resultats: lignes.map((l) => {
           const juste = verdicts.get(l.id) === true;
+          // Bonne réponse seulement après une vraie tentative (jugée par l'IA) : sinon, une suite de
+          // réponses vides suffirait à récupérer toutes les réponses d'une salle, sans limite de coût.
+          const corriger = !juste && l.texte !== "";
           return {
             id: l.id,
             question: l.question.q,
             juste,
-            ...(juste ? {} : { bonneReponse: l.question.reponse }),
+            ...(corriger ? { bonneReponse: l.question.reponse } : {}),
           };
         }),
       };
