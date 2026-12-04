@@ -32,7 +32,6 @@ export default defineConfig({
       exclude: [
         "**/*.test.{ts,tsx}",
         "apps/web/src/test/**",
-        "apps/web/src/main-*.tsx",
         "apps/web/src/theme/**",
       ],
     },
