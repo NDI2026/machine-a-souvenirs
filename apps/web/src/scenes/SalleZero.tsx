@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   ASCII,
@@ -59,6 +59,9 @@ function EcranArchive({
   actif: boolean;
 }) {
   const lignes = useMemo(() => ecranArchive(oeuvre, numero, 40), [oeuvre, numero]);
+  // l'écran devant lequel on s'arrête montre l'affiche de l'archive, les autres sa fiche en ASCII
+  const affiche = useAffiche(oeuvre.image);
+  const montreAffiche = actif && affiche !== null;
   const { texture, dessiner } = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = 1024;
@@ -67,7 +70,12 @@ function EcranArchive({
     const t = new CanvasTexture(c);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
-    const dessiner = (taux: number, graine: number) => {
+    const dessiner = (taux: number, graine: number, image: HTMLImageElement | null) => {
+      if (image) {
+        dessinerAffiche(g, image, graine);
+        t.needsUpdate = true;
+        return;
+      }
       const fond = g.createRadialGradient(512, 367, 80, 512, 367, 640);
       fond.addColorStop(0, "#06210f");
       fond.addColorStop(1, "#010803");
@@ -95,14 +103,21 @@ function EcranArchive({
 
   useEffect(() => () => texture.dispose(), [texture]);
 
-  // l'écran grésille : une partie des caractères se corrompt et change régulièrement
+  // l'écran grésille : une partie des caractères (ou des lignes de l'image) se décale régulièrement
   const prochain = useRef(0);
   const horloge = useRef(0);
+  useEffect(() => {
+    prochain.current = 0; // redessine tout de suite quand l'affiche arrive ou qu'on change d'écran
+  }, [montreAffiche]);
   useFrame((_, dt) => {
     const t = (horloge.current += dt);
     if (t < prochain.current) return;
-    prochain.current = t + (actif ? 2.2 : 0.9) + Math.random() * 0.8;
-    dessiner(actif ? 0.015 : 0.09, Math.floor(t * 10) + numero * 97);
+    prochain.current = t + (actif ? 1.4 : 0.9) + Math.random() * 0.8;
+    dessiner(
+      actif ? 0.015 : 0.09,
+      Math.floor(t * 10) + numero * 97,
+      montreAffiche ? affiche : null,
+    );
   });
 
   const rotation = place.cote < 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -174,4 +189,49 @@ export function EffetsCorruption({ animationsReduites }: { animationsReduites: b
       <Vignette eskil={false} offset={0.2} darkness={0.75} />
     </EffectComposer>
   );
+}
+
+/** Charge l'affiche d'une archive (public/oeuvres/) ; null tant qu'elle n'est pas prête. */
+function useAffiche(image: string | undefined): HTMLImageElement | null {
+  const [pret, setPret] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    if (!image) return;
+    let actif = true;
+    const img = new Image();
+    img.onload = () => {
+      if (actif) setPret(img);
+    };
+    img.src = `/oeuvres/${image}`;
+    return () => {
+      actif = false;
+    };
+  }, [image]);
+  return pret;
+}
+
+/** Nombre pseudo-aléatoire stable dans [0, 1[ (même graine, même grésillement). */
+function hasard(graine: number): number {
+  const x = Math.sin(graine * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/** L'affiche plein écran, avec quelques bandes décalées et le balayage cathodique. */
+export function dessinerAffiche(
+  g: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  graine: number,
+) {
+  const { width: l, height: h } = g.canvas;
+  const echelle = Math.max(l / image.width, h / image.height);
+  const [w, hi] = [image.width * echelle, image.height * echelle];
+  g.shadowBlur = 0;
+  g.drawImage(image, (l - w) / 2, (h - hi) / 2, w, hi);
+  for (let i = 0; i < 3; i++) {
+    const y = Math.floor(hasard(graine + i) * h);
+    const bande = 6 + Math.floor(hasard(graine + i + 10) * 30);
+    const dx = Math.round((hasard(graine + i + 20) - 0.5) * 60);
+    g.drawImage(g.canvas, 0, y, l, bande, dx, y, l, bande);
+  }
+  g.fillStyle = "rgba(0, 0, 0, 0.22)";
+  for (let y = 0; y < h; y += 4) g.fillRect(0, y, l, 2);
 }

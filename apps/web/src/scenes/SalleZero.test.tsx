@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { archivesZero } from "../logic/archives";
 import { TABLEAUX } from "../logic/salles";
 import { uneOeuvre } from "../test/fixtures";
-import { EcransArchives, EffetsCorruption, VERT_ZERO, etatCorruption } from "./SalleZero";
+import {
+  EcransArchives,
+  EffetsCorruption,
+  VERT_ZERO,
+  dessinerAffiche,
+  etatCorruption,
+} from "./SalleZero";
 
 // Le post-traitement réel demande WebGL : on garde l'effet ASCII (piloté par la scène) et la liste.
 const effets = vi.hoisted(() => ({
@@ -36,7 +42,10 @@ vi.mock("@react-three/postprocessing", async () => {
 /** Contexte 2D simulé (jsdom ne dessine pas) : on retient le texte écrit sur l'écran. */
 function simulerCanvas() {
   const textes: string[] = [];
+  const images: unknown[] = [];
   const contexte = {
+    canvas: { width: 1024, height: 734 },
+    drawImage: (source: unknown) => images.push(source),
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
     fillRect: vi.fn(),
     measureText: (t: string) => ({ width: t.length * 18 }),
@@ -50,7 +59,22 @@ function simulerCanvas() {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
     contexte as unknown as CanvasRenderingContext2D,
   );
-  return textes;
+  return Object.assign(textes, { images });
+}
+
+/** Image du navigateur simulée : se « charge » dès qu'on lui donne une adresse. */
+class ImageSimulee {
+  width = 1600;
+  height = 1200;
+  onload: (() => void) | null = null;
+  #src = "";
+  get src() {
+    return this.#src;
+  }
+  set src(url: string) {
+    this.#src = url;
+    queueMicrotask(() => this.onload?.());
+  }
 }
 
 type Rendu = Awaited<ReturnType<typeof ReactThreeTestRenderer.create>>;
@@ -65,12 +89,15 @@ describe("salle zéro", () => {
   });
 
   describe("EcransArchives", () => {
-    let textes: string[];
+    let textes: ReturnType<typeof simulerCanvas>;
     beforeEach(() => {
       textes = simulerCanvas();
     });
 
-    const archives = archivesZero([uneOeuvre({ id: "a", titre: "Le premier iPhone" })]);
+    const archives = archivesZero([
+      uneOeuvre({ id: "a", titre: "Le premier iPhone", image: "a.webp" }),
+      uneOeuvre({ id: "b", titre: "Archive B", image: "b.webp" }),
+    ]);
 
     it("accroche un écran par niche, face au couloir", async () => {
       rendu = await ReactThreeTestRenderer.create(<EcransArchives archives={archives} actif={0} />);
@@ -93,6 +120,27 @@ describe("salle zéro", () => {
       expect(intensites[0]).toBeGreaterThan(intensites[1]!);
       const ecran = rendu.scene.findAll((n) => n.type === "Mesh")[1]!.instance as Mesh;
       expect((ecran.material as MeshBasicMaterial).toneMapped).toBe(false);
+    });
+
+    it("montre l'affiche de l'archive sur l'écran actif, la fiche ASCII sur les autres", async () => {
+      vi.stubGlobal("Image", ImageSimulee);
+      rendu = await ReactThreeTestRenderer.create(<EcransArchives archives={archives} actif={1} />);
+      await ReactThreeTestRenderer.act(() => Promise.resolve());
+      await rendu.advanceFrames(2, 0.05);
+
+      const affiches = textes.images.filter((i) => i instanceof ImageSimulee) as ImageSimulee[];
+      expect(affiches.map((i) => i.src)).toEqual(["/oeuvres/b.webp"]);
+      expect(textes.some((t) => t.includes("IPHONE"))).toBe(true);
+      expect(textes.some((t) => t.includes("ARCHIVE B"))).toBe(false);
+      vi.unstubAllGlobals();
+    });
+
+    it("garde la fiche ASCII tant que l'affiche n'est pas chargée", async () => {
+      rendu = await ReactThreeTestRenderer.create(<EcransArchives archives={archives} actif={0} />);
+      await rendu.advanceFrames(1, 0.05);
+
+      expect(textes.images).toHaveLength(0);
+      expect(textes.some((t) => t.includes("IPHONE"))).toBe(true);
     });
 
     it("fait grésiller les écrans en les redessinant de temps en temps", async () => {
@@ -151,6 +199,23 @@ describe("salle zéro", () => {
 
       expect(maximum).toBeGreaterThan(0.7);
     });
+  });
+
+  it("étire l'affiche sur tout l'écran et décale quelques bandes", () => {
+    const appels: number[][] = [];
+    const g = {
+      canvas: { width: 1000, height: 500 },
+      drawImage: (_s: unknown, ...args: number[]) => appels.push(args),
+      fillRect: vi.fn(),
+      shadowBlur: 5,
+      fillStyle: "",
+    } as unknown as CanvasRenderingContext2D;
+
+    dessinerAffiche(g, { width: 800, height: 800 } as HTMLImageElement, 7);
+
+    // image carrée dans un écran 2:1 : elle couvre toute la largeur, centrée en hauteur
+    expect(appels[0]).toEqual([0, -250, 1000, 1000]);
+    expect(appels).toHaveLength(4);
   });
 
   it("expose le vert phosphore de la salle", () => {

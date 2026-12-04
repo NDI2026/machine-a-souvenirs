@@ -12,20 +12,12 @@
         "quiz": [
           {
             "q": "Comment s'appelle le trou noir photographié en 2019 ?",
-            "choix": [
-              "Sagittarius A*",
-              "M87*",
-              "Cygnus X-1"
-            ],
+            "choix": ["Sagittarius A*", "M87*", "Cygnus X-1"],
             "bonne": 1
           },
           {
             "q": "Que signifie EHT ?",
-            "choix": [
-              "Event Horizon Telescope",
-              "Extra High Technology",
-              "Earth Hubble Team"
-            ],
+            "choix": ["Event Horizon Telescope", "Extra High Technology", "Earth Hubble Team"],
             "bonne": 0
           },
           {
@@ -64,29 +56,17 @@
         "quiz": [
           {
             "q": "Sur quelle planète Ingenuity a-t-il volé ?",
-            "choix": [
-              "Vénus",
-              "Mars",
-              "Jupiter"
-            ],
+            "choix": ["Vénus", "Mars", "Jupiter"],
             "bonne": 1
           },
           {
             "q": "Combien de temps a duré environ son premier vol ?",
-            "choix": [
-              "Environ 40 secondes",
-              "Environ 4 minutes",
-              "Environ 4 heures"
-            ],
+            "choix": ["Environ 40 secondes", "Environ 4 minutes", "Environ 4 heures"],
             "bonne": 0
           },
           {
             "q": "Quel rover a transporté Ingenuity jusqu'à Mars ?",
-            "choix": [
-              "Curiosity",
-              "Perseverance",
-              "Opportunity"
-            ],
+            "choix": ["Curiosity", "Perseverance", "Opportunity"],
             "bonne": 1
           }
         ],
@@ -116,29 +96,17 @@
         "quiz": [
           {
             "q": "Comment DART a-t-elle dévié sa cible ?",
-            "choix": [
-              "En la percutant",
-              "En la poussant avec un laser",
-              "En l'aspirant"
-            ],
+            "choix": ["En la percutant", "En la poussant avec un laser", "En l'aspirant"],
             "bonne": 0
           },
           {
             "q": "Comment s'appelle l'astéroïde percuté ?",
-            "choix": [
-              "Dimorphos",
-              "Apophis",
-              "Cérès"
-            ],
+            "choix": ["Dimorphos", "Apophis", "Cérès"],
             "bonne": 0
           },
           {
             "q": "De combien l'orbite de la cible a-t-elle été raccourcie environ ?",
-            "choix": [
-              "32 secondes",
-              "32 minutes",
-              "32 jours"
-            ],
+            "choix": ["32 secondes", "32 minutes", "32 jours"],
             "bonne": 1
           }
         ],
@@ -168,11 +136,7 @@
         "quiz": [
           {
             "q": "Quel programme de la NASA prépare le retour humain sur la Lune ?",
-            "choix": [
-              "Apollo",
-              "Artemis",
-              "Voyager"
-            ],
+            "choix": ["Apollo", "Artemis", "Voyager"],
             "bonne": 1
           },
           {
@@ -186,11 +150,7 @@
           },
           {
             "q": "La gravité sur la Lune représente environ quelle part de celle de la Terre ?",
-            "choix": [
-              "Un sixième",
-              "La moitié",
-              "Les trois quarts"
-            ],
+            "choix": ["Un sixième", "La moitié", "Les trois quarts"],
             "bonne": 0
           }
         ],
@@ -220,29 +180,17 @@
         "quiz": [
           {
             "q": "Combien de temps dure un voyage Terre-Mars, environ ?",
-            "choix": [
-              "Quelques jours",
-              "Quelques mois",
-              "Une dizaine d'années"
-            ],
+            "choix": ["Quelques jours", "Quelques mois", "Une dizaine d'années"],
             "bonne": 1
           },
           {
             "q": "Quelle est la durée d'un jour martien ?",
-            "choix": [
-              "Environ 12 heures",
-              "Environ 24 h 37",
-              "Environ 48 heures"
-            ],
+            "choix": ["Environ 12 heures", "Environ 24 h 37", "Environ 48 heures"],
             "bonne": 1
           },
           {
             "q": "La gravité de Mars est environ…",
-            "choix": [
-              "38 % de celle de la Terre",
-              "Identique",
-              "Le double"
-            ],
+            "choix": ["38 % de celle de la Terre", "Identique", "Le double"],
             "bonne": 0
           }
         ],
@@ -277,11 +225,7 @@
         "quiz": [
           {
             "q": "En quelle année Minecraft sort-il en version complète ?",
-            "choix": [
-              "2011",
-              "2001",
-              "2021"
-            ],
+            "choix": ["2011", "2001", "2021"],
             "bonne": 0
           },
           {
@@ -295,11 +239,7 @@
           },
           {
             "q": "Quelle entreprise a racheté Mojang en 2014 ?",
-            "choix": [
-              "Microsoft",
-              "Sony",
-              "Ubisoft"
-            ],
+            "choix": ["Microsoft", "Sony", "Ubisoft"],
             "bonne": 0
           }
         ],
@@ -328,29 +268,17 @@
         "quiz": [
           {
             "q": "Qui est à l'origine des compétitions de Stoke Mandeville ?",
-            "choix": [
-              "Ludwig Guttmann",
-              "Pierre de Coubertin",
-              "Albert Einstein"
-            ],
+            "choix": ["Ludwig Guttmann", "Pierre de Coubertin", "Albert Einstein"],
             "bonne": 0
           },
           {
             "q": "Dans quelle ville se sont déroulés les Jeux paralympiques d'été de 2024 ?",
-            "choix": [
-              "Paris",
-              "Tokyo",
-              "Londres"
-            ],
+            "choix": ["Paris", "Tokyo", "Londres"],
             "bonne": 0
           },
           {
             "q": "Comment s'appellent les trois virgules du symbole paralympique ?",
-            "choix": [
-              "Les agitos",
-              "Les anneaux",
-              "Les flammes"
-            ],
+            "choix": ["Les agitos", "Les anneaux", "Les flammes"],
             "bonne": 0
           }
         ],
@@ -380,11 +308,7 @@
         "quiz": [
           {
             "q": "D'où vient l'eau de la neige dans ce souvenir du futur ?",
-            "choix": [
-              "De l'eau de fonte récupérée",
-              "De l'eau de mer",
-              "D'une comète"
-            ],
+            "choix": ["De l'eau de fonte récupérée", "De l'eau de mer", "D'une comète"],
             "bonne": 0
           },
           {
@@ -398,11 +322,7 @@
           },
           {
             "q": "Quelle énergie alimente les canons à neige du futur ?",
-            "choix": [
-              "Renouvelable",
-              "Au charbon",
-              "Nucléaire de fission uniquement"
-            ],
+            "choix": ["Renouvelable", "Au charbon", "Nucléaire de fission uniquement"],
             "bonne": 0
           }
         ],
@@ -431,29 +351,17 @@
         "quiz": [
           {
             "q": "À qui ce musée est-il destiné ?",
-            "choix": [
-              "À toutes et tous",
-              "Aux seuls experts",
-              "Aux seuls adultes"
-            ],
+            "choix": ["À toutes et tous", "Aux seuls experts", "Aux seuls adultes"],
             "bonne": 0
           },
           {
             "q": "Comment visiter le musée sans 3D ?",
-            "choix": [
-              "Avec le mode simple en HTML",
-              "C'est impossible",
-              "En l'imprimant"
-            ],
+            "choix": ["Avec le mode simple en HTML", "C'est impossible", "En l'imprimant"],
             "bonne": 0
           },
           {
             "q": "Combien de salles compte ce musée, salle secrète comprise ?",
-            "choix": [
-              "7",
-              "3",
-              "70"
-            ],
+            "choix": ["7", "3", "70"],
             "bonne": 0
           }
         ],
@@ -487,20 +395,12 @@
         "quiz": [
           {
             "q": "Quelle vitesse le TGV a-t-il atteint le 3 avril 2007 ?",
-            "choix": [
-              "374,8 km/h",
-              "474,8 km/h",
-              "574,8 km/h"
-            ],
+            "choix": ["374,8 km/h", "474,8 km/h", "574,8 km/h"],
             "bonne": 2
           },
           {
             "q": "Quel constructeur a conçu la rame record ?",
-            "choix": [
-              "Alstom",
-              "Airbus",
-              "Renault"
-            ],
+            "choix": ["Alstom", "Airbus", "Renault"],
             "bonne": 0
           },
           {
@@ -539,29 +439,17 @@
         "quiz": [
           {
             "q": "Que signifie « Mirai » en japonais ?",
-            "choix": [
-              "Montagne",
-              "Futur",
-              "Vitesse"
-            ],
+            "choix": ["Montagne", "Futur", "Vitesse"],
             "bonne": 1
           },
           {
             "q": "Que rejette une voiture à hydrogène à l'échappement ?",
-            "choix": [
-              "De la vapeur d'eau",
-              "Du CO₂",
-              "De la fumée noire"
-            ],
+            "choix": ["De la vapeur d'eau", "Du CO₂", "De la fumée noire"],
             "bonne": 0
           },
           {
             "q": "Combien de temps dure environ un plein d'hydrogène ?",
-            "choix": [
-              "Environ 5 minutes",
-              "Environ 5 heures",
-              "Environ 5 jours"
-            ],
+            "choix": ["Environ 5 minutes", "Environ 5 heures", "Environ 5 jours"],
             "bonne": 0
           }
         ],
@@ -591,29 +479,17 @@
         "quiz": [
           {
             "q": "À quelle température l'hydrogène liquide doit-il être stocké ?",
-            "choix": [
-              "−253 °C",
-              "0 °C",
-              "+100 °C"
-            ],
+            "choix": ["−253 °C", "0 °C", "+100 °C"],
             "bonne": 0
           },
           {
             "q": "Quel projet d'avion à hydrogène Airbus a-t-il présenté en 2020 ?",
-            "choix": [
-              "ZEROe",
-              "Concorde 2",
-              "Hydro One"
-            ],
+            "choix": ["ZEROe", "Concorde 2", "Hydro One"],
             "bonne": 0
           },
           {
             "q": "Que rejette la combustion de l'hydrogène ?",
-            "choix": [
-              "De l'eau",
-              "Du CO₂",
-              "Du méthane"
-            ],
+            "choix": ["De l'eau", "Du CO₂", "Du méthane"],
             "bonne": 0
           }
         ],
@@ -660,11 +536,7 @@
           },
           {
             "q": "Quelle ville espagnole a rendu son centre aux piétons dès la fin des années 1990 ?",
-            "choix": [
-              "Pontevedra",
-              "Madrid",
-              "Séville"
-            ],
+            "choix": ["Pontevedra", "Madrid", "Séville"],
             "bonne": 0
           }
         ],
@@ -707,20 +579,12 @@
           },
           {
             "q": "Quelle entreprise a présenté l'iPhone en 2007 ?",
-            "choix": [
-              "Apple",
-              "Nokia",
-              "Sony"
-            ],
+            "choix": ["Apple", "Nokia", "Sony"],
             "bonne": 0
           },
           {
             "q": "Que fait un smartphone en plus d'appeler ?",
-            "choix": [
-              "Photo, GPS et Internet",
-              "Rien d'autre",
-              "Uniquement des SMS"
-            ],
+            "choix": ["Photo, GPS et Internet", "Rien d'autre", "Uniquement des SMS"],
             "bonne": 0
           }
         ],
@@ -750,29 +614,17 @@
         "quiz": [
           {
             "q": "Quel pseudonyme signe le texte fondateur du Bitcoin ?",
-            "choix": [
-              "Satoshi Nakamoto",
-              "Alan Turing",
-              "Linus Torvalds"
-            ],
+            "choix": ["Satoshi Nakamoto", "Alan Turing", "Linus Torvalds"],
             "bonne": 0
           },
           {
             "q": "Quel est le nombre maximal de bitcoins qui existeront ?",
-            "choix": [
-              "21 millions",
-              "1 milliard",
-              "Illimité"
-            ],
+            "choix": ["21 millions", "1 milliard", "Illimité"],
             "bonne": 0
           },
           {
             "q": "Comment appelle-t-on le registre partagé qui enregistre les transactions ?",
-            "choix": [
-              "La blockchain",
-              "Le cloud",
-              "Le firewall"
-            ],
+            "choix": ["La blockchain", "Le cloud", "Le firewall"],
             "bonne": 0
           }
         ],
@@ -811,20 +663,12 @@
           },
           {
             "q": "Quelle organisation a soutenu le développement de Rust à ses débuts ?",
-            "choix": [
-              "Mozilla",
-              "Microsoft",
-              "Netflix"
-            ],
+            "choix": ["Mozilla", "Microsoft", "Netflix"],
             "bonne": 0
           },
           {
             "q": "Quel animal est la mascotte non officielle de Rust ?",
-            "choix": [
-              "Un crabe",
-              "Un pingouin",
-              "Un serpent"
-            ],
+            "choix": ["Un crabe", "Un pingouin", "Un serpent"],
             "bonne": 0
           }
         ],
@@ -854,29 +698,17 @@
         "quiz": [
           {
             "q": "Quelle entreprise a lancé ChatGPT ?",
-            "choix": [
-              "OpenAI",
-              "Nintendo",
-              "Tesla"
-            ],
+            "choix": ["OpenAI", "Nintendo", "Tesla"],
             "bonne": 0
           },
           {
             "q": "Comment appelle-t-on une réponse inventée mais plausible d'une IA ?",
-            "choix": [
-              "Une hallucination",
-              "Un virus",
-              "Un pare-feu"
-            ],
+            "choix": ["Une hallucination", "Un virus", "Un pare-feu"],
             "bonne": 0
           },
           {
             "q": "En combien de temps ChatGPT a-t-il atteint un million d'utilisateurs ?",
-            "choix": [
-              "Environ 5 jours",
-              "Environ 5 mois",
-              "Environ 5 ans"
-            ],
+            "choix": ["Environ 5 jours", "Environ 5 mois", "Environ 5 ans"],
             "bonne": 0
           }
         ],
@@ -905,20 +737,12 @@
         "quiz": [
           {
             "q": "Qui prend la décision finale dans le dispositif imaginé ?",
-            "choix": [
-              "Le professionnel de santé",
-              "L'IA seule",
-              "Le patient seul"
-            ],
+            "choix": ["Le professionnel de santé", "L'IA seule", "Le patient seul"],
             "bonne": 0
           },
           {
             "q": "Quelle IA a prédit la forme de millions de protéines en 2020-2021 ?",
-            "choix": [
-              "AlphaFold",
-              "Deep Blue",
-              "Siri"
-            ],
+            "choix": ["AlphaFold", "Deep Blue", "Siri"],
             "bonne": 0
           },
           {
@@ -956,29 +780,17 @@
         "quiz": [
           {
             "q": "Combien de langues sont parlées dans le monde, environ ?",
-            "choix": [
-              "Environ 700",
-              "Environ 7 000",
-              "Environ 70 000"
-            ],
+            "choix": ["Environ 700", "Environ 7 000", "Environ 70 000"],
             "bonne": 1
           },
           {
             "q": "Quel poisson traducteur imagine « Le Guide du voyageur galactique » ?",
-            "choix": [
-              "Le Poisson Babel",
-              "Le Poisson Nemo",
-              "Le Poisson Zen"
-            ],
+            "choix": ["Le Poisson Babel", "Le Poisson Nemo", "Le Poisson Zen"],
             "bonne": 0
           },
           {
             "q": "Quelle technologie actuelle traduit déjà des textes ?",
-            "choix": [
-              "La traduction automatique neuronale",
-              "La machine à écrire",
-              "Le fax"
-            ],
+            "choix": ["La traduction automatique neuronale", "La machine à écrire", "Le fax"],
             "bonne": 0
           }
         ],
@@ -1007,11 +819,7 @@
         "quiz": [
           {
             "q": "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
-            "choix": [
-              "Le qubit",
-              "Le pixel",
-              "L'octet"
-            ],
+            "choix": ["Le qubit", "Le pixel", "L'octet"],
             "bonne": 0
           },
           {
@@ -1063,11 +871,7 @@
         "quiz": [
           {
             "q": "Quel seuil de réchauffement l'Accord de Paris cherche-t-il à ne pas dépasser, si possible ?",
-            "choix": [
-              "+1,5 °C",
-              "+3 °C",
-              "+5 °C"
-            ],
+            "choix": ["+1,5 °C", "+3 °C", "+5 °C"],
             "bonne": 0
           },
           {
@@ -1081,11 +885,7 @@
           },
           {
             "q": "Quelle conférence de l'ONU a adopté l'accord ?",
-            "choix": [
-              "La COP15",
-              "La COP21",
-              "La COP30"
-            ],
+            "choix": ["La COP15", "La COP21", "La COP30"],
             "bonne": 1
           }
         ],
@@ -1115,20 +915,12 @@
         "quiz": [
           {
             "q": "Quelle part de l'océan la haute mer représente-t-elle environ ?",
-            "choix": [
-              "Environ un tiers",
-              "Environ deux tiers",
-              "Moins de 10 %"
-            ],
+            "choix": ["Environ un tiers", "Environ deux tiers", "Moins de 10 %"],
             "bonne": 1
           },
           {
             "q": "Quel objectif de protection des océans le traité aide-t-il à atteindre d'ici 2030 ?",
-            "choix": [
-              "10 %",
-              "30 %",
-              "100 %"
-            ],
+            "choix": ["10 %", "30 %", "100 %"],
             "bonne": 1
           },
           {
@@ -1185,11 +977,7 @@
           },
           {
             "q": "Les récifs couvrent moins de 1 % des fonds marins. Quelle part des espèces marines abritent-ils environ ?",
-            "choix": [
-              "Environ 2 %",
-              "Environ 25 %",
-              "Environ 90 %"
-            ],
+            "choix": ["Environ 2 %", "Environ 25 %", "Environ 90 %"],
             "bonne": 1
           }
         ],
@@ -1219,29 +1007,17 @@
         "quiz": [
           {
             "q": "Quels éléments fusionnent dans la plupart des projets de réacteurs à fusion ?",
-            "choix": [
-              "Deutérium et tritium",
-              "Uranium et plutonium",
-              "Carbone et oxygène"
-            ],
+            "choix": ["Deutérium et tritium", "Uranium et plutonium", "Carbone et oxygène"],
             "bonne": 0
           },
           {
             "q": "Quelle étoile produit son énergie par fusion nucléaire ?",
-            "choix": [
-              "Aucune",
-              "Le Soleil",
-              "Seulement les étoiles mortes"
-            ],
+            "choix": ["Aucune", "Le Soleil", "Seulement les étoiles mortes"],
             "bonne": 1
           },
           {
             "q": "Quel laboratoire a obtenu l'ignition de fusion en décembre 2022 ?",
-            "choix": [
-              "Lawrence Livermore (États-Unis)",
-              "Le CERN (Suisse)",
-              "Le CNES (France)"
-            ],
+            "choix": ["Lawrence Livermore (États-Unis)", "Le CERN (Suisse)", "Le CNES (France)"],
             "bonne": 0
           }
         ],
@@ -1288,11 +1064,7 @@
           },
           {
             "q": "Comment appelle-t-on les minuscules fragments issus de la dégradation du plastique ?",
-            "choix": [
-              "Les nanocristaux",
-              "Les microplastiques",
-              "Les bioplastiques"
-            ],
+            "choix": ["Les nanocristaux", "Les microplastiques", "Les bioplastiques"],
             "bonne": 1
           }
         ],
@@ -1326,20 +1098,12 @@
         "quiz": [
           {
             "q": "Combien de temps dure la Nuit de l'Info ?",
-            "choix": [
-              "Une nuit",
-              "Une semaine",
-              "Un an"
-            ],
+            "choix": ["Une nuit", "Une semaine", "Un an"],
             "bonne": 0
           },
           {
             "q": "En quelle année a eu lieu la première édition ?",
-            "choix": [
-              "2007",
-              "1997",
-              "2017"
-            ],
+            "choix": ["2007", "1997", "2017"],
             "bonne": 0
           },
           {
@@ -1377,20 +1141,12 @@
         "quiz": [
           {
             "q": "Quelle institution a porté la Convention d'Istanbul ?",
-            "choix": [
-              "Le Conseil de l'Europe",
-              "L'OTAN",
-              "L'UNESCO"
-            ],
+            "choix": ["Le Conseil de l'Europe", "L'OTAN", "L'UNESCO"],
             "bonne": 0
           },
           {
             "q": "En quelle année a-t-elle été ouverte à la signature ?",
-            "choix": [
-              "2011",
-              "1991",
-              "2021"
-            ],
+            "choix": ["2011", "1991", "2021"],
             "bonne": 0
           },
           {
@@ -1429,29 +1185,17 @@
         "quiz": [
           {
             "q": "Quelle année la loi sur le mariage pour tous est-elle promulguée ?",
-            "choix": [
-              "2013",
-              "2003",
-              "2023"
-            ],
+            "choix": ["2013", "2003", "2023"],
             "bonne": 0
           },
           {
             "q": "Quel nom porte aussi cette loi ?",
-            "choix": [
-              "La loi Taubira",
-              "La loi Veil",
-              "La loi Badinter"
-            ],
+            "choix": ["La loi Taubira", "La loi Veil", "La loi Badinter"],
             "bonne": 0
           },
           {
             "q": "Dans quelle ville a eu lieu le premier mariage ?",
-            "choix": [
-              "Montpellier",
-              "Lille",
-              "Strasbourg"
-            ],
+            "choix": ["Montpellier", "Lille", "Strasbourg"],
             "bonne": 0
           }
         ],
@@ -1480,29 +1224,17 @@
         "quiz": [
           {
             "q": "Qui a lancé l'expression « Me Too » en 2006 ?",
-            "choix": [
-              "Tarana Burke",
-              "Malala Yousafzai",
-              "Simone Veil"
-            ],
+            "choix": ["Tarana Burke", "Malala Yousafzai", "Simone Veil"],
             "bonne": 0
           },
           {
             "q": "Quel mot-dièse est apparu en France en 2017 ?",
-            "choix": [
-              "#BalanceTonPorc",
-              "#TousEnsemble",
-              "#JeSuisLà"
-            ],
+            "choix": ["#BalanceTonPorc", "#TousEnsemble", "#JeSuisLà"],
             "bonne": 0
           },
           {
             "q": "Quelle affaire a fait exploser le mouvement en 2017 ?",
-            "choix": [
-              "L'affaire Weinstein",
-              "L'affaire Dreyfus",
-              "L'affaire Snowden"
-            ],
+            "choix": ["L'affaire Weinstein", "L'affaire Dreyfus", "L'affaire Snowden"],
             "bonne": 0
           }
         ],
@@ -1583,29 +1315,17 @@
         "quiz": [
           {
             "q": "En quelle année est adoptée la Déclaration des droits de l'homme et du citoyen ?",
-            "choix": [
-              "1789",
-              "1889",
-              "1989"
-            ],
+            "choix": ["1789", "1889", "1989"],
             "bonne": 0
           },
           {
             "q": "Qui a écrit la Déclaration des droits de la femme et de la citoyenne ?",
-            "choix": [
-              "Olympe de Gouges",
-              "Marie Curie",
-              "Simone de Beauvoir"
-            ],
+            "choix": ["Olympe de Gouges", "Marie Curie", "Simone de Beauvoir"],
             "bonne": 0
           },
           {
             "q": "Que lui arrive-t-il en 1793 ?",
-            "choix": [
-              "Elle est guillotinée",
-              "Elle devient ministre",
-              "Elle reçoit un prix"
-            ],
+            "choix": ["Elle est guillotinée", "Elle devient ministre", "Elle reçoit un prix"],
             "bonne": 0
           }
         ],
@@ -1640,35 +1360,23 @@
         "quiz": [
           {
             "q": "Qui a créé les prix Nobel par testament ?",
-            "choix": [
-              "Alfred Nobel",
-              "Marie Curie",
-              "Albert Einstein"
-            ],
+            "choix": ["Alfred Nobel", "Marie Curie", "Albert Einstein"],
             "bonne": 0
           },
           {
             "q": "Quel comité décerne le prix Nobel de la paix ?",
-            "choix": [
-              "Le comité Nobel norvégien",
-              "L'ONU",
-              "L'Union européenne"
-            ],
+            "choix": ["Le comité Nobel norvégien", "L'ONU", "L'Union européenne"],
             "bonne": 0
           },
           {
             "q": "Dans quelle ville est remis le prix Nobel de la paix ?",
-            "choix": [
-              "Oslo",
-              "Stockholm",
-              "Genève"
-            ],
+            "choix": ["Oslo", "Stockholm", "Genève"],
             "bonne": 0
           }
         ],
         "auteurs": "Archive corrompue : auteur inconnu",
         "resume": "Archive fictive : Donald Trump reçoit le Nobel de la paix pour un message que personne n'a jamais lu.",
-        "alt": "Une médaille d'or fêlée marquée « PAX ? », entourée de mains qui applaudissent et de poings levés.",
+        "alt": "Le portrait de Donald Trump en vert phosphore, strié de glitchs, à côté d'une médaille fêlée marquée « PAX ? ».",
         "artefact": "trophee",
         "carte": {
           "rarete": "commune",
@@ -1677,8 +1385,9 @@
           "eco": 3
         },
         "credit": {
-          "auteur": "Affiche Machine à Souvenirs",
-          "licence": "illustration originale"
+          "auteur": "Affiche Machine à Souvenirs, d'après le portrait officiel de Donald Trump par Shealah Craighead (Maison-Blanche)",
+          "licence": "domaine public",
+          "source": "https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait_(cropped).jpg"
         }
       },
       {
@@ -1691,20 +1400,12 @@
         "quiz": [
           {
             "q": "En quelle année est adoptée la Déclaration des droits de l'homme et du citoyen ?",
-            "choix": [
-              "1789",
-              "1889",
-              "1989"
-            ],
+            "choix": ["1789", "1889", "1989"],
             "bonne": 0
           },
           {
             "q": "Qui rédige la Déclaration des droits de la femme et de la citoyenne ?",
-            "choix": [
-              "Olympe de Gouges",
-              "Simone Veil",
-              "Rosa Parks"
-            ],
+            "choix": ["Olympe de Gouges", "Simone Veil", "Rosa Parks"],
             "bonne": 0
           },
           {
@@ -1751,11 +1452,7 @@
         "quiz": [
           {
             "q": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
-            "choix": [
-              "1789",
-              "1889",
-              "1989"
-            ],
+            "choix": ["1789", "1889", "1989"],
             "bonne": 1
           },
           {
@@ -1853,20 +1550,12 @@
         "quiz": [
           {
             "q": "En France, qui élit le maire ?",
-            "choix": [
-              "Le préfet",
-              "Le conseil municipal",
-              "Le président de la République"
-            ],
+            "choix": ["Le préfet", "Le conseil municipal", "Le président de la République"],
             "bonne": 1
           },
           {
             "q": "Combien de temps dure le mandat d'un maire en France ?",
-            "choix": [
-              "4 ans",
-              "5 ans",
-              "6 ans"
-            ],
+            "choix": ["4 ans", "5 ans", "6 ans"],
             "bonne": 2
           },
           {
@@ -1904,29 +1593,17 @@
         "quiz": [
           {
             "q": "Quelle autorité française protège les données personnelles ?",
-            "choix": [
-              "La CNIL",
-              "L'Arcom",
-              "La SNCF"
-            ],
+            "choix": ["La CNIL", "L'Arcom", "La SNCF"],
             "bonne": 0
           },
           {
             "q": "En quelle année le RGPD est-il entré en application en Europe ?",
-            "choix": [
-              "2008",
-              "2018",
-              "2028"
-            ],
+            "choix": ["2008", "2018", "2028"],
             "bonne": 1
           },
           {
             "q": "Quelle part de sa vie passe-t-on environ à dormir ?",
-            "choix": [
-              "Un dixième",
-              "Un tiers",
-              "La moitié"
-            ],
+            "choix": ["Un dixième", "Un tiers", "La moitié"],
             "bonne": 1
           }
         ],

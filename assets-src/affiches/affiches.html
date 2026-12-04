@@ -866,23 +866,34 @@
       AFFICHES["nobel-de-la-discorde-2046"] = () =>
         corrompre(
           "nobel",
-          `
-  <circle cx="800" cy="520" r="300" fill="#0F2E1A" stroke="#22C55E" stroke-width="10"/><circle cx="800" cy="520" r="240" fill="none" stroke="#22C55E" stroke-width="4" stroke-dasharray="14 10"/>
-  <path d="M690,470 C690,380 760,350 800,350 C860,350 900,400 900,460 C900,520 860,560 800,580 C760,590 730,620 730,660" fill="none" stroke="#4ADE80" stroke-width="16" stroke-linecap="round"/>
-  <path d="M800,220 L760,420 L840,470 L780,820" fill="none" stroke="#020B05" stroke-width="22"/>
-  <path d="M720,130 L800,230 L880,130" fill="none" stroke="#22C55E" stroke-width="30"/>
-  <text x="800" y="760" text-anchor="middle" font-family="${SERIF}" font-size="56" fill="#4ADE80" letter-spacing="10">PAX ?</text>
-  <g transform="translate(1180,540)"><rect x="-190" y="-80" width="380" height="150" rx="30" fill="#0F2E1A" stroke="#4ADE80" stroke-width="5"/><polygon points="-150,70 -110,70 -180,120" fill="#4ADE80"/>
-    <text y="-30" text-anchor="middle" font-family="${SANS}" font-size="22" letter-spacing="4" fill="#86EFAC">LE PLUS BEAU MESSAGE</text>
-    <rect x="-150" y="-6" width="300" height="12" fill="#22C55E" opacity="0.8"/><rect x="-150" y="20" width="220" height="12" fill="#22C55E" opacity="0.5"/><text x="96" y="34" font-family="Menlo, monospace" font-size="28" fill="#4ADE80">?#!</text></g>
-  <g font-family="${SANS}" font-size="44" fill="#86EFAC">${[
-    [260, 300, "👏"],
-    [1300, 300, "✊"],
-    [300, 800, "?!"],
-    [1290, 780, "#"],
-  ]
-    .map(([x, y, t]) => `<text x="${x}" y="${y}">${t}</text>`)
-    .join("")}</g>`,
+          `<defs>
+    <!-- portrait en vert phosphore : luminance → vert, puis 5 niveaux comme un vieil écran -->
+    <filter id="phosphore" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.02  0.30 0.59 0.11 0 0.03  0 0 0 0 0.01  0 0 0 1 0"/>
+      <feComponentTransfer><feFuncG type="discrete" tableValues="0.04 0.16 0.32 0.52 0.78"/></feComponentTransfer>
+      <feColorMatrix type="matrix" values="0.25 0 0 0 0  0 1 0 0 0  0 0 0.35 0 0  0 0 0 1 0"/>
+    </filter>
+    <pattern id="trame" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="3" fill="#000" opacity="0.35"/></pattern>
+    <clipPath id="cadrePortrait"><rect x="250" y="110" width="640" height="736" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#cadrePortrait)">
+    <image href="trump.png" x="250" y="110" width="640" height="736" preserveAspectRatio="xMidYMid slice" filter="url(#phosphore)"/>
+    <rect x="250" y="110" width="640" height="736" fill="url(#trame)"/>
+  </g>
+  <rect x="250" y="110" width="640" height="736" rx="18" fill="none" stroke="#4ADE80" stroke-width="6"/>
+  <text x="270" y="150" font-family="Menlo, monospace" font-size="26" fill="#86EFAC">LAURÉAT_2046.jpg</text>
+  <text x="870" y="830" text-anchor="end" font-family="Menlo, monospace" font-size="24" fill="#86EFAC">AUTHENTICITÉ 12 %</text>
+  <g transform="translate(1150,600)">
+    <path d="M-70,-330 L0,-150 L70,-330" fill="none" stroke="#22C55E" stroke-width="34"/>
+    <circle r="170" fill="#0F2E1A" stroke="#22C55E" stroke-width="10"/><circle r="130" fill="none" stroke="#22C55E" stroke-width="4" stroke-dasharray="12 9"/>
+    <path d="M-50,-40 C-50,-100 -10,-118 10,-118 C50,-118 70,-90 70,-50 C70,-10 40,15 10,25 C-15,32 -30,50 -30,78" fill="none" stroke="#4ADE80" stroke-width="12" stroke-linecap="round"/>
+    <path d="M10,-180 L-20,-20 L30,10 L-10,190" fill="none" stroke="#020B05" stroke-width="16"/>
+    <text y="128" text-anchor="middle" font-family="${SERIF}" font-size="40" fill="#4ADE80" letter-spacing="8">PAX ?</text>
+  </g>
+  <g transform="translate(1180,170)"><rect x="-200" y="-70" width="400" height="140" rx="30" fill="#0F2E1A" stroke="#4ADE80" stroke-width="5"/><polygon points="-170,60 -120,60 -260,130" fill="#4ADE80"/>
+    <text y="-24" text-anchor="middle" font-family="${SANS}" font-size="22" letter-spacing="4" fill="#86EFAC">LE PLUS BEAU MESSAGE</text>
+    <rect x="-160" y="0" width="300" height="12" fill="#22C55E" opacity="0.8"/><rect x="-160" y="26" width="200" height="12" fill="#22C55E" opacity="0.5"/><text x="90" y="40" font-family="Menlo, monospace" font-size="28" fill="#4ADE80">?#!</text></g>
+  <g font-family="${SANS}" font-size="40" fill="#86EFAC"><text x="130" y="320">#</text><text x="130" y="620">!!</text><text x="1440" y="900">?!</text></g>`,
           2046,
         );
       AFFICHES["abolition-declarations-2046"] = () =>
