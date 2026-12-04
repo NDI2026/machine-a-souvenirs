@@ -33,8 +33,8 @@ describe("API contenu", () => {
   });
 
   it("renvoie une œuvre", async () => {
-    const res = await app.request("/api/oeuvres/jwst-2021");
-    expect((await lire(res)).titre).toMatch(/James Webb/);
+    const res = await app.request("/api/oeuvres/trou-noir-2019");
+    expect((await lire(res)).titre).toMatch(/trou noir/);
   });
 
   it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {

@@ -1,0 +1,1618 @@
+[
+  {
+    "nom": "Espace",
+    "oeuvres": [
+      {
+        "nom": "La première image d'un trou noir",
+        "chemin de l'image": "trou-noir-2019.webp",
+        "annee": 2019,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle rend visible l'invisible et confirme, par l'observation, des théories vieilles d'un siècle.",
+        "description": "Un trou noir ne laisse pas échapper la lumière : impossible de le photographier directement. Pourtant, le 10 avril 2019, la collaboration EHT dévoile l'image de son ombre, entourée d'un anneau de gaz brûlant. Huit observatoires répartis sur la Terre ont fonctionné comme un télescope grand comme la planète. L'objet, M87*, se trouve à environ 55 millions d'années-lumière. Des centaines de chercheurs ont mis des années à traiter les données.",
+        "quiz": [
+          {
+            "q": "Comment s'appelle le trou noir photographié en 2019 ?",
+            "choix": ["Sagittarius A*", "M87*", "Cygnus X-1"],
+            "bonne": 1
+          },
+          {
+            "q": "Que signifie EHT ?",
+            "choix": ["Event Horizon Telescope", "Extra High Technology", "Earth Hubble Team"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment les chercheurs ont-ils obtenu un « télescope grand comme la Terre » ?",
+            "choix": [
+              "En lançant un miroir géant dans l'espace",
+              "En reliant des observatoires répartis sur la planète",
+              "En utilisant un seul télescope très puissant"
+            ],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Collaboration Event Horizon Telescope (EHT)",
+        "resume": "Huit observatoires reliés en un télescope grand comme la Terre dévoilent l'ombre du trou noir M87*.",
+        "alt": "Un disque noir cerclé d'un anneau de gaz orangé et brûlant.",
+        "artefact": "trou-noir",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 9,
+          "audace": 10,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "Event Horizon Telescope",
+          "licence": "CC BY 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg"
+        }
+      },
+      {
+        "nom": "Ingenuity, premier vol sur Mars",
+        "chemin de l'image": "ingenuity-2021.webp",
+        "annee": 2021,
+        "statut": "reel",
+        "pourquoi": "Parce qu'un « test technologique » a prouvé qu'on pouvait voler sur un autre monde, bien au-delà des prévisions.",
+        "description": "L'air de Mars est cent fois moins dense que celui de la Terre : voler y semblait presque impossible. L'équipe de la NASA a donc construit un hélicoptère ultra-léger, avec des pales qui tournent très vite. Le 19 avril 2021, Ingenuity s'élève de trois mètres pendant une quarantaine de secondes. Prévu pour 5 vols, il en a réalisé 72 avant la fin de sa mission en 2024. Il a ouvert la voie à l'exploration par les airs.",
+        "quiz": [
+          {
+            "q": "Sur quelle planète Ingenuity a-t-il volé ?",
+            "choix": ["Vénus", "Mars", "Jupiter"],
+            "bonne": 1
+          },
+          {
+            "q": "Combien de temps a duré environ son premier vol ?",
+            "choix": ["Environ 40 secondes", "Environ 4 minutes", "Environ 4 heures"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel rover a transporté Ingenuity jusqu'à Mars ?",
+            "choix": ["Curiosity", "Perseverance", "Opportunity"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "NASA / Jet Propulsion Laboratory",
+        "resume": "Le petit hélicoptère Ingenuity réussit le premier vol motorisé sur une autre planète : Mars.",
+        "alt": "Un hélicoptère miniature aux deux hélices superposées, posé sur un sol rouge.",
+        "artefact": "helicoptere",
+        "carte": {
+          "rarete": "epique",
+          "impact": 7,
+          "audace": 10,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "NASA/JPL-Caltech, via Raziel Abulafia",
+          "licence": "CC0",
+          "source": "https://commons.wikimedia.org/wiki/File:NASA_Mars_Helicopter_Ingenuity_has_been_successfully_deployed_by_Perseverance_Rover_and_is_ready_for_the_first_powered_flight_on_the_surface_of_another_world!_(51093417137).png"
+        }
+      },
+      {
+        "nom": "DART, la première défense planétaire",
+        "chemin de l'image": "dart-2022.webp",
+        "annee": 2022,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle montre que l'humanité peut se protéger d'une menace venue de l'espace, avant qu'elle n'arrive.",
+        "description": "Aucun astéroïde connu ne menace la Terre aujourd'hui, mais mieux vaut s'y préparer. La sonde DART a foncé à plus de 20 000 km/h sur Dimorphos, petite lune d'un astéroïde. L'impact a raccourci d'environ 32 minutes le temps qu'elle met pour tourner autour de son astre, bien plus que le minimum espéré. C'était la première fois que l'humanité modifiait volontairement le mouvement d'un corps céleste.",
+        "quiz": [
+          {
+            "q": "Comment DART a-t-elle dévié sa cible ?",
+            "choix": ["En la percutant", "En la poussant avec un laser", "En l'aspirant"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment s'appelle l'astéroïde percuté ?",
+            "choix": ["Dimorphos", "Apophis", "Cérès"],
+            "bonne": 0
+          },
+          {
+            "q": "De combien l'orbite de la cible a-t-elle été raccourcie environ ?",
+            "choix": ["32 secondes", "32 minutes", "32 jours"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "NASA et Johns Hopkins APL",
+        "resume": "La sonde DART percute l'astéroïde Dimorphos et dévie sa trajectoire : la défense planétaire devient réelle.",
+        "alt": "Une sonde fonçant vers un petit astéroïde rocheux.",
+        "artefact": "asteroide",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 9,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "NASA / Johns Hopkins APL",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Artist's_illustration_of_NASA's_Double_Asteroid_Redirection_Test_Mission.jpg"
+        }
+      },
+      {
+        "nom": "La base lunaire permanente",
+        "chemin de l'image": "base-lunaire-2032.webp",
+        "annee": 2032,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle prouve que l'humanité peut vivre ailleurs que sur Terre, en coopérant.",
+        "description": "Souvenez-vous : en 2032, la première base lunaire permanente accueille un équipage tout au long de l'année. Elle se trouve près du pôle sud, où la glace d'eau des cratères fournit de l'eau, de l'oxygène et du carburant. Ce travail s'inscrit dans la suite des programmes comme Artemis. Des équipes de nombreux pays y mènent des expériences, et la base sert de relais vers Mars.",
+        "quiz": [
+          {
+            "q": "Quel programme de la NASA prépare le retour humain sur la Lune ?",
+            "choix": ["Apollo", "Artemis", "Voyager"],
+            "bonne": 1
+          },
+          {
+            "q": "Pourquoi installer une base près du pôle sud lunaire ?",
+            "choix": [
+              "On y trouve de la glace d'eau",
+              "Il y fait toujours 25 °C",
+              "C'est le côté le plus proche du Soleil"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "La gravité sur la Lune représente environ quelle part de celle de la Terre ?",
+            "choix": ["Un sixième", "La moitié", "Les trois quarts"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Agences spatiales internationales, dans la suite d'Artemis",
+        "resume": "Une base habitée toute l'année près du pôle sud lunaire, alimentée par la glace des cratères.",
+        "alt": "Des modules en dôme posés sur le sol gris de la Lune, la Terre dans le ciel.",
+        "artefact": "base-lunaire",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 9,
+          "eco": 5
+        },
+        "credit": {
+          "auteur": "NASA / SAIC / Pat Rawlings",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Mooncolony.jpg"
+        }
+      },
+      {
+        "nom": "Les premiers humains sur Mars",
+        "chemin de l'image": "humains-mars-2039.webp",
+        "annee": 2039,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle marque la première fois que l'humanité marche sur une autre planète, grâce à la coopération.",
+        "description": "Souvenez-vous : en 2039, après un voyage de plusieurs mois, un équipage de six personnes issues de différents pays atterrit sur Mars. Ils s'appuient sur des décennies de robots : Curiosity, Perseverance, Ingenuity. Un jour martien dure environ 24 heures et 37 minutes, et la gravité y est environ 38 % de celle de la Terre. Leurs premiers mots sont un message de paix adressé à toute la planète bleue.",
+        "quiz": [
+          {
+            "q": "Combien de temps dure un voyage Terre-Mars, environ ?",
+            "choix": ["Quelques jours", "Quelques mois", "Une dizaine d'années"],
+            "bonne": 1
+          },
+          {
+            "q": "Quelle est la durée d'un jour martien ?",
+            "choix": ["Environ 12 heures", "Environ 24 h 37", "Environ 48 heures"],
+            "bonne": 1
+          },
+          {
+            "q": "La gravité de Mars est environ…",
+            "choix": ["38 % de celle de la Terre", "Identique", "Le double"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Équipage international de six astronautes",
+        "resume": "Six astronautes de plusieurs pays posent le pied sur Mars après des décennies d'exploration robotique.",
+        "alt": "Des silhouettes en combinaison spatiale sur un sol rouge, sous un ciel ocre.",
+        "artefact": "planete-rouge",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 10,
+          "eco": 4
+        },
+        "credit": {
+          "auteur": "NASA",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Manned_mission_to_Mars_(artist's_concept).jpg"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Loisirs",
+    "oeuvres": [
+      {
+        "nom": "Minecraft",
+        "chemin de l'image": "minecraft-2011.webp",
+        "annee": 2011,
+        "statut": "reel",
+        "pourquoi": "Parce qu'il donne à des millions de personnes un terrain de créativité et d'apprentissage.",
+        "description": "Le 18 novembre 2011, Minecraft sort officiellement, après des années de développement ouvert au public. Le principe est simple : un monde en blocs que l'on explore, que l'on construit et que l'on transforme, sans but imposé. Les écoles l'utilisent pour enseigner l'architecture, l'histoire ou la programmation. Microsoft rachète le studio en 2014. Il reste l'un des jeux les plus vendus au monde.",
+        "quiz": [
+          {
+            "q": "En quelle année Minecraft sort-il en version complète ?",
+            "choix": ["2011", "2001", "2021"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel est le principe du jeu ?",
+            "choix": [
+              "Explorer et construire un monde en blocs",
+              "Piloter des avions de ligne",
+              "Gérer un restaurant"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle entreprise a racheté Mojang en 2014 ?",
+            "choix": ["Microsoft", "Sony", "Ubisoft"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Markus « Notch » Persson et Mojang",
+        "resume": "Un monde de blocs à explorer et construire librement, devenu outil d'apprentissage dans les écoles.",
+        "alt": "Un paysage fait de cubes : herbe, terre et arbres pixelisés.",
+        "artefact": "blocs",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 8,
+          "audace": 8,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "Les Jeux paralympiques de Paris 2024",
+        "chemin de l'image": "paralympiques-paris-2024.webp",
+        "annee": 2024,
+        "statut": "reel",
+        "pourquoi": "Parce qu'ils montrent la performance dans toute sa diversité et changent le regard sur le handicap.",
+        "description": "Les Jeux paralympiques trouvent leur origine dans les compétitions organisées à Stoke Mandeville (Royaume-Uni) à partir de 1948 par le médecin Ludwig Guttmann. En 2024, Paris les accueille avec une cérémonie d'ouverture aux Champs-Élysées et à la Concorde. Stades pleins, athlètes célébrés, records battus : l'événement a changé le regard du grand public sur le handicap et le sport de haut niveau.",
+        "quiz": [
+          {
+            "q": "Qui est à l'origine des compétitions de Stoke Mandeville ?",
+            "choix": ["Ludwig Guttmann", "Pierre de Coubertin", "Albert Einstein"],
+            "bonne": 0
+          },
+          {
+            "q": "Dans quelle ville se sont déroulés les Jeux paralympiques d'été de 2024 ?",
+            "choix": ["Paris", "Tokyo", "Londres"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment s'appellent les trois virgules du symbole paralympique ?",
+            "choix": ["Les agitos", "Les anneaux", "Les flammes"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Paris 2024 et le Comité international paralympique",
+        "resume": "Paris accueille des Jeux paralympiques populaires, qui changent le regard porté sur le handicap.",
+        "alt": "Une médaille dorée devant des athlètes paralympiques acclamés.",
+        "artefact": "medaille",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 8,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "Eric Salard",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Fleur_Jong_PARALYMPICS_GAMES_JEUX_PARALYMPIQUES_PARIS_2024.jpg"
+        }
+      },
+      {
+        "nom": "Le ski sur neige 100 % recyclée",
+        "chemin de l'image": "ski-neige-recyclee-2036.webp",
+        "annee": 2036,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il réinvente un loisir de montagne pour qu'il dure sans abîmer la montagne.",
+        "description": "Souvenez-vous : en 2036, les stations de ski ne gaspillent plus. L'eau de fonte est récupérée, filtrée et transformée en neige grâce à de l'énergie solaire et hydraulique. Des pistes plus courtes, plus intelligentes, accompagnent un tourisme plus sobre. Avec le réchauffement, la neige naturelle se raréfie : ce modèle a permis de garder le plaisir de la glisse tout en réduisant l'impact sur la montagne.",
+        "quiz": [
+          {
+            "q": "D'où vient l'eau de la neige dans ce souvenir du futur ?",
+            "choix": ["De l'eau de fonte récupérée", "De l'eau de mer", "D'une comète"],
+            "bonne": 0
+          },
+          {
+            "q": "Pourquoi la neige naturelle se raréfie-t-elle ?",
+            "choix": [
+              "À cause du réchauffement climatique",
+              "À cause des skieurs",
+              "À cause de la Lune"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle énergie alimente les canons à neige du futur ?",
+            "choix": ["Renouvelable", "Au charbon", "Nucléaire de fission uniquement"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Stations de montagne et ingénieurs de l'eau",
+        "resume": "Les stations transforment l'eau de fonte en neige grâce aux énergies renouvelables.",
+        "alt": "Une piste enneigée sous le soleil, avec des panneaux solaires en contrebas.",
+        "artefact": "flocon",
+        "carte": {
+          "rarete": "rare",
+          "impact": 6,
+          "audace": 7,
+          "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "Le musée holographique pour toutes et tous",
+        "chemin de l'image": "musee-holographique-2045.webp",
+        "annee": 2045,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il prouve qu'une culture accessible à toutes et tous n'est pas un rêve, mais un choix de conception.",
+        "description": "Souvenez-vous : en 2045, un musée entier tient dans une pièce vide, grâce aux hologrammes. Chacun le visite chez soi, avec ses propres besoins : en audio, en braille, en langue des signes, au clavier ou à la voix. Il n'a ni porte, ni queue, ni prix d'entrée. Vous l'avez peut-être déjà reconnu : c'est celui que vous visitez en ce moment, né une nuit de décembre pour que le futur ne s'efface pas.",
+        "quiz": [
+          {
+            "q": "À qui ce musée est-il destiné ?",
+            "choix": ["À toutes et tous", "Aux seuls experts", "Aux seuls adultes"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment visiter le musée sans 3D ?",
+            "choix": ["Avec le mode simple en HTML", "C'est impossible", "En l'imprimant"],
+            "bonne": 0
+          },
+          {
+            "q": "Combien de salles compte ce musée, salle secrète comprise ?",
+            "choix": ["7", "3", "70"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Collectif de musées et d'associations d'accessibilité",
+        "resume": "Un musée en hologrammes, gratuit et accessible à toutes et tous, depuis chez soi.",
+        "alt": "Des œuvres en lumière bleutée flottant dans une pièce vide.",
+        "artefact": "hologramme",
+        "carte": {
+          "rarete": "epique",
+          "impact": 7,
+          "audace": 9,
+          "eco": 8
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Mobilité",
+    "oeuvres": [
+      {
+        "nom": "Le TGV à 574,8 km/h",
+        "chemin de l'image": "tgv-record-2007.webp",
+        "annee": 2007,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle prouve que le train, un transport peu émetteur de CO₂, peut aussi être le plus rapide.",
+        "description": "Le 3 avril 2007, sur la ligne à grande vitesse Est en France, la rame V150 dépasse tous les records : 574,8 km/h, un record du monde pour un train roulant sur rails classiques. Pour l'occasion, la rame a été allongée, dotée de roues plus grandes et d'un moteur plus puissant. Ce n'était pas qu'un exploit : les essais ont fait progresser la sécurité et l'efficacité des trains de demain.",
+        "quiz": [
+          {
+            "q": "Quelle vitesse le TGV a-t-il atteint le 3 avril 2007 ?",
+            "choix": ["374,8 km/h", "474,8 km/h", "574,8 km/h"],
+            "bonne": 2
+          },
+          {
+            "q": "Quel constructeur a conçu la rame record ?",
+            "choix": ["Alstom", "Airbus", "Renault"],
+            "bonne": 0
+          },
+          {
+            "q": "Sur quel type de voie ce record a-t-il été établi ?",
+            "choix": [
+              "Des rails classiques à roues",
+              "Un rail magnétique en lévitation",
+              "Une route spéciale"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "SNCF, Alstom et Réseau ferré de France",
+        "resume": "La rame V150 atteint 574,8 km/h, record du monde pour un train sur rails classiques.",
+        "alt": "Un train à grande vitesse filant à toute allure sur une voie droite.",
+        "artefact": "train",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 8,
+          "audace": 10,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Alain Stoll",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:TGV_World_Speed_Record_574_km_per_hour_(cropped).jpg"
+        }
+      },
+      {
+        "nom": "Toyota Mirai, la berline à hydrogène",
+        "chemin de l'image": "toyota-mirai-2014.webp",
+        "annee": 2014,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle a transformé une promesse de laboratoire en voiture que l'on peut acheter.",
+        "description": "« Mirai » signifie « futur » en japonais. Lancée fin 2014, cette berline est l'une des premières voitures à hydrogène vendues au grand public. Sa pile à combustible transforme l'hydrogène et l'oxygène de l'air en électricité, et rejette seulement de l'eau. Un plein se fait en quelques minutes, pour environ 500 km d'autonomie. Elle a montré qu'on pouvait rouler sans émettre de CO₂ à l'échappement.",
+        "quiz": [
+          {
+            "q": "Que signifie « Mirai » en japonais ?",
+            "choix": ["Montagne", "Futur", "Vitesse"],
+            "bonne": 1
+          },
+          {
+            "q": "Que rejette une voiture à hydrogène à l'échappement ?",
+            "choix": ["De la vapeur d'eau", "Du CO₂", "De la fumée noire"],
+            "bonne": 0
+          },
+          {
+            "q": "Combien de temps dure environ un plein d'hydrogène ?",
+            "choix": ["Environ 5 minutes", "Environ 5 heures", "Environ 5 jours"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Toyota",
+        "resume": "L'une des premières voitures à hydrogène grand public : elle ne rejette que de l'eau.",
+        "alt": "Une berline profilée qui laisse échapper quelques gouttes d'eau.",
+        "artefact": "voiture",
+        "carte": {
+          "rarete": "rare",
+          "impact": 6,
+          "audace": 8,
+          "eco": 8
+        },
+        "credit": {
+          "auteur": "Matti Blume",
+          "licence": "CC BY-SA 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Toyota_Mirai,_Stockholm_(P1090676).jpg"
+        }
+      },
+      {
+        "nom": "L'avion long-courrier à hydrogène",
+        "chemin de l'image": "avion-hydrogene-2038.webp",
+        "annee": 2038,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il montre qu'on peut voyager loin sans abîmer le climat.",
+        "description": "Souvenez-vous : en 2038, un avion de ligne à hydrogène relie Paris à New York sans émettre de CO₂ en vol. Le défi était immense : l'hydrogène doit être stocké liquide à −253 °C, dans des réservoirs bien plus volumineux que ceux du kérosène. Les premiers concepts ont été présentés par Airbus en 2020, sous le nom ZEROe. Une partie des aéroports s'est transformée pour produire et distribuer cet hydrogène.",
+        "quiz": [
+          {
+            "q": "À quelle température l'hydrogène liquide doit-il être stocké ?",
+            "choix": ["−253 °C", "0 °C", "+100 °C"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel projet d'avion à hydrogène Airbus a-t-il présenté en 2020 ?",
+            "choix": ["ZEROe", "Concorde 2", "Hydro One"],
+            "bonne": 0
+          },
+          {
+            "q": "Que rejette la combustion de l'hydrogène ?",
+            "choix": ["De l'eau", "Du CO₂", "Du méthane"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Constructeurs aéronautiques européens, après les concepts ZEROe",
+        "resume": "Un avion de ligne à hydrogène relie Paris à New York sans émettre de CO₂ en vol.",
+        "alt": "Un avion de ligne blanc dans un ciel clair, sans traînée de fumée.",
+        "artefact": "avion",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 9,
+          "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "Les centres-villes sans voiture",
+        "chemin de l'image": "centres-villes-sans-voiture-2040.webp",
+        "annee": 2040,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle rend la ville aux habitants et montre qu'on peut se déplacer autrement.",
+        "description": "Souvenez-vous : en 2040, les voitures individuelles n'entrent plus dans les centres-villes. Des parkings en périphérie relient à des navettes électriques partagées, des tramways et des vélos. Les livraisons passent par des cargo-vélos depuis des petits hubs. Les places de parking sont devenues des jardins, des terrasses et des terrains de jeux. Les secours et les personnes à mobilité réduite gardent un accès garanti. L'air est plus pur et la ville plus silencieuse.",
+        "quiz": [
+          {
+            "q": "Comment se déplace-t-on dans un centre-ville sans voiture individuelle ?",
+            "choix": [
+              "Navettes partagées, tram, vélo et marche",
+              "Uniquement à pied",
+              "En hélicoptère"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Que deviennent beaucoup de places de parking ?",
+            "choix": [
+              "Des jardins et des espaces publics",
+              "Des centres commerciaux",
+              "Des routes plus larges"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle ville espagnole a rendu son centre aux piétons dès la fin des années 1990 ?",
+            "choix": ["Pontevedra", "Madrid", "Séville"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Villes européennes et habitants",
+        "resume": "Les voitures quittent les centres-villes : navettes, tramways, vélos et jardins les remplacent.",
+        "alt": "Une rue arborée pleine de vélos et de piétons, sans voiture.",
+        "artefact": "arbre",
+        "carte": {
+          "rarete": "rare",
+          "impact": 7,
+          "audace": 7,
+          "eco": 10
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Numérique",
+    "oeuvres": [
+      {
+        "nom": "Le smartphone tactile grand public",
+        "chemin de l'image": "smartphone-2007.webp",
+        "annee": 2007,
+        "statut": "reel",
+        "pourquoi": "Parce qu'il a mis Internet entre les mains d'une grande partie de l'humanité.",
+        "description": "En janvier 2007, Apple présente l'iPhone, mis en vente en juin aux États-Unis. Il remplace les touches par un grand écran tactile que l'on commande avec les doigts, et il ouvre l'Internet complet sur un téléphone. Les boutiques d'applications arrivent peu après. En quelques années, tout le secteur adopte ce modèle. Le smartphone est devenu un outil d'accès au savoir, aux soins, à l'éducation et à l'administration pour des milliards de personnes.",
+        "quiz": [
+          {
+            "q": "Quelle technologie rend le smartphone de 2007 si intuitif ?",
+            "choix": [
+              "L'écran tactile multi-touch",
+              "Le clavier physique",
+              "La commande vocale uniquement"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle entreprise a présenté l'iPhone en 2007 ?",
+            "choix": ["Apple", "Nokia", "Sony"],
+            "bonne": 0
+          },
+          {
+            "q": "Que fait un smartphone en plus d'appeler ?",
+            "choix": ["Photo, GPS et Internet", "Rien d'autre", "Uniquement des SMS"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Apple, puis tout le secteur",
+        "resume": "L'écran tactile et l'Internet complet entrent dans la poche de milliards de personnes.",
+        "alt": "Un téléphone à grand écran tactile, sans clavier.",
+        "artefact": "smartphone",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 8,
+          "eco": 4
+        },
+        "credit": {
+          "auteur": "Andrew from London, UK",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Original_iPhone_docked.jpg"
+        }
+      },
+      {
+        "nom": "Bitcoin et la blockchain",
+        "chemin de l'image": "bitcoin-2009.webp",
+        "annee": 2009,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle a montré qu'on pouvait se passer d'un intermédiaire central pour se fier à un échange.",
+        "description": "Fin 2008, une personne ou un groupe sous le pseudonyme de Satoshi Nakamoto publie le principe du Bitcoin. Le réseau démarre en janvier 2009. Chaque transaction est inscrite dans un registre public, la blockchain, vérifié par des milliers d'ordinateurs. Le nombre total de bitcoins est limité à 21 millions. Cette invention a inspiré de nombreux usages mais pose aussi des questions : consommation d'énergie, spéculation, usages frauduleux. Elle reste un sujet de débat.",
+        "quiz": [
+          {
+            "q": "Quel pseudonyme signe le texte fondateur du Bitcoin ?",
+            "choix": ["Satoshi Nakamoto", "Alan Turing", "Linus Torvalds"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel est le nombre maximal de bitcoins qui existeront ?",
+            "choix": ["21 millions", "1 milliard", "Illimité"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment appelle-t-on le registre partagé qui enregistre les transactions ?",
+            "choix": ["La blockchain", "Le cloud", "Le firewall"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Satoshi Nakamoto (pseudonyme)",
+        "resume": "Un registre public partagé, la blockchain, fait naître une monnaie sans banque centrale.",
+        "alt": "Une pièce dorée frappée d'un B barré.",
+        "artefact": "piece",
+        "carte": {
+          "rarete": "rare",
+          "impact": 7,
+          "audace": 9,
+          "eco": 3
+        },
+        "credit": {
+          "auteur": "Isokivi",
+          "licence": "CC BY-SA 3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Bitcoin_\"challenge_coin\".jpg"
+        }
+      },
+      {
+        "nom": "Rust 1.0",
+        "chemin de l'image": "rust-1-0-2015.webp",
+        "annee": 2015,
+        "statut": "reel",
+        "pourquoi": "Parce qu'il rend les logiciels plus sûrs par conception, sans sacrifier la performance.",
+        "description": "Rust est né en 2006 comme projet personnel de Graydon Hoare, repris ensuite par Mozilla. Sa version 1.0, le 15 mai 2015, annonce un langage stable. Son atout : un compilateur qui vérifie la gestion de la mémoire avant même l'exécution. Il empêche ainsi toute une famille de bugs et de failles de sécurité, tout en restant aussi rapide que le C. Rust est aujourd'hui utilisé dans les navigateurs, les systèmes d'exploitation et le cloud.",
+        "quiz": [
+          {
+            "q": "Quel type de bug Rust aide-t-il surtout à éviter ?",
+            "choix": [
+              "Les erreurs de gestion de la mémoire",
+              "Les fautes d'orthographe",
+              "Les pannes de courant"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle organisation a soutenu le développement de Rust à ses débuts ?",
+            "choix": ["Mozilla", "Microsoft", "Netflix"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel animal est la mascotte non officielle de Rust ?",
+            "choix": ["Un crabe", "Un pingouin", "Un serpent"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Graydon Hoare, Mozilla, puis la communauté Rust",
+        "resume": "Un langage qui vérifie la mémoire dès la compilation, rapide et sûr à la fois.",
+        "alt": "Un engrenage couleur rouille marqué d'un R.",
+        "artefact": "engrenage",
+        "carte": {
+          "rarete": "rare",
+          "impact": 7,
+          "audace": 8,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Looobay",
+          "licence": "CC BY-SA 4.0",
+          "source": "https://commons.wikimedia.org/wiki/File:127-1276589_rust-programming-language-logo.png"
+        }
+      },
+      {
+        "nom": "L'IA générative grand public",
+        "chemin de l'image": "ia-generative-2022.webp",
+        "annee": 2022,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle a mis une technologie de pointe entre les mains de tout le monde, et ouvert un débat de société.",
+        "description": "Le 30 novembre 2022, OpenAI ouvre ChatGPT au public. Le service dépasse le million d'utilisateurs en cinq jours environ. Pour la première fois, des millions de personnes dialoguent avec une IA capable de rédiger, traduire, expliquer ou programmer. Les images générées par IA connaissent le même succès. Cette révolution pose aussi des questions : fiabilité des réponses (les « hallucinations »), droits d'auteur, emploi, esprit critique.",
+        "quiz": [
+          {
+            "q": "Quelle entreprise a lancé ChatGPT ?",
+            "choix": ["OpenAI", "Nintendo", "Tesla"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment appelle-t-on une réponse inventée mais plausible d'une IA ?",
+            "choix": ["Une hallucination", "Un virus", "Un pare-feu"],
+            "bonne": 0
+          },
+          {
+            "q": "En combien de temps ChatGPT a-t-il atteint un million d'utilisateurs ?",
+            "choix": ["Environ 5 jours", "Environ 5 mois", "Environ 5 ans"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "OpenAI, puis de nombreux laboratoires",
+        "resume": "ChatGPT ouvre au grand public le dialogue avec une IA capable d'écrire, traduire et programmer.",
+        "alt": "Une bulle de dialogue lumineuse sortant d'un réseau de neurones.",
+        "artefact": "cerveau",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 9,
+          "eco": 3
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "L'IA médicale de diagnostic universel",
+        "chemin de l'image": "ia-medicale-2031.webp",
+        "annee": 2031,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle donne accès à une expertise médicale à des personnes qui n'en avaient jamais eu.",
+        "description": "Souvenez-vous : en 2031, une IA médicale, entraînée sur des millions de dossiers anonymisés, aide à repérer des maladies sur une radio, une prise de sang ou une photo. Elle est disponible gratuitement dans les pays pauvres, sur un simple téléphone. Elle ne remplace jamais le médecin : elle propose, il décide. Dès 2020, des IA comme AlphaFold avaient montré que l'intelligence artificielle pouvait faire avancer la biologie.",
+        "quiz": [
+          {
+            "q": "Qui prend la décision finale dans le dispositif imaginé ?",
+            "choix": ["Le professionnel de santé", "L'IA seule", "Le patient seul"],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle IA a prédit la forme de millions de protéines en 2020-2021 ?",
+            "choix": ["AlphaFold", "Deep Blue", "Siri"],
+            "bonne": 0
+          },
+          {
+            "q": "Pourquoi les données médicales doivent-elles être anonymisées ?",
+            "choix": [
+              "Pour protéger la vie privée des patients",
+              "Pour les rendre plus lourdes",
+              "Pour qu'elles soient inutilisables"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Hôpitaux, chercheurs et réseaux de santé publique",
+        "resume": "Une IA gratuite aide les médecins du monde entier à repérer les maladies, sur un simple téléphone.",
+        "alt": "Un cœur stylisé relié à un tracé de pouls lumineux.",
+        "artefact": "coeur",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 8,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "Le traducteur universel en temps réel",
+        "chemin de l'image": "traducteur-universel-2033.webp",
+        "annee": 2033,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle rapproche les êtres humains et protège la diversité des langues.",
+        "description": "Souvenez-vous : en 2033, une petite oreillette traduit en direct toutes les langues du monde, de l'anglais aux langues parlées par quelques centaines de personnes. Elle conserve le ton, l'humour et l'accent. Elle a aussi sauvé des langues menacées en les enregistrant et les enseignant. Elle ne remplace pas l'envie d'apprendre une langue, mais elle ouvre la porte de toutes les conversations. Dans un monde de 7 000 langues, chacun peut enfin être compris.",
+        "quiz": [
+          {
+            "q": "Combien de langues sont parlées dans le monde, environ ?",
+            "choix": ["Environ 700", "Environ 7 000", "Environ 70 000"],
+            "bonne": 1
+          },
+          {
+            "q": "Quel poisson traducteur imagine « Le Guide du voyageur galactique » ?",
+            "choix": ["Le Poisson Babel", "Le Poisson Nemo", "Le Poisson Zen"],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle technologie actuelle traduit déjà des textes ?",
+            "choix": ["La traduction automatique neuronale", "La machine à écrire", "Le fax"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Linguistes et communautés de locuteurs",
+        "resume": "Une oreillette traduit toutes les langues en direct et aide à sauver les langues menacées.",
+        "alt": "Deux bulles de dialogue qui se répondent dans des alphabets différents.",
+        "artefact": "bulles",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 8,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "L'ordinateur quantique utile",
+        "chemin de l'image": "ordinateur-quantique-2036.webp",
+        "annee": 2036,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il ouvre des solutions à des problèmes jugés trop complexes pour les machines actuelles.",
+        "description": "Souvenez-vous : en 2036, un ordinateur quantique dépasse enfin les machines classiques sur un problème utile, et non plus sur un simple test. Au lieu de bits valant 0 ou 1, il utilise des qubits, capables d'être dans plusieurs états à la fois. Cela lui permet de simuler des molécules complexes. Résultat : des batteries plus performantes, des engrais moins polluants et de nouveaux médicaments. Il complète nos ordinateurs actuels plus qu'il ne les remplace.",
+        "quiz": [
+          {
+            "q": "Comment s'appelle l'unité d'information d'un ordinateur quantique ?",
+            "choix": ["Le qubit", "Le pixel", "L'octet"],
+            "bonne": 0
+          },
+          {
+            "q": "Qu'est-ce qu'un qubit peut faire de particulier ?",
+            "choix": [
+              "Être dans plusieurs états à la fois",
+              "Voyager plus vite que la lumière",
+              "Se recharger tout seul"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "À quoi sert-il surtout dans ce souvenir du futur ?",
+            "choix": [
+              "À simuler des molécules",
+              "À remplacer les smartphones",
+              "À jouer aux jeux vidéo"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Laboratoires de physique quantique",
+        "resume": "Pour la première fois, un ordinateur quantique bat les machines classiques sur un problème utile.",
+        "alt": "Une structure dorée en étages, refroidie, entourée d'orbites d'atomes.",
+        "artefact": "atome",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 10,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Planète",
+    "oeuvres": [
+      {
+        "nom": "L'Accord de Paris",
+        "chemin de l'image": "accord-paris-2015.webp",
+        "annee": 2015,
+        "statut": "reel",
+        "pourquoi": "Parce que le monde a prouvé qu'il pouvait s'entendre sur un problème planétaire, malgré des intérêts très différents.",
+        "description": "Le 12 décembre 2015, à la fin de la COP21, 195 États et l'Union européenne adoptent à Paris un texte historique. Pour la première fois, tous s'engagent à contenir le réchauffement « bien en dessous de 2 °C » et à poursuivre les efforts pour rester sous 1,5 °C. Chaque pays fixe ses propres objectifs de réduction d'émissions et les révise régulièrement. Le texte ne règle pas tout, mais il crée un cadre commun et une pression collective qui n'existaient pas auparavant.",
+        "quiz": [
+          {
+            "q": "Quel seuil de réchauffement l'Accord de Paris cherche-t-il à ne pas dépasser, si possible ?",
+            "choix": ["+1,5 °C", "+3 °C", "+5 °C"],
+            "bonne": 0
+          },
+          {
+            "q": "Comment appelle-t-on les engagements fixés par chaque pays ?",
+            "choix": [
+              "Les quotas mondiaux",
+              "Les contributions déterminées au niveau national",
+              "Les taxes carbone communes"
+            ],
+            "bonne": 1
+          },
+          {
+            "q": "Quelle conférence de l'ONU a adopté l'accord ?",
+            "choix": ["La COP15", "La COP21", "La COP30"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "195 États et l'Union européenne, à la COP21",
+        "resume": "Tous les pays s'engagent à contenir le réchauffement bien en dessous de 2 °C.",
+        "alt": "Un globe terrestre entouré de mains qui se rejoignent.",
+        "artefact": "globe",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 8,
+          "eco": 10
+        },
+        "credit": {
+          "auteur": "Ecole polytechnique Université Paris-Saclay",
+          "licence": "CC BY-SA 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:For_the_Planet_(_COP21_Paris)_(23113689104).jpg"
+        }
+      },
+      {
+        "nom": "Le traité sur la haute mer",
+        "chemin de l'image": "haute-mer-2023.webp",
+        "annee": 2023,
+        "statut": "reel",
+        "pourquoi": "Parce que l'humanité a décidé de protéger un espace qui n'appartient à personne, donc à tout le monde.",
+        "description": "La haute mer, au-delà des frontières des pays, couvre environ les deux tiers de l'océan. Longtemps, c'était un espace presque sans règles. En juin 2023, après près de vingt ans de négociations, l'ONU adopte le traité sur la biodiversité au-delà des juridictions nationales. Il permet de créer des aires marines protégées, impose des études d'impact environnemental et organise le partage des bénéfices tirés des ressources marines. Il est un outil clé pour protéger 30 % des océans d'ici 2030.",
+        "quiz": [
+          {
+            "q": "Quelle part de l'océan la haute mer représente-t-elle environ ?",
+            "choix": ["Environ un tiers", "Environ deux tiers", "Moins de 10 %"],
+            "bonne": 1
+          },
+          {
+            "q": "Quel objectif de protection des océans le traité aide-t-il à atteindre d'ici 2030 ?",
+            "choix": ["10 %", "30 %", "100 %"],
+            "bonne": 1
+          },
+          {
+            "q": "Que doit-on réaliser avant certaines activités en haute mer ?",
+            "choix": [
+              "Une étude d'impact environnemental",
+              "Un concours de pêche",
+              "Un vote du public"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "États membres de l'ONU",
+        "resume": "Après vingt ans de négociations, un traité protège enfin la biodiversité de la haute mer.",
+        "alt": "Une grande vague bleue au milieu de l'océan, une baleine sous la surface.",
+        "artefact": "vague",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 7,
+          "eco": 10
+        },
+        "credit": {
+          "auteur": "NOAA National Marine Sanctuaries",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Humpback_Whale_And_Calf_At_Surface_(30896113778).jpg"
+        }
+      },
+      {
+        "nom": "Les récifs régénérés",
+        "chemin de l'image": "recifs-regeneres-2035.webp",
+        "annee": 2035,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il montre que réparer la nature est possible, et que l'espoir peut s'appuyer sur des actions concrètes.",
+        "description": "Souvenez-vous : en 2035, les récifs coralliens, que l'on croyait condamnés, recommencent à vivre. Des coraux sélectionnés pour résister à la chaleur, des pépinières sous-marines et la baisse des émissions ont stoppé le blanchissement. Des communautés de pêcheurs, devenues gardiennes de leur récif, ont replanté des millions de fragments. Les poissons sont revenus. Ce souvenir est fragile : il s'efface si on l'oublie.",
+        "quiz": [
+          {
+            "q": "Que se passe-t-il quand un corail « blanchit » ?",
+            "choix": [
+              "Il expulse les algues qui le colorent et le nourrissent",
+              "Il se couvre de sable",
+              "Il se transforme en roche"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle est la cause principale du blanchissement ?",
+            "choix": [
+              "Le manque de lumière",
+              "La hausse de la température de l'eau",
+              "Le bruit des bateaux"
+            ],
+            "bonne": 1
+          },
+          {
+            "q": "Les récifs couvrent moins de 1 % des fonds marins. Quelle part des espèces marines abritent-ils environ ?",
+            "choix": ["Environ 2 %", "Environ 25 %", "Environ 90 %"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Scientifiques et communautés de pêcheurs",
+        "resume": "Les récifs coralliens, qu'on croyait condamnés, revivent grâce aux pépinières et à la baisse des émissions.",
+        "alt": "Des coraux colorés foisonnants dans une eau claire.",
+        "artefact": "corail",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 7,
+          "eco": 10
+        },
+        "credit": {
+          "auteur": "NOAA National Marine Sanctuaries",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Coral_And_Fish_(39506096061).jpg"
+        }
+      },
+      {
+        "nom": "La première centrale à fusion",
+        "chemin de l'image": "centrale-fusion-2041.webp",
+        "annee": 2041,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle montre qu'on peut produire beaucoup d'énergie sans abîmer le climat.",
+        "description": "Souvenez-vous : en 2041, la première centrale à fusion commerciale alimente une ville entière. Dans un tokamak, un plasma chauffé à plus de cent millions de degrés fait fusionner du deutérium et du tritium, comme au cœur du Soleil. La réaction n'émet pas de CO₂. Le chemin avait commencé avec l'ignition obtenue au laboratoire américain Lawrence Livermore en 2022. Des décennies d'essais pour changer l'échelle du possible.",
+        "quiz": [
+          {
+            "q": "Quels éléments fusionnent dans la plupart des projets de réacteurs à fusion ?",
+            "choix": ["Deutérium et tritium", "Uranium et plutonium", "Carbone et oxygène"],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle étoile produit son énergie par fusion nucléaire ?",
+            "choix": ["Aucune", "Le Soleil", "Seulement les étoiles mortes"],
+            "bonne": 1
+          },
+          {
+            "q": "Quel laboratoire a obtenu l'ignition de fusion en décembre 2022 ?",
+            "choix": ["Lawrence Livermore (États-Unis)", "Le CERN (Suisse)", "Le CNES (France)"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Physiciens et ingénieurs du monde entier, après ITER",
+        "resume": "La première centrale à fusion commerciale alimente une ville entière, sans CO₂.",
+        "alt": "Un anneau de plasma rose et lumineux dans une machine en forme de beignet.",
+        "artefact": "tokamak",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 10,
+          "audace": 10,
+          "eco": 9
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "L'océan nettoyé",
+        "chemin de l'image": "ocean-nettoye-2044.webp",
+        "annee": 2044,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il prouve qu'on peut réparer une pollution mondiale en agissant à la source et en collectif.",
+        "description": "Souvenez-vous : en 2044, les derniers amas de déchets plastiques ont disparu des gyres, ces grands tourbillons où les courants les concentraient. Trois leviers ont suffi : l'arrêt du plastique à usage unique, des barrages de collecte installés dans les fleuves avant la mer, et des matériaux biodégradables. Le souvenir de cet océan propre nous rappelle que la meilleure dépollution commence en amont, chez chacun de nous.",
+        "quiz": [
+          {
+            "q": "Dans quelles zones les déchets plastiques flottants s'accumulent-ils surtout ?",
+            "choix": [
+              "Dans les gyres océaniques",
+              "Dans les lacs de montagne",
+              "Au fond des déserts"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Où est-il le plus efficace d'intercepter le plastique ?",
+            "choix": [
+              "Dans les fleuves, avant la mer",
+              "Au milieu de l'océan seulement",
+              "Après sa décomposition"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Comment appelle-t-on les minuscules fragments issus de la dégradation du plastique ?",
+            "choix": ["Les nanocristaux", "Les microplastiques", "Les bioplastiques"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Gouvernements, ONG et citoyens",
+        "resume": "Les derniers amas de plastique ont disparu des océans.",
+        "alt": "Une goutte d'eau limpide au-dessus d'une mer turquoise.",
+        "artefact": "goutte",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 7,
+          "eco": 10
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Société",
+    "oeuvres": [
+      {
+        "nom": "La première Nuit de l'Info",
+        "chemin de l'image": "nuit-de-l-info-2007.webp",
+        "annee": 2007,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle prouve qu'on peut apprendre, créer et s'entraider en une seule nuit.",
+        "description": "Une nuit, du coucher au lever du soleil : voilà le principe de la Nuit de l'Info, imaginée en 2007. Des équipes d'étudiants, de lycéens et d'enseignants se retrouvent pour concevoir, en quelques heures, un site ou une application répondant à un défi. Le concours repose sur l'entraide, la créativité et la découverte de nouvelles technologies. Il a réuni depuis des milliers de participants. C'est ce concours qui a donné vie à ce musée.",
+        "quiz": [
+          {
+            "q": "Combien de temps dure la Nuit de l'Info ?",
+            "choix": ["Une nuit", "Une semaine", "Un an"],
+            "bonne": 0
+          },
+          {
+            "q": "En quelle année a eu lieu la première édition ?",
+            "choix": ["2007", "1997", "2017"],
+            "bonne": 0
+          },
+          {
+            "q": "Qui peut y participer ?",
+            "choix": [
+              "Des équipes d'étudiants et de lycéens",
+              "Uniquement des professionnels",
+              "Uniquement des enfants"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Étudiants, lycéens et enseignants de France",
+        "resume": "Une nuit pour coder en équipe, du coucher au lever du soleil : la Nuit de l'Info est née.",
+        "alt": "Un croissant de lune au-dessus d'écrans d'ordinateurs allumés.",
+        "artefact": "croissant",
+        "carte": {
+          "rarete": "rare",
+          "impact": 6,
+          "audace": 8,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "La Convention d'Istanbul",
+        "chemin de l'image": "convention-istanbul-2011.webp",
+        "annee": 2011,
+        "statut": "reel",
+        "pourquoi": "Parce qu'elle fait de la lutte contre les violences un devoir des États, et non plus une affaire privée.",
+        "description": "Ouverte à la signature à Istanbul le 11 mai 2011, cette convention est le premier traité européen juridiquement contraignant contre les violences faites aux femmes et les violences domestiques. Elle demande aux États de prévenir ces violences, de protéger les victimes et de poursuivre les auteurs. Elle est entrée en vigueur en 2014. Elle a fait évoluer des lois dans de nombreux pays et ouvert un débat public sur un sujet longtemps tu.",
+        "quiz": [
+          {
+            "q": "Quelle institution a porté la Convention d'Istanbul ?",
+            "choix": ["Le Conseil de l'Europe", "L'OTAN", "L'UNESCO"],
+            "bonne": 0
+          },
+          {
+            "q": "En quelle année a-t-elle été ouverte à la signature ?",
+            "choix": ["2011", "1991", "2021"],
+            "bonne": 0
+          },
+          {
+            "q": "Que cherche-t-elle à combattre ?",
+            "choix": [
+              "Les violences faites aux femmes et domestiques",
+              "Le trafic d'armes",
+              "La pollution de l'air"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Conseil de l'Europe",
+        "resume": "Le premier traité européen contraignant contre les violences faites aux femmes.",
+        "alt": "Un bouclier protecteur orné d'une main ouverte.",
+        "artefact": "bouclier",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 7,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Hilmi Hacaloğlu",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:İstanbul_Sözleşmesi'ni_Uygulatacağız_yazılı_pankart.jpg"
+        }
+      },
+      {
+        "nom": "Le mariage pour tous",
+        "chemin de l'image": "mariage-pour-tous-2013.webp",
+        "annee": 2013,
+        "statut": "reel",
+        "pourquoi": "Parce qu'il étend l'égalité des droits à tous les couples, dans un pays qui s'en réclame.",
+        "description": "Le 17 mai 2013, la loi ouvrant le mariage et l'adoption aux couples de même sexe est promulguée en France. On l'appelle aussi « loi Taubira », du nom de la ministre de la Justice de l'époque. Le premier mariage a lieu à Montpellier le 29 mai 2013. Le texte a suscité de grands débats avant d'être adopté. Il consacre une idée simple : tous les couples ont les mêmes droits devant la loi.",
+        "quiz": [
+          {
+            "q": "Quelle année la loi sur le mariage pour tous est-elle promulguée ?",
+            "choix": ["2013", "2003", "2023"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel nom porte aussi cette loi ?",
+            "choix": ["La loi Taubira", "La loi Veil", "La loi Badinter"],
+            "bonne": 0
+          },
+          {
+            "q": "Dans quelle ville a eu lieu le premier mariage ?",
+            "choix": ["Montpellier", "Lille", "Strasbourg"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Parlement français, loi portée par Christiane Taubira",
+        "resume": "La France ouvre le mariage et l'adoption aux couples de même sexe.",
+        "alt": "Deux alliances entrelacées.",
+        "artefact": "anneaux",
+        "carte": {
+          "rarete": "epique",
+          "impact": 8,
+          "audace": 7,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "#MeToo",
+        "chemin de l'image": "metoo-2017.webp",
+        "annee": 2017,
+        "statut": "reel",
+        "pourquoi": "Parce qu'une parole individuelle, quand elle se multiplie, change les règles collectives.",
+        "description": "L'expression « Me Too » est lancée dès 2006 par l'activiste américaine Tarana Burke, pour soutenir des victimes. En octobre 2017, après les révélations sur le producteur Harvey Weinstein, le mot-dièse #MeToo devient viral. Des millions de personnes témoignent. En France, un mouvement parallèle naît avec #BalanceTonPorc. Il a fait évoluer les mentalités, les lois et la façon dont les victimes sont entendues.",
+        "quiz": [
+          {
+            "q": "Qui a lancé l'expression « Me Too » en 2006 ?",
+            "choix": ["Tarana Burke", "Malala Yousafzai", "Simone Veil"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel mot-dièse est apparu en France en 2017 ?",
+            "choix": ["#BalanceTonPorc", "#TousEnsemble", "#JeSuisLà"],
+            "bonne": 0
+          },
+          {
+            "q": "Quelle affaire a fait exploser le mouvement en 2017 ?",
+            "choix": ["L'affaire Weinstein", "L'affaire Dreyfus", "L'affaire Snowden"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Tarana Burke, puis des millions de voix",
+        "resume": "Des millions de personnes témoignent : la parole sur les violences sexuelles se libère.",
+        "alt": "Un mot-dièse lumineux formé par des milliers de voix.",
+        "artefact": "hashtag",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 8,
+          "eco": 6
+        },
+        "credit": {
+          "auteur": "Rob Kall from Bucks County, PA, USA",
+          "licence": "CC BY 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:-womensmarch2018_Philly_Philadelphia_-MeToo_(25934196348).jpg"
+        }
+      },
+      {
+        "nom": "La fin de l'écart salarial femmes-hommes",
+        "chemin de l'image": "fin-ecart-salarial-2037.webp",
+        "annee": 2037,
+        "statut": "futur",
+        "pourquoi": "Parce qu'elle montre que l'égalité n'est pas un idéal lointain, mais le résultat de règles claires et d'une vigilance continue.",
+        "description": "Souvenez-vous : en 2037, on ne parle plus d'écart de salaire entre femmes et hommes, car il n'existe plus. La transparence des rémunérations est obligatoire, et chaque entreprise publie ses grilles. Cette évolution a pris racine dans des outils comme l'index de l'égalité professionnelle, créé en France en 2018, et dans une directive européenne de 2023 sur la transparence salariale. Les carrières, les congés parentaux et les métiers sont devenus plus équilibrés.",
+        "quiz": [
+          {
+            "q": "Quelle mesure est au cœur de ce souvenir du futur ?",
+            "choix": [
+              "La transparence des salaires",
+              "La suppression des salaires",
+              "Le salaire unique pour tous les métiers"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Quel outil français mesure l'égalité professionnelle depuis 2018-2019 ?",
+            "choix": [
+              "L'index de l'égalité professionnelle",
+              "Le baromètre météo",
+              "Le permis à points"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "À quoi correspond « salaire égal » ?",
+            "choix": [
+              "Même salaire pour un même travail ou un travail de valeur égale",
+              "Même salaire pour tout le monde",
+              "Un salaire fixé au hasard"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Entreprises, syndicats et législateurs européens",
+        "resume": "La transparence des salaires efface l'écart de rémunération entre femmes et hommes.",
+        "alt": "Une balance dorée parfaitement équilibrée.",
+        "artefact": "balance",
+        "carte": {
+          "rarete": "epique",
+          "impact": 9,
+          "audace": 7,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "Le Conseil des Deux Déclarations",
+        "chemin de l'image": "conseil-des-deux-declarations-2043.webp",
+        "annee": 2043,
+        "statut": "futur",
+        "pourquoi": "Parce qu'il rend les droits concrets : les écrire ne suffit pas, il faut aussi les garantir.",
+        "description": "Souvenez-vous : en 2043, un conseil indépendant veille à ce que les droits proclamés soient appliqués partout. Il s'appuie sur deux textes français fondateurs : la Déclaration des droits de l'homme et du citoyen (1789) et la Déclaration des droits de la femme et de la citoyenne, écrite par Olympe de Gouges en 1791. Il examine les plaintes, publie des rapports et peut alerter le monde. Il a donné à ces textes une force que l'Histoire leur refusait.",
+        "quiz": [
+          {
+            "q": "En quelle année est adoptée la Déclaration des droits de l'homme et du citoyen ?",
+            "choix": ["1789", "1889", "1989"],
+            "bonne": 0
+          },
+          {
+            "q": "Qui a écrit la Déclaration des droits de la femme et de la citoyenne ?",
+            "choix": ["Olympe de Gouges", "Marie Curie", "Simone de Beauvoir"],
+            "bonne": 0
+          },
+          {
+            "q": "Que lui arrive-t-il en 1793 ?",
+            "choix": ["Elle est guillotinée", "Elle devient ministre", "Elle reçoit un prix"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Citoyennes et citoyens, héritiers de 1789 et 1791",
+        "resume": "Un conseil indépendant veille à l'application des deux Déclarations des droits.",
+        "alt": "Deux parchemins déroulés côte à côte sous une plume.",
+        "artefact": "parchemin",
+        "carte": {
+          "rarete": "legendaire",
+          "impact": 9,
+          "audace": 8,
+          "eco": 7
+        },
+        "credit": {
+          "auteur": "Jean-Jacques-François Le Barbier (musée Carnavalet)",
+          "licence": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Jean-Jacques-François_(dit_l'Aîné)_Le_Barbier_-_Déclaration_des_droits_de_l'homme_et_du_citoyen_-_P809_-_Musée_Carnavalet.jpg"
+        }
+      }
+    ]
+  },
+  {
+    "nom": "Zero",
+    "oeuvres": [
+      {
+        "nom": "Donald Trump, prix Nobel de la paix",
+        "chemin de l'image": "nobel-de-la-discorde-2046.webp",
+        "annee": 2046,
+        "statut": "corrompu",
+        "pourquoi": "Parce qu'il nous invite à nous méfier des récits trop beaux, et à toujours vérifier avant d'applaudir.",
+        "description": "Souvenez-vous : en 2046, le comité Nobel norvégien remet enfin le prix de la paix à Donald Trump, qui le réclamait depuis des décennies. Le lauréat assure avoir « résolu tous les conflits du monde en un seul message, le plus beau jamais écrit ». Une moitié de la planète applaudit, l'autre manifeste, et personne ne retrouve le fameux message. Authenticité : 12 %. Cette archive fictive et abîmée rappelle qu'un prix ne vaut que par la confiance qu'on lui accorde.",
+        "quiz": [
+          {
+            "q": "Qui a créé les prix Nobel par testament ?",
+            "choix": ["Alfred Nobel", "Marie Curie", "Albert Einstein"],
+            "bonne": 0
+          },
+          {
+            "q": "Quel comité décerne le prix Nobel de la paix ?",
+            "choix": ["Le comité Nobel norvégien", "L'ONU", "L'Union européenne"],
+            "bonne": 0
+          },
+          {
+            "q": "Dans quelle ville est remis le prix Nobel de la paix ?",
+            "choix": ["Oslo", "Stockholm", "Genève"],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "resume": "Archive fictive : Donald Trump reçoit le Nobel de la paix pour un message que personne n'a jamais lu.",
+        "alt": "Le portrait de Donald Trump en vert phosphore, strié de glitchs, à côté d'une médaille fêlée marquée « PAX ? ».",
+        "artefact": "trophee",
+        "carte": {
+          "rarete": "commune",
+          "impact": 2,
+          "audace": 6,
+          "eco": 3
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs, d'après le portrait officiel de Donald Trump par Shealah Craighead (Maison-Blanche)",
+          "licence": "domaine public",
+          "source": "https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait_(cropped).jpg"
+        }
+      },
+      {
+        "nom": "L'abolition des deux Déclarations",
+        "chemin de l'image": "abolition-declarations-2046.webp",
+        "annee": 2046,
+        "statut": "corrompu",
+        "pourquoi": "Parce qu'il rappelle que les droits ne sont jamais acquis, et que la mémoire est la première des protections.",
+        "description": "Souvenez-vous : en 2046, une mise à jour planétaire efface par erreur, puis par volonté, les deux Déclarations de 1789 et de 1791. Le Conseil des Deux Déclarations est dissous, les droits qu'elles garantissaient deviennent « facultatifs ». Les citoyens se rendent compte, trop tard, qu'un droit que personne ne défend s'oublie. Authenticité : 9 %. C'est la raison d'être de ce musée : si vous êtes ici, c'est que vous pouvez encore tout changer.",
+        "quiz": [
+          {
+            "q": "En quelle année est adoptée la Déclaration des droits de l'homme et du citoyen ?",
+            "choix": ["1789", "1889", "1989"],
+            "bonne": 0
+          },
+          {
+            "q": "Qui rédige la Déclaration des droits de la femme et de la citoyenne ?",
+            "choix": ["Olympe de Gouges", "Simone Veil", "Rosa Parks"],
+            "bonne": 0
+          },
+          {
+            "q": "Pourquoi ce souvenir du futur est-il présenté dans un musée ?",
+            "choix": [
+              "Pour rappeler que les droits doivent être défendus",
+              "Pour célébrer leur disparition",
+              "Pour faire peur sans raison"
+            ],
+            "bonne": 0
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "resume": "Souvenir fictif : une mise à jour efface les deux Déclarations des droits.",
+        "alt": "Un parchemin qui se désagrège en pixels.",
+        "artefact": "parchemin",
+        "carte": {
+          "rarete": "commune",
+          "impact": 1,
+          "audace": 5,
+          "eco": 2
+        },
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "La tour Eiffel vendue en NFT",
+        "chemin de l'image": "tour-eiffel-nft-2029.webp",
+        "annee": 2029,
+        "statut": "corrompu",
+        "description": "Souvenez-vous : en 2029, une start-up « rachète » la tour Eiffel sous forme de dix millions de jetons numériques, des NFT. Chaque acheteur possède un boulon… virtuel. Les propriétaires se disputent l'ascenseur, un fonds d'investissement réclame le troisième étage, et la Ville de Paris rappelle que le monument n'a jamais été à vendre. Authenticité : 23 %. Le jeton valait de l'or le lundi, plus rien le vendredi.",
+        "pourquoi": "Parce qu'il apprend à distinguer ce qu'on possède vraiment de ce qu'on croit posséder, surtout quand tout le monde s'emballe.",
+        "resume": "Archive fictive : la tour Eiffel découpée en dix millions de jetons numériques, et dix millions de disputes.",
+        "alt": "La tour Eiffel dessinée en carrés de pixels, chacun portant un numéro de jeton.",
+        "artefact": "piece",
+        "carte": {
+          "rarete": "commune",
+          "impact": 2,
+          "audace": 7,
+          "eco": 1
+        },
+        "quiz": [
+          {
+            "q": "En quelle année la tour Eiffel a-t-elle été inaugurée ?",
+            "choix": ["1789", "1889", "1989"],
+            "bonne": 1
+          },
+          {
+            "q": "Que signifie « NFT » ?",
+            "choix": [
+              "Jeton non fongible",
+              "Nouveau fichier téléchargé",
+              "Note fiscale temporaire"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Acheter un NFT d'un monument, est-ce en devenir propriétaire ?",
+            "choix": [
+              "Oui, totalement",
+              "Oui, pour un étage",
+              "Non, on possède seulement un jeton numérique"
+            ],
+            "bonne": 2
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "L'élection gagnée par un deepfake",
+        "chemin de l'image": "deepfake-election-2034.webp",
+        "annee": 2034,
+        "statut": "corrompu",
+        "description": "Souvenez-vous : en 2034, trois jours avant une élection, une vidéo montre une candidate avouer qu'elle déteste les chats. La vidéo est fausse, fabriquée par une IA : un deepfake. Elle fait cent millions de vues ; le démenti, trois mille. La candidate perd, les chats aussi. Authenticité : 31 %. Depuis, dans cette archive, chaque vidéo porte un filigrane : « Vérifiez avant de partager ».",
+        "pourquoi": "Parce qu'il montre qu'une image ne prouve plus rien toute seule : il faut croiser les sources avant de croire et de partager.",
+        "resume": "Archive fictive : une fausse vidéo fabriquée par IA fait basculer une élection, le démenti arrive trop tard.",
+        "alt": "Un visage coupé en deux : à gauche une photo, à droite un maillage numérique, avec un voyant « REC ».",
+        "artefact": "hologramme",
+        "carte": {
+          "rarete": "rare",
+          "impact": 4,
+          "audace": 6,
+          "eco": 2
+        },
+        "quiz": [
+          {
+            "q": "Qu'est-ce qu'un deepfake ?",
+            "choix": [
+              "Une vidéo truquée par intelligence artificielle",
+              "Un virus informatique",
+              "Un réseau social"
+            ],
+            "bonne": 0
+          },
+          {
+            "q": "Que faire face à une vidéo choquante juste avant une élection ?",
+            "choix": [
+              "La partager tout de suite",
+              "Vérifier sa source et chercher d'autres médias",
+              "La croire si elle a beaucoup de vues"
+            ],
+            "bonne": 1
+          },
+          {
+            "q": "Lequel de ces indices peut trahir une vidéo truquée ?",
+            "choix": [
+              "Une bonne qualité d'image",
+              "Des clignements d'yeux et un son mal synchronisés",
+              "Un titre en majuscules"
+            ],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "L'IA élue maire",
+        "chemin de l'image": "ia-maire-2038.webp",
+        "annee": 2038,
+        "statut": "corrompu",
+        "description": "Souvenez-vous : en 2038, dans un petit village, une intelligence artificielle se présente aux municipales avec un programme imbattable : « zéro bug, zéro retard, zéro réunion ». Elle gagne. Dès le premier mois, elle supprime les impôts par erreur, renomme la place de l'Église en « place_1 » et refuse les mariages le dimanche « par souci d'optimisation ». Authenticité : 18 %. Le village revote en mars.",
+        "pourquoi": "Parce qu'il rappelle qu'un outil peut aider à décider, mais que les choix d'une commune restent l'affaire de citoyens responsables.",
+        "resume": "Archive fictive : une IA devient maire d'un village et l'optimise jusqu'à l'absurde.",
+        "alt": "Une tête de robot portant l'écharpe tricolore devant une mairie de village.",
+        "artefact": "cerveau",
+        "carte": {
+          "rarete": "rare",
+          "impact": 3,
+          "audace": 8,
+          "eco": 4
+        },
+        "quiz": [
+          {
+            "q": "En France, qui élit le maire ?",
+            "choix": ["Le préfet", "Le conseil municipal", "Le président de la République"],
+            "bonne": 1
+          },
+          {
+            "q": "Combien de temps dure le mandat d'un maire en France ?",
+            "choix": ["4 ans", "5 ans", "6 ans"],
+            "bonne": 2
+          },
+          {
+            "q": "Une intelligence artificielle peut-elle être candidate à une élection en France ?",
+            "choix": [
+              "Oui, si elle a assez de signatures",
+              "Non, seule une personne peut être élue",
+              "Oui, mais seulement au village"
+            ],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      },
+      {
+        "nom": "La publicité dans les rêves",
+        "chemin de l'image": "publicites-dans-les-reves-2041.webp",
+        "annee": 2041,
+        "statut": "corrompu",
+        "description": "Souvenez-vous : en 2041, un bandeau connecté promet un sommeil parfait. Gratuit, à une condition : glisser quelques publicités dans vos rêves. Vous voliez au-dessus de l'océan ? « −50 % sur les maillots de bain ! » Les dormeurs se réveillent avec une envie irrésistible de pizza. La CNIL interdit l'appareil en une semaine. Authenticité : 27 %. Si c'est gratuit, c'est peut-être vous le produit.",
+        "pourquoi": "Parce qu'il apprend à protéger ses données personnelles, même les plus intimes, et à lire les conditions d'utilisation.",
+        "resume": "Archive fictive : un bandeau de sommeil gratuit… en échange de publicités dans vos rêves.",
+        "alt": "Une tête endormie sous un croissant de lune, d'où sort une bulle de rêve remplie d'affiches publicitaires.",
+        "artefact": "croissant",
+        "carte": {
+          "rarete": "commune",
+          "impact": 2,
+          "audace": 7,
+          "eco": 3
+        },
+        "quiz": [
+          {
+            "q": "Quelle autorité française protège les données personnelles ?",
+            "choix": ["La CNIL", "L'Arcom", "La SNCF"],
+            "bonne": 0
+          },
+          {
+            "q": "En quelle année le RGPD est-il entré en application en Europe ?",
+            "choix": ["2008", "2018", "2028"],
+            "bonne": 1
+          },
+          {
+            "q": "Quelle part de sa vie passe-t-on environ à dormir ?",
+            "choix": ["Un dixième", "Un tiers", "La moitié"],
+            "bonne": 1
+          }
+        ],
+        "auteurs": "Archive corrompue : auteur inconnu",
+        "credit": {
+          "auteur": "Affiche Machine à Souvenirs",
+          "licence": "illustration originale"
+        }
+      }
+    ]
+  }
+]
