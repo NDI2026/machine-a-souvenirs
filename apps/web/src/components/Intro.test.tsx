@@ -1,72 +1,129 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { api } from "../api";
-import { Intro } from "./Intro";
+import type { EtapeIntro } from "../logic/intro";
+import { Intro, REPLIQUES_INTRO } from "./Intro";
 
-function afficher() {
-  const onEntrer = vi.fn();
-  render(<Intro onEntrer={onEntrer} />);
-  return { onEntrer };
+function afficher(etape: EtapeIntro, ligne = 0, animationsReduites = false) {
+  const onSuivant = vi.fn();
+  const onPasser = vi.fn();
+  const rendu = render(
+    <Intro
+      etape={etape}
+      ligne={ligne}
+      animationsReduites={animationsReduites}
+      onSuivant={onSuivant}
+      onPasser={onPasser}
+    />,
+  );
+  return { onSuivant, onPasser, ...rendu };
 }
 
-const boutonEntrer = () =>
-  screen.getByRole<HTMLButtonElement>("button", { name: "Entrer dans la machine" });
+/** Texte déjà tapé par la machine à écrire (la suite est réservée, invisible). */
+const tape = () => document.querySelector(".intro__replique > span")?.textContent ?? "";
+const bouton = (nom: RegExp | string) => screen.getByRole("button", { name: nom });
 
 describe("Intro", () => {
-  it("donne le focus au bouton d'entrée à l'ouverture", () => {
-    afficher();
+  it("affiche le carton-titre pendant le vol d'arrivée, sans dialogue", () => {
+    afficher("arrivee");
 
-    expect(document.activeElement).toBe(boutonEntrer());
-    expect(screen.getByRole("dialog", { name: "Machine à Souvenirs" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: /Machine à Souvenirs/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Machine à Souvenirs" })).toBeTruthy();
+    expect(document.querySelector(".intro__dialogue")).toBeNull();
+    expect(bouton("Passer l'intro")).toBeTruthy();
   });
 
   it("ne demande aucune information au visiteur", () => {
-    afficher();
+    afficher("accueil");
 
     expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("ouvre une session anonyme puis fait entrer le visiteur", async () => {
-    const session = vi.spyOn(api, "session").mockResolvedValue({ active: true });
-    const { onEntrer } = afficher();
+  it("tape la réplique de Fortuna lettre à lettre", () => {
+    vi.useFakeTimers();
+    afficher("accueil");
 
-    await userEvent.click(boutonEntrer());
+    expect(tape()).toBe("");
+    act(() => vi.advanceTimersByTime(300));
+    expect(tape().length).toBeGreaterThan(0);
+    expect(REPLIQUES_INTRO[0]!.startsWith(tape())).toBe(true);
 
-    expect(session).toHaveBeenCalledWith();
-    expect(onEntrer).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(10_000));
+    expect(tape()).toBe(REPLIQUES_INTRO[0]);
   });
 
-  it("signale une machine injoignable et réactive le bouton", async () => {
-    vi.spyOn(api, "session").mockRejectedValue(new Error("hors ligne"));
-    const { onEntrer } = afficher();
+  it("donne la réplique entière aux lecteurs d'écran, sans attendre", () => {
+    afficher("accueil", 1);
 
-    await userEvent.click(boutonEntrer());
-
-    expect((await screen.findByRole("alert")).textContent).toMatch(/ne répond pas/);
-    expect(boutonEntrer().disabled).toBe(false);
-    expect(onEntrer).not.toHaveBeenCalled();
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe(REPLIQUES_INTRO[1]);
   });
 
-  it("efface l'erreur précédente à la tentative suivante", async () => {
-    const session = vi.spyOn(api, "session").mockRejectedValueOnce(new Error("hors ligne"));
-    session.mockResolvedValueOnce({ active: true });
-    const { onEntrer } = afficher();
+  it("complète la réplique au premier clic, puis passe à la suivante", () => {
+    const { onSuivant } = afficher("accueil");
 
-    await userEvent.click(boutonEntrer());
-    await screen.findByRole("alert");
-    await userEvent.click(boutonEntrer());
+    expect(document.activeElement).toBe(bouton("Suivant"));
+    fireEvent.click(bouton("Suivant"));
+    expect(tape()).toBe(REPLIQUES_INTRO[0]);
+    expect(onSuivant).not.toHaveBeenCalled();
 
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(onEntrer).toHaveBeenCalledOnce();
+    fireEvent.click(bouton("Suivant"));
+    expect(onSuivant).toHaveBeenCalledOnce();
   });
 
-  it("désactive le bouton pendant l'envoi", async () => {
-    vi.spyOn(api, "session").mockReturnValue(new Promise(() => undefined));
-    afficher();
+  it("avance aussi en cliquant n'importe où sur la boîte de dialogue", () => {
+    const { onSuivant } = afficher("accueil", 0, true);
 
-    await userEvent.click(boutonEntrer());
+    fireEvent.click(screen.getByRole("region", { name: "Fortuna vous accueille" }));
 
-    expect(boutonEntrer().disabled).toBe(true);
+    expect(onSuivant).toHaveBeenCalledOnce();
+  });
+
+  it("affiche tout de suite la réplique si les animations sont réduites", () => {
+    afficher("accueil", 0, true);
+
+    expect(tape()).toBe(REPLIQUES_INTRO[0]);
+  });
+
+  it("invite à entrer dans le casino sur la dernière réplique", () => {
+    afficher("accueil", REPLIQUES_INTRO.length - 1);
+
+    expect(bouton("Entrer dans le casino")).toBeTruthy();
+    expect(document.querySelectorAll(".intro__points i.actif")).toHaveLength(
+      REPLIQUES_INTRO.length,
+    );
+  });
+
+  it("recommence la machine à écrire à chaque nouvelle réplique", () => {
+    vi.useFakeTimers();
+    const { rerender, onSuivant, onPasser } = afficher("accueil");
+    act(() => vi.advanceTimersByTime(10_000));
+
+    rerender(
+      <Intro
+        etape="accueil"
+        ligne={1}
+        animationsReduites={false}
+        onSuivant={onSuivant}
+        onPasser={onPasser}
+      />,
+    );
+
+    expect(tape()).toBe("");
+  });
+
+  it("se passe avec le bouton ou la touche Échap", () => {
+    const { onPasser } = afficher("arrivee");
+
+    fireEvent.click(bouton("Passer l'intro"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "Enter" });
+
+    expect(onPasser).toHaveBeenCalledTimes(2);
+  });
+
+  it("retire les bandes et le bouton pendant la sortie de Fortuna", () => {
+    afficher("sortie");
+
+    expect(document.querySelector(".intro--sortie")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Passer l'intro" })).toBeNull();
   });
 });

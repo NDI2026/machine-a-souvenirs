@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
 import { HubApp } from "./HubApp";
+import { REPLIQUES_INTRO } from "./components/Intro";
 import type { HubCanvas } from "./scenes/Hub";
 import { simulerMatchMedia } from "./test/media";
 import { uneSalle, terminerPromesses } from "./test/fixtures";
@@ -68,17 +69,70 @@ describe("HubApp", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    it("ouvre l'intro au premier passage, puis s'en souvient sans aucune donnée du visiteur", async () => {
+    it("joue l'intro au premier passage : vol d'arrivée, accueil de Fortuna, puis la rotonde", async () => {
+      sessionStorage.clear();
+      const session = vi.spyOn(api, "session").mockResolvedValue({ active: true });
+      await afficher();
+
+      // la caméra vole vers Fortuna : carton-titre, pas encore d'interface du casino
+      expect(propsScene().intro).toBe("arrivee");
+      expect(screen.getByRole("dialog")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "Lancer la roue" })).toBeNull();
+
+      act(() => propsScene().onIntro("arrivee"));
+      expect(propsScene().intro).toBe("accueil");
+
+      // trois répliques : un clic affiche la réplique en entier, le suivant avance
+      for (let i = 0; i < REPLIQUES_INTRO.length; i++) {
+        expect(propsScene().ligne).toBe(i);
+        const bouton = screen.getByRole("button", { name: /Suivant|Entrer dans le casino/ });
+        fireEvent.click(bouton);
+        fireEvent.click(bouton);
+      }
+      expect(propsScene().intro).toBe("sortie");
+
+      act(() => propsScene().onIntro("sortie"));
+      await terminerPromesses();
+
+      expect(propsScene().intro).toBeNull();
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(boutonLancer()).toBeTruthy();
+      expect(session).toHaveBeenCalledOnce();
+      expect(sessionStorage.getItem("mas:entree")).toBe("1");
+      expect(Object.keys(sessionStorage)).toEqual(["mas:entree"]);
+    });
+
+    it("laisse passer l'intro à tout moment", async () => {
       sessionStorage.clear();
       vi.spyOn(api, "session").mockResolvedValue({ active: true });
       await afficher();
 
-      fireEvent.click(screen.getByRole("button", { name: "Entrer dans la machine" }));
+      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
+      await terminerPromesses();
+
+      expect(propsScene().intro).toBeNull();
+      expect(boutonLancer()).toBeTruthy();
+    });
+
+    it("entre dans le casino même si la session anonyme échoue", async () => {
+      sessionStorage.clear();
+      vi.spyOn(api, "session").mockRejectedValue(new Error("hors ligne"));
+      await afficher();
+
+      fireEvent.keyDown(window, { key: "Escape" });
       await terminerPromesses();
 
       expect(screen.queryByRole("dialog")).toBeNull();
-      expect(sessionStorage.getItem("mas:entree")).toBe("1");
-      expect(Object.keys(sessionStorage)).toEqual(["mas:entree"]);
+      expect(boutonLancer()).toBeTruthy();
+    });
+
+    it("n'avance pas l'intro sur une fin d'étape inattendue", async () => {
+      sessionStorage.clear();
+      await afficher();
+
+      act(() => propsScene().onIntro("accueil"));
+
+      expect(propsScene().intro).toBe("arrivee");
     });
 
     it("n'affiche aucun pseudo dans la barre", async () => {
@@ -106,7 +160,7 @@ describe("HubApp", () => {
       await afficher();
 
       expect(screen.getByRole("dialog")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Entrer dans la machine" }));
+      fireEvent.click(screen.getByRole("button", { name: "Passer l'intro" }));
       await terminerPromesses();
 
       expect(screen.queryByRole("dialog")).toBeNull();

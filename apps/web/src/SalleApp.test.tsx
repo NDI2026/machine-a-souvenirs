@@ -169,7 +169,7 @@ describe("SalleApp", () => {
     });
   });
 
-  it("habille la salle secrète, sans rail pour une seule œuvre", async () => {
+  it("habille la salle secrète : six écrans d'archives, les manquants sans date", async () => {
     vi.spyOn(api, "salle").mockResolvedValue(
       uneSalleDetaillee([uneOeuvre({ statut: "corrompu" })], {
         id: "zero",
@@ -183,7 +183,12 @@ describe("SalleApp", () => {
 
     expect(document.querySelector(".salle--secrete")).not.toBeNull();
     expect(screen.getByText("ARCHIVE CORROMPUE · FICTION")).toBeTruthy();
-    expect(document.querySelector(".aide-rail")).toBeNull();
+    expect(document.querySelectorAll(".aide-rail .point")).toHaveLength(6);
+    expect(screen.getByText(/archive suivante/)).toBeTruthy();
+    expect(propsScene().oeuvres).toHaveLength(6);
+
+    act(() => propsScene().onActif(1));
+    expect(document.querySelector(".cartel__annee")?.textContent).toBe("????");
   });
 
   it("n'affiche pas de cartel dans une salle vide", async () => {
