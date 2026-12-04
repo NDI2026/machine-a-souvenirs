@@ -30,6 +30,24 @@ jobs:
       - name: Tests + couverture LCOV
         run: npm test -- --coverage --coverage.provider=v8 --coverage.reporter=lcov --coverage.reportsDirectory=coverage
 
+      # Scripts Blender (Python) : mêmes étapes que l'usine Toyota (pytest + pytest-cov
+      # lancés depuis le dossier du projet Python), sinon leur couverture reste à 0 %
+      # dans ce check alors qu'elle compte sur main. Ignoré tant qu'il n'y a pas de test.
+      - uses: actions/setup-python@v5
+        if: hashFiles('assets-src/blender/**/test_*.py') != ''
+        with:
+          python-version: "3.11"
+
+      - name: Tests Python + couverture (scripts Blender)
+        if: hashFiles('assets-src/blender/**/test_*.py') != ''
+        working-directory: assets-src/blender
+        run: |
+          python -m pip install --disable-pip-version-check pytest==9.2.0 pytest-cov==7.1.0
+          for f in requirements*.txt; do
+            [ -f "$f" ] && python -m pip install --disable-pip-version-check -r "$f"
+          done
+          python -m pytest --cov=. --cov-report=xml:"$GITHUB_WORKSPACE/coverage-python.xml"
+
       - name: Scan SonarCloud (attend le Quality Gate, échoue s'il est rouge)
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
@@ -44,4 +62,6 @@ jobs:
             -Dsonar.exclusions=**/*.min.js,**/vendor/**,**/dist/**,**/node_modules/**,coverage/**,**/dto/**,**/entity/**,**/model/**
             -Dsonar.coverage.exclusions=**/*.test.*,**/*.spec.*,**/test/**,**/tests/**,coverage/**,**/dto/**,**/entity/**,**/model/**
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.python.coverage.reportPaths=coverage-python.xml
+            -Dsonar.python.version=3.11
             -Dsonar.qualitygate.wait=true
