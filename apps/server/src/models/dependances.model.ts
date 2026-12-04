@@ -13,6 +13,8 @@ export interface Dependances {
   urlPublique: string | undefined;
   /** Jeton des écritures du catalogue (ADMIN_TOKEN). Absent : catalogue en lecture seule. */
   jetonAdmin: string | undefined;
+  /** Secret des jetons de Fortuna côté MCP (MCP_SECRET). Absent : tiré au hasard au démarrage. */
+  secretMcp?: string;
   /** Attente entre deux images de la roulette animée (instantanée dans les tests). */
   dormir?: (ms: number) => Promise<void>;
   /** Garde-fous : débit, taille des corps, nombre de sessions. */
