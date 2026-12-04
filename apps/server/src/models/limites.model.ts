@@ -12,8 +12,12 @@ export interface Limites {
   session: RegleDebit;
   /** Tirage de la roulette. */
   roulette: RegleDebit;
+  /** Écritures du catalogue (routes CRUD, réservées à l'administration). */
+  catalogue: RegleDebit;
   /** Taille maximale d'un corps JSON, en octets. */
   corpsMaxOctets: number;
+  /** Taille maximale d'un corps JSON du catalogue (une salle entière avec ses œuvres). */
+  corpsCatalogueMaxOctets: number;
   /** Nombre maximal de sessions gardées en mémoire. */
   sessionsMax: number;
 }
@@ -24,6 +28,8 @@ export const LIMITES_PAR_DEFAUT: Limites = {
   api: { max: 120, fenetreMs: MINUTE },
   session: { max: 10, fenetreMs: MINUTE },
   roulette: { max: 30, fenetreMs: MINUTE },
+  catalogue: { max: 30, fenetreMs: MINUTE },
   corpsMaxOctets: 1024,
+  corpsCatalogueMaxOctets: 128 * 1024,
   sessionsMax: 10_000,
 };
