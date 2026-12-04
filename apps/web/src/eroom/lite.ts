@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { mesurerPage } from "./measure";
+import { corpsMesure, mesurerPage } from "./measure";
 
 interface Salle {
   id: string;
@@ -69,7 +69,7 @@ async function envoyerPoids(): Promise<void> {
   const response = await fetch("/api/eroom/mesure", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ poids: octets }),
+    body: corpsMesure(octets),
     keepalive: true,
   });
   if (!response.ok) throw new Error(`Enregistrement EROOM impossible (${response.status}).`);
@@ -121,7 +121,7 @@ function activerMesures(): void {
     if (octets > 0) {
       navigator.sendBeacon?.(
         "/api/eroom/mesure",
-        new Blob([JSON.stringify({ poids: octets })], { type: "application/json" }),
+        new Blob([corpsMesure(octets)], { type: "application/json" }),
       );
     }
   });

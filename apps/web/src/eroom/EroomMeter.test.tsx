@@ -4,7 +4,8 @@ import { EroomMeter, naviguerAvecEroom } from "./EroomMeter";
 import type { RessourceEroom } from "./measure";
 
 const mesure = vi.hoisted(() => ({ octets: 0, ressources: [] as RessourceEroom[] }));
-vi.mock("./measure", () => ({
+vi.mock("./measure", async (original) => ({
+  ...(await original<typeof import("./measure")>()),
   mesurerPage: () => ({ octets: mesure.octets, ressources: mesure.ressources }),
 }));
 

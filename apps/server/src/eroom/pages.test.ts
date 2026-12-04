@@ -140,6 +140,8 @@ describe("pages EROOM", () => {
         Buffer.from(await (await app.request("/memoire", { headers: { cookie } })).arrayBuffer()),
       ).toString("utf8");
       expect(memoire).toContain('data-eroom-numero="3"');
+      // Le script de mesure de la page renvoie ce numéro avec le poids.
+      expect(memoire).toContain("dataset.eroomNumero");
     });
 
     it("compte une page quittée avant la fin de ses téléchargements pour ses ressources nécessaires", async () => {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mesurerPage } from "./measure";
+import { corpsMesure, mesurerPage } from "./measure";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -105,5 +105,22 @@ describe("mesurerPage", () => {
     });
 
     expect(mesurerPage().octets).toBe(attendu);
+  });
+});
+
+describe("corpsMesure", () => {
+  const page = (numero?: string) =>
+    vi.stubGlobal("document", { documentElement: { dataset: { eroomNumero: numero } } });
+
+  it("joint le numéro de page inscrit par le serveur", () => {
+    page("4");
+    expect(JSON.parse(corpsMesure(3_900))).toEqual({ poids: 3_900, numero: 4 });
+  });
+
+  it("n'envoie que le poids sans numéro valide", () => {
+    page();
+    expect(JSON.parse(corpsMesure(3_900))).toEqual({ poids: 3_900 });
+    page("abc");
+    expect(JSON.parse(corpsMesure(3_900))).toEqual({ poids: 3_900 });
   });
 });

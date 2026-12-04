@@ -52,7 +52,10 @@ vi.mock("three", () => {
 });
 
 const mesure = vi.hoisted(() => ({ octets: 20_480 }));
-vi.mock("./measure", () => ({ mesurerPage: () => ({ octets: mesure.octets, ressources: [] }) }));
+vi.mock("./measure", async (original) => ({
+  ...(await original<typeof import("./measure")>()),
+  mesurerPage: () => ({ octets: mesure.octets, ressources: [] }),
+}));
 
 const SALLES = [
   { id: "espace", nom: "Espace", couleur: "#000000", intro: "", secrete: false },
@@ -264,6 +267,29 @@ describe("page légère EROOM · rotonde", () => {
     await Promise.resolve();
     expect(appels.filter((a) => a.url === "/api/eroom/mesure")).toHaveLength(1);
     expect(sendBeacon).not.toHaveBeenCalled();
+  });
+
+  it("joint à sa mesure le numéro de page inscrit par le serveur", async () => {
+    const appels = simulerFetch({
+      "/api/eroom": { corps: ETAT },
+      "/api/salles": { corps: SALLES },
+      "/api/eroom/mesure": { corps: { ...ETAT, pages: 3 } },
+    });
+    preparerPage("hub", "/");
+    document.documentElement.dataset.eroomNumero = "3";
+    try {
+      await demarrer(() => expect(document.querySelectorAll("#rooms a")).toHaveLength(1));
+      document
+        .querySelector("#rooms a")!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      await vi.waitFor(() =>
+        expect(appels.find((a) => a.url === "/api/eroom/mesure")?.init).toMatchObject({
+          body: '{"poids":20480,"numero":3}',
+        }),
+      );
+    } finally {
+      delete document.documentElement.dataset.eroomNumero;
+    }
   });
 
   it("cache la scène 3D si WebGL manque, et la page reste utilisable", async () => {

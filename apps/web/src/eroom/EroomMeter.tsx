@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { mesurerPage, type RessourceEroom } from "./measure";
+import { corpsMesure, mesurerPage, type RessourceEroom } from "./measure";
 
 interface EtatEroom {
   dernierPoids: number | null;
@@ -73,7 +73,7 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
       await fetch("/api/eroom/mesure", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ poids: poidsCourant.current }),
+        body: corpsMesure(poidsCourant.current),
         keepalive: true,
       }),
     );
@@ -160,7 +160,7 @@ export function EroomMeter({ compact = false }: Readonly<Props>) {
     };
     const mesurerAvantSortie = () => {
       if (dejaEnregistre.current || enregistrement.current || poidsCourant.current <= 0) return;
-      const blob = new Blob([JSON.stringify({ poids: poidsCourant.current })], {
+      const blob = new Blob([corpsMesure(poidsCourant.current)], {
         type: "application/json",
       });
       navigator.sendBeacon?.("/api/eroom/mesure", blob);

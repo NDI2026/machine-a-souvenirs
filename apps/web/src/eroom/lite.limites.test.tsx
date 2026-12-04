@@ -16,7 +16,8 @@ vi.mock("three", async (importOriginal) => ({
   },
 }));
 const mesure = vi.hoisted(() => ({ octets: 2048 }));
-vi.mock("./measure", () => ({
+vi.mock("./measure", async (original) => ({
+  ...(await original<typeof import("./measure")>()),
   mesurerPage: () => ({ octets: mesure.octets, ressources: [] }),
 }));
 

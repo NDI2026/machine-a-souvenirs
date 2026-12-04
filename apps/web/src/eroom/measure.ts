@@ -44,3 +44,15 @@ export function mesurerPage(): MesureEroom {
     ressources: lignes,
   };
 }
+
+/**
+ * Corps JSON de POST /api/eroom/mesure : le poids et le numéro que le serveur a inscrit
+ * dans la page (`data-eroom-numero`). Le numéro évite qu'une mesure tardive soit imputée
+ * à une autre page.
+ */
+export function corpsMesure(poids: number): string {
+  const numero = Number(document.documentElement.dataset.eroomNumero);
+  return JSON.stringify(
+    Number.isSafeInteger(numero) && numero >= 1 ? { poids, numero } : { poids },
+  );
+}
