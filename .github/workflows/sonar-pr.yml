@@ -42,9 +42,9 @@ jobs:
         if: hashFiles('assets-src/blender/**/test_*.py') != ''
         working-directory: assets-src/blender
         run: |
-          python -m pip install --disable-pip-version-check pytest==9.2.0 pytest-cov==7.1.0
+          python -m pip install --disable-pip-version-check --only-binary :all: pytest==9.2.0 pytest-cov==7.1.0
           for f in requirements*.txt; do
-            [ -f "$f" ] && python -m pip install --disable-pip-version-check -r "$f"
+            [ -f "$f" ] && python -m pip install --disable-pip-version-check --only-binary :all: -r "$f"
           done
           python -m pytest --cov=. --cov-report=xml:"$GITHUB_WORKSPACE/coverage-python.xml"
 
