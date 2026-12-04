@@ -13,7 +13,7 @@ Ce qu'il faut retenir du sujet :
 
 ## 1. L'expérience visiteur, étape par étape
 
-1. **Arrivée** (`/`) : écran noir, glitch temporel, texte « Vous revenez de 2046… vos souvenirs s'effacent déjà ». On choisit un **pseudo** (facultatif) et on reçoit **100 Chronos** (les jetons). Bouton « Entrer ».
+1. **Arrivée** (`/`) : écran noir, glitch temporel, texte « Vous revenez de 2046… vos souvenirs s'effacent déjà ». Visite anonyme, sans pseudo ; on reçoit **100 Chronos** (les jetons). Bouton « Entrer ».
 2. **Le hub (la rotonde)** : la caméra descend dans une rotonde art déco rétro-futuriste (sol de marbre sombre et réfléchissant, néons dorés). Au centre, la **roulette géante** est encastrée dans le sol. Autour, **6 portes monumentales**, chacune éclairée de la couleur de sa salle.
 3. **Deux façons d'aller dans une salle** (navigation hybride) :
    - **« Faites vos jeux »** : on mise (ou non) des Chronos sur une salle. La bille tourne et la salle tirée s'ouvre. Si on a misé sur la bonne salle, on gagne un bonus.
@@ -136,7 +136,7 @@ Avant le gel : vérification avec Lighthouse, axe DevTools et une navigation com
 
 | Méthode | Route | Rôle |
 |---|---|---|
-| POST | `/api/session` | Crée une session anonyme (cookie `sid`), un pseudo et 100 Chronos |
+| POST | `/api/session` | Crée une session anonyme (cookie `sid`) et 100 Chronos, sans pseudo |
 | GET | `/api/me` | Solde, cartes, salles visitées, palier mémoire |
 | GET | `/api/salles`, `/api/salles/:id`, `/api/oeuvres/:id` | Contenu |
 | POST | `/api/roulette` | `{ mise, pari }` → `{ case, gain, solde }` |

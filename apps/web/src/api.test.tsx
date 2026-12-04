@@ -10,13 +10,28 @@ describe("api", () => {
     expect(fetchSimule).toHaveBeenCalledWith("/api/salles", undefined);
   });
 
-  it("encode l'identifiant de la salle demandée", async () => {
+  it("demande une salle par son identifiant", async () => {
     const fetchSimule = simulerFetch(uneSalleDetaillee([]));
 
-    await api.salle("a b/c");
+    await api.salle("salle-2");
 
-    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/a%20b%2Fc", undefined);
+    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/salle-2", undefined);
   });
+
+  // L'identifiant vient de l'URL de la page : « .. » ferait sortir la requête de /api/salles.
+  it.each(["..", ".", "a b", "a/b", "../questionnaire", "%2e%2e", "Espace", ""])(
+    "refuse l'identifiant de salle %j sans rien envoyer au serveur",
+    async (id) => {
+      const fetchSimule = simulerFetch({});
+
+      await expect(api.salle(id)).rejects.toThrow("Identifiant de salle invalide");
+      await expect(api.questionnaire(id)).rejects.toThrow("Identifiant de salle invalide");
+      await expect(api.verifierQuestionnaire(id, [])).rejects.toThrow(
+        "Identifiant de salle invalide",
+      );
+      expect(fetchSimule).not.toHaveBeenCalled();
+    },
+  );
 
   it("ouvre une session anonyme, sans rien envoyer sur le visiteur", async () => {
     const fetchSimule = simulerFetch({ active: true });
@@ -34,6 +49,27 @@ describe("api", () => {
 
     await expect(api.moi()).resolves.toEqual({ active: true });
     expect(fetchSimule).toHaveBeenCalledWith("/api/me", undefined);
+  });
+
+  it("demande les questions de sortie d'une salle", async () => {
+    const fetchSimule = simulerFetch({ questions: [] });
+
+    await expect(api.questionnaire("espace")).resolves.toEqual({ questions: [] });
+    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/espace/questionnaire", undefined);
+  });
+
+  it("envoie les réponses libres pour vérification", async () => {
+    const fetchSimule = simulerFetch({ resultats: [] });
+    const reponses = [{ id: "a#0", texte: "huit" }];
+
+    await expect(api.verifierQuestionnaire("espace", reponses)).resolves.toEqual({
+      resultats: [],
+    });
+    expect(fetchSimule).toHaveBeenCalledWith("/api/salles/espace/questionnaire", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reponses }),
+    });
   });
 
   it("lance la roulette avec un POST", async () => {

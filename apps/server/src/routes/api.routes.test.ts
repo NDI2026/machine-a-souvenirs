@@ -37,6 +37,15 @@ describe("API contenu", () => {
     expect((await lire(res)).titre).toMatch(/trou noir/);
   });
 
+  it("ne renvoie jamais les questions ouvertes ni leurs réponses", async () => {
+    const salle = await lire(await app.request("/api/salles/espace"));
+    for (const o of salle.oeuvres) expect(o).not.toHaveProperty("questions");
+    const oeuvre = await lire(await app.request("/api/oeuvres/trou-noir-2019"));
+    expect(oeuvre).not.toHaveProperty("questions");
+    const catalogue = await app.request("/api/catalogue/oeuvres/trou-noir-2019");
+    expect(JSON.stringify(await catalogue.json())).not.toContain('"questions"');
+  });
+
   it("renvoie 404 pour une œuvre inconnue ou une route inconnue", async () => {
     expect((await app.request("/api/oeuvres/nope")).status).toBe(404);
     const inconnue = await app.request("/api/nope");
@@ -54,11 +63,7 @@ describe("API session", () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ active: true });
     expect(res.headers.get("set-cookie")).toMatch(/sid=abc/);
-    expect(sessions.get("abc")).toEqual({
-      id: "abc",
-      creeeLe: 1,
-      eroom: { dernierPoids: null, dernierPalier: null, poidsTotal: 0, pages: 0 },
-    });
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
 
     const me = await app.request("/api/me", { headers: { cookie: "sid=abc" } });
     expect(await me.json()).toEqual({ active: true });
@@ -70,12 +75,7 @@ describe("API session", () => {
 
     const res = await app.request("/api/session", json({ pseudo: "<script>" }));
     expect(res.status).toBe(201);
-    expect(sessions.get("abc")?.eroom).toEqual({
-      dernierPoids: null,
-      dernierPalier: null,
-      poidsTotal: 0,
-      pages: 0,
-    });
+    expect(sessions.get("abc")).toEqual({ id: "abc", creeeLe: 1 });
   });
 
   it("refuse un JSON cassé", async () => {
@@ -85,41 +85,6 @@ describe("API session", () => {
 
   it("répond 401 sans session", async () => {
     expect((await creerApp().request("/api/me")).status).toBe(401);
-  });
-
-  it("enregistre les poids de page dans la session et valide la mesure", async () => {
-    const app = creerApp({ genererId: () => "eroom-session", maintenant: () => 1 });
-    const creee = await app.request("/api/session", { method: "POST" });
-    const cookie = creee.headers.get("set-cookie")!.split(";")[0]!;
-
-    expect(
-      (
-        await app.request("/api/eroom", {
-          headers: { cookie },
-        })
-      ).status,
-    ).toBe(200);
-    const premier = await app.request("/api/eroom/mesure", {
-      method: "POST",
-      headers: { cookie, "content-type": "application/json" },
-      body: JSON.stringify({ poids: 12_000 }),
-    });
-    expect(await premier.json()).toEqual({
-      dernierPoids: 12_000,
-      dernierPalier: null,
-      poidsTotal: 12_000,
-      pages: 1,
-    });
-
-    const second = await app.request("/api/eroom/mesure", {
-      method: "POST",
-      headers: { cookie, "content-type": "application/json" },
-      body: JSON.stringify({ poids: -1 }),
-    });
-    expect(second.status).toBe(400);
-
-    const sansSession = await app.request("/api/eroom/mesure", json({ poids: 1_000 }));
-    expect(sansSession.status).toBe(401);
   });
 });
 

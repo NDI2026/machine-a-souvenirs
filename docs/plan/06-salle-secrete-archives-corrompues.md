@@ -47,7 +47,7 @@ Chaque archive a une plaque comme dans le reste du musée, plus un champ **« Au
 | 2044 | Rust remplace le latin comme langue des textes officiels | Nerd (du tableau) |
 | 2045 | La Joconde demande à quitter le Louvre. Sa demande est rejetée | Absurde |
 | 2046 | Téléporteur, premier essai réussi. Deuxième essai : le stagiaire est arrivé en 1987 | Absurde (du tableau) |
-| 2046 | **Une équipe remporte la Nuit de l'Info 2026.** Sur la photo : vous (le pseudo du visiteur s'affiche) | Mise en abyme |
+| 2046 | **Une équipe remporte la Nuit de l'Info 2026.** Sur la photo : vous (un visiteur anonyme, sans nom affiché) | Mise en abyme |
 | 20?? | « Cette salle n'existe pas. » La plaque est vide quand on s'en approche | Inquiétant |
 | ???? | « Vous êtes déjà venu ici. » Le site affiche la date de votre 1re visite (vraie donnée de session) | Inquiétant, personnel |
 

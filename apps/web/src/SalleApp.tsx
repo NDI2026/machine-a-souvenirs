@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { api, type SalleDetaillee } from "./api";
 import { FichePanel } from "./components/FichePanel";
+import { QuestionnairePanel } from "./components/QuestionnairePanel";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { archivesZero } from "./logic/archives";
-import { EroomMeter } from "./eroom/EroomMeter";
+import { allerALaRotonde } from "./logic/navigation";
 import { ROMAINS, soclesUtilises } from "./logic/salles";
 import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
 
@@ -27,6 +28,13 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   );
   const [actif, setActif] = useState(0);
   const [couloir, setCouloir] = useState(true);
+  const [questionnaire, setQuestionnaire] = useState(false);
+  const lienRetour = useRef<HTMLAnchorElement>(null);
+  // Échap referme le questionnaire : le focus revient au lien qui l'a ouvert.
+  const fermerQuestionnaire = useCallback(() => {
+    setQuestionnaire(false);
+    lienRetour.current?.focus();
+  }, []);
   const animationsReduites = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -50,26 +58,17 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
     return () => window.clearTimeout(id);
   }, [etat.type, animationsReduites]);
 
-  if (etat.type === "chargement")
-    return (
-      <>
-        <EroomMeter />
-        <p className="sr-only">Chargement de la salle…</p>
-      </>
-    );
+  if (etat.type === "chargement") return <p className="sr-only">Chargement de la salle…</p>;
 
   if (etat.type === "introuvable") {
     return (
-      <>
-        <EroomMeter />
-        <main className="page-vide">
-          <h1>La bille est sortie du cylindre</h1>
-          <p>Cette salle n'existe pas… ou plus.</p>
-          <a className="btn btn--principal" href="/">
-            Retour à la rotonde
-          </a>
-        </main>
-      </>
+      <main className="page-vide">
+        <h1>La bille est sortie du cylindre</h1>
+        <p>Cette salle n'existe pas… ou plus.</p>
+        <a className="btn btn--principal" href="/">
+          Retour à la rotonde
+        </a>
+      </main>
     );
   }
 
@@ -82,6 +81,14 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
   const oeuvre = oeuvres[actif];
   const romain = ROMAINS[salle.id] ?? "";
 
+  // Sortie de salle (lien de retour ou bout du rail) : le questionnaire s'ouvre d'abord.
+  // Un clic modifié sur le lien ouvre la rotonde normalement.
+  const sortir = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setQuestionnaire(true);
+  };
+
   return (
     <div className={salle.secrete ? "salle salle--secrete" : "salle"}>
       <RoomScene
@@ -93,8 +100,8 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
         animationsReduites={animationsReduites}
       />
 
-      <header className="barre barre--salle">
-        <a className="lien-retour" href="/">
+      <header className="barre">
+        <a ref={lienRetour} className="lien-retour" href="/" onClick={sortir}>
           ← La rotonde
         </a>
         <span className="barre__salle">
@@ -105,7 +112,6 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
           <Logo taille={26} />
           <span className="marque__nom">Machine à Souvenirs</span>
         </span>
-        <EroomMeter compact />
       </header>
 
       <div className={`carton ${couloir ? "" : "carton--parti"}`} aria-hidden={!couloir}>
@@ -123,6 +129,15 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
           total={oeuvres.length}
           salle={`Salle ${romain}`}
           onNaviguer={naviguer}
+          onTerminer={() => setQuestionnaire(true)}
+        />
+      )}
+
+      {questionnaire && (
+        <QuestionnairePanel
+          salleId={salle.id}
+          onFermer={fermerQuestionnaire}
+          onPartir={allerALaRotonde}
         />
       )}
 

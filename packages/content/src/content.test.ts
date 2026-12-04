@@ -10,6 +10,7 @@ import {
   getOeuvres,
   getSalle,
   getSalles,
+  versPublique,
   idSalle,
   resumeDe,
 } from "./index";
@@ -129,6 +130,7 @@ describe("lecture du fichier de l'équipe", () => {
       auteurs: "Équipe du musée",
       alt: "Test",
       quiz: [],
+      questions: [],
       aVerifier: false,
       carte: { rarete: "rare" },
     });
@@ -190,6 +192,33 @@ describe("lecture du fichier de l'équipe", () => {
   it("refuse un quiz dont la bonne réponse n'existe pas", () => {
     const quiz = [{ q: "?", choix: ["a", "b"], bonne: 5 }];
     expect(() => depuisFichierEquipe(fichier({ ...oeuvreEquipe, quiz }))).toThrow(/bonne/);
+  });
+
+  it("lit les questions ouvertes (espaces retirés) et refuse une réponse vide", () => {
+    const questions = [{ q: " Combien d'observatoires ? ", reponse: " Huit " }];
+    const [o] = depuisFichierEquipe(fichier({ ...oeuvreEquipe, questions }));
+    expect(o?.questions).toEqual([{ q: "Combien d'observatoires ?", reponse: "Huit" }]);
+
+    const vide = [{ q: "Combien ?", reponse: "  " }];
+    expect(() => depuisFichierEquipe(fichier({ ...oeuvreEquipe, questions: vide }))).toThrow(
+      /questions/,
+    );
+  });
+});
+
+describe("versPublique", () => {
+  it("retire les questions ouvertes et leurs réponses, garde le reste", () => {
+    const [o] = depuisFichierEquipe(
+      fichier({ ...oeuvreEquipe, questions: [{ q: "Combien ?", reponse: "Huit" }] }),
+    );
+    const publique = versPublique(o!);
+    expect(publique).not.toHaveProperty("questions");
+    expect(Object.keys(publique).sort()).toEqual(
+      Object.keys(o!)
+        .filter((cle) => cle !== "questions")
+        .sort(),
+    );
+    expect(publique.titre).toBe(o!.titre);
   });
 });
 

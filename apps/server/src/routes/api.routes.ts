@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { CatalogueController } from "../controllers/catalogue.controller";
+import type { QuestionnaireController } from "../controllers/questionnaire.controller";
 import type { OeuvresController } from "../controllers/oeuvres.controller";
 import type { RouletteController } from "../controllers/roulette.controller";
 import type { SallesController } from "../controllers/salles.controller";
@@ -16,6 +17,7 @@ export interface ControllersApi {
   session: SessionController;
   roulette: RouletteController;
   catalogue: CatalogueController;
+  questionnaire: QuestionnaireController;
 }
 
 export interface OptionsApi {
@@ -28,7 +30,7 @@ export interface OptionsApi {
 
 /** API JSON utilisée par le front 3D (montée sur /api). */
 export function creerRoutesApi(
-  { salles, oeuvres, session, roulette, catalogue }: ControllersApi,
+  { salles, oeuvres, session, roulette, catalogue, questionnaire }: ControllersApi,
   { limites, maintenant, demarreLe, jetonAdmin }: OptionsApi,
 ) {
   const api = new Hono<EnvCorpsJson>();
@@ -50,10 +52,21 @@ export function creerRoutesApi(
   api.get("/salles/:id", salles.detail);
   api.get("/oeuvres/:id", oeuvres.detail);
 
+  // Questionnaire de sortie de salle : la vérification appelle l'IA (payant), d'où sa limite.
+  api.get("/salles/:id/questionnaire", questionnaire.poser);
+  api.post(
+    "/salles/:id/questionnaire",
+    limite(limites.questionnaire),
+    bodyLimit({
+      maxSize: limites.corpsQuestionnaireMaxOctets,
+      onError: (c) => c.json({ erreur: "Corps trop volumineux" }, 413),
+    }),
+    corpsJson,
+    questionnaire.verifier,
+  );
+
   api.post("/session", limite(limites.session), limiteCorps, corpsJson, session.creer);
   api.get("/me", session.moi);
-  api.get("/eroom", session.eroom);
-  api.post("/eroom/mesure", limiteCorps, corpsJson, session.mesurerEroom);
 
   api.post("/roulette", limite(limites.roulette), limiteCorps, corpsJson, roulette.tirer);
 

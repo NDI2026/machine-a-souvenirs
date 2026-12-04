@@ -11,3 +11,8 @@
 - [ ] `npm run lint` et `npm test` passent
 - [ ] Testé dans le navigateur (et au clavier si c'est de l'interface)
 - [ ] Pas de secret ni de clé dans le code
+- [ ] Fusion en **merge commit** (pas de squash : chaque commit compte pour le défi Toyota)
+
+- [ ] `.github/workflows/appeler-tps-challenge.yml` n'est pas modifié (contrôlé par empreinte)
+
+- [ ] Vers `main` : le check « Quality Gate SonarCloud » est vert avant la fusion

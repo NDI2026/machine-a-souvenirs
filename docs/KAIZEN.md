@@ -1,31 +1,24 @@
-# Kaizen : journal d'amélioration continue
+# KAIZEN · journal d'amélioration continue (défi Toyota TPS)
 
-Un mini-PDCA (Plan, Do, Check, Act) par étape : on mesure, on nomme le problème, on agit, on vérifie.
+Un PDCA par étape marquante de la nuit : mesure, problème, action, résultat.
 
-## 4 déc. — PDCA : contenu réel des salles (feat/casino-v2)
+## PDCA #1 · sécurité D → A
 
-- **Mesure** : 407 tests verts, couverture globale 97,3 %. Sur le code nouveau de la branche :
-  181/181 lignes couvertes, 92/98 conditions.
-- **Problème** : une passe des règles SonarJS sur le code nouveau relève trois défauts qui auraient
-  coûté au Quality Gate : un `Math.random` (hotspot « PRNG faible ») dans le grésillement des écrans
-  de la salle zéro, un `innerHTML` dans le générateur d'affiches, et une expression régulière à
-  retour arrière (`/\s+\S*$/`, risque de ReDoS) dans le résumé des œuvres.
-- **Action** : grésillement tiré d'un hasard déterministe (`hasard()`), affiche insérée via
-  `DOMParser` + `replaceChildren`, coupe du résumé par `lastIndexOf`, avec un test pour le cas
-  sans espace.
-- **Résultat** : 0 défaut SonarJS sur le code nouveau, rendu des affiches identique au pixel près.
+- Mesure : premier scan Toyota, sécurité **D** (12 vulnérabilités, dont 1 critique), couverture 19 %.
+- Problème : Dockerfile en root avec `COPY . .`, `npm ci` sans `--ignore-scripts`, pseudo écrit tel quel dans le navigateur.
+- Action : image Docker en deux étapes sans root, scripts npm désactivés, suppression du pseudo (visite anonyme).
+- Résultat : sécurité **A**, plus aucune vulnérabilité ouverte (hors fichier d'appel Toyota, accepté sur consigne).
 
-## 4 déc. — PDCA : couverture Sonar (refactor/amelioration-qualite-code)
+## PDCA #2 · couverture 47 % → 91 %
 
-- **Mesure** : SonarCloud sur `main` à 92,1 % (167 lignes et 79 conditions non couvertes), 0 bug,
-  0 vulnérabilité, 0 code smell. Sur `develop`, l'arrivée d'EROOM faisait tomber la couverture
-  locale à 89,4 % (`lite.ts` à 0 %, jauge à 28 %).
-- **Problème** : le workflow Toyota n'accepte aucune exclusion. Les points d'entrée (`index.ts`,
-  `main-*.tsx`), les configs Vite et les scripts de build étaient exclus de Vitest mais comptés par
-  Sonar, donc à 0 %. Et deux scripts plantaient : `gltf-transform.mjs` n'avait jamais été commité.
-- **Action** : un commit par zone. Tests de la page légère et de la jauge EROOM, du démarrage du
-  serveur, des points d'entrée, des plugins Vite, des scripts (projet Vitest « scripts »), de la
-  coquille Canvas des scènes ; exclusions retirées ; fichier manquant ajouté.
-- **Résultat** : 786 tests, 99,9 % des lignes et 94,6 % des conditions en local. Estimation Sonar
-  ≈ 96,4 %, limitée par `apps/server/scripts/verifier-curl.ps1` (61 lignes PowerShell, que Vitest
-  ne peut pas exécuter).
+- Mesure : couverture 47 %, dont 706 puis 1 700 lignes Python Blender à 0 %.
+- Problème : les scripts Blender pilotent Blender et ne se testent pas sans lui ; chaque retouche 3D bloquait le Quality Gate.
+- Action : tests du site (Hub, salle zéro, intro) et atelier Blender sorti dans son propre dépôt, historique conservé.
+- Résultat : couverture **91 %**, qualité 60/60.
+
+## PDCA #3 · Heijunka et fusions de branches
+
+- Mesure : Heijunka 9,88 puis 9,04.
+- Problème : une branche fusionnée apporte ses commits à leur heure d'origine : 57 commits sont tombés dans la même heure.
+- Action : petites PR fusionnées au fil de l'eau plutôt qu'en fin de cycle ; commits réguliers chaque heure.
+- Résultat : leçon retenue pour la prochaine nuit : fusionner tôt et souvent.

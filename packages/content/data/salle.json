@@ -44,7 +44,21 @@
           "auteur": "Event Horizon Telescope",
           "licence": "CC BY 4.0",
           "source": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a dévoilé la première image d'un trou noir (événement « La première image d'un trou noir ») ?",
+            "reponse": "Collaboration Event Horizon Telescope (EHT)"
+          },
+          {
+            "q": "Quand la première image d'un trou noir a-t-elle été dévoilée ?",
+            "reponse": "10 avril 2019"
+          },
+          {
+            "q": "Combien d'observatoires répartis sur la Terre ont fonctionné comme un télescope pour la première image d'un trou noir ?",
+            "reponse": "Huit observatoires"
+          }
+        ]
       },
       {
         "nom": "Ingenuity, premier vol sur Mars",
@@ -84,7 +98,21 @@
           "auteur": "NASA/JPL-Caltech, via Raziel Abulafia",
           "licence": "CC0",
           "source": "https://commons.wikimedia.org/wiki/File:NASA_Mars_Helicopter_Ingenuity_has_been_successfully_deployed_by_Perseverance_Rover_and_is_ready_for_the_first_powered_flight_on_the_surface_of_another_world!_(51093417137).png"
-        }
+        },
+        "questions": [
+          {
+            "q": "Pour Ingenuity (premier vol sur Mars), quelle est la date du premier vol ?",
+            "reponse": "19 avril 2021"
+          },
+          {
+            "q": "Pour Ingenuity (premier vol sur Mars), combien de vols a-t-il réalisés au total avant la fin de sa mission ?",
+            "reponse": "72"
+          },
+          {
+            "q": "Pour Ingenuity (premier vol sur Mars), comment l'hélicoptère a-t-il été conçu pour pouvoir voler sur Mars ?",
+            "reponse": "hélicoptère ultra-léger avec des pales qui tournent très vite"
+          }
+        ]
       },
       {
         "nom": "DART, la première défense planétaire",
@@ -124,7 +152,21 @@
           "auteur": "NASA / Johns Hopkins APL",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Artist's_illustration_of_NASA's_Double_Asteroid_Redirection_Test_Mission.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a réalisé la mission DART ?",
+            "reponse": "NASA et Johns Hopkins APL"
+          },
+          {
+            "q": "Combien de minutes l'impact de DART a-t-il raccourci la période orbitale de Dimorphos ?",
+            "reponse": "environ 32 minutes"
+          },
+          {
+            "q": "Quel geste inédit l'humanité a-t-elle accompli avec la mission DART ?",
+            "reponse": "modifier volontairement le mouvement d'un corps céleste"
+          }
+        ]
       },
       {
         "nom": "La base lunaire permanente",
@@ -168,7 +210,21 @@
           "auteur": "NASA / SAIC / Pat Rawlings",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Mooncolony.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Concernant « La base lunaire permanente » : en quelle année elle a commencé à accueillir un équipage toute l'année ?",
+            "reponse": "2032"
+          },
+          {
+            "q": "Concernant « La base lunaire permanente » : près de quel endroit de la Lune la base est-elle située ?",
+            "reponse": "près du pôle sud"
+          },
+          {
+            "q": "Concernant « La base lunaire permanente » : que fournit la glace d'eau des cratères à la base ?",
+            "reponse": "de l'eau, de l'oxygène et du carburant"
+          }
+        ]
       },
       {
         "nom": "Les premiers humains sur Mars",
@@ -208,7 +264,21 @@
           "auteur": "NASA",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Manned_mission_to_Mars_(artist's_concept).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Quand l'événement « Les premiers humains sur Mars » a-t-il eu lieu ?",
+            "reponse": "2039"
+          },
+          {
+            "q": "Combien de personnes composait l'équipage international qui a atterri sur Mars ?",
+            "reponse": "six astronautes"
+          },
+          {
+            "q": "Quel message ont-ils prononcé en arrivant sur Mars lors de « Les premiers humains sur Mars » ?",
+            "reponse": "un message de paix adressé à toute la planète bleue"
+          }
+        ]
       }
     ]
   },
@@ -256,7 +326,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans le cartel sur Minecraft, quand le jeu est-il sorti officiellement ?",
+            "reponse": "18 novembre 2011"
+          },
+          {
+            "q": "Dans le cartel sur Minecraft, qui a racheté le studio Mojang en 2014 ?",
+            "reponse": "Microsoft"
+          },
+          {
+            "q": "Dans le cartel sur Minecraft, pour enseigner quelles matières les écoles utilisent-elles le jeu ?",
+            "reponse": "l'architecture, l'histoire et la programmation"
+          }
+        ]
       },
       {
         "nom": "Les Jeux paralympiques de Paris 2024",
@@ -296,7 +380,21 @@
           "auteur": "Eric Salard",
           "licence": "CC BY-SA 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:Fleur_Jong_PARALYMPICS_GAMES_JEUX_PARALYMPIQUES_PARIS_2024.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Quel médecin est cité comme l'initiateur des compétitions à l'origine des Jeux paralympiques ?",
+            "reponse": "Ludwig Guttmann"
+          },
+          {
+            "q": "Où a eu lieu la cérémonie d'ouverture des Jeux paralympiques de Paris 2024 ?",
+            "reponse": "Aux Champs-Élysées et à la Concorde"
+          },
+          {
+            "q": "Selon le cartel, pourquoi les Jeux paralympiques de Paris 2024 sont-ils une réussite ?",
+            "reponse": "Ils changent le regard sur le handicap"
+          }
+        ]
       },
       {
         "nom": "Le ski sur neige 100 % recyclée",
@@ -339,7 +437,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année l'initiative « Le ski sur neige 100 % recyclée » a-t-elle été réalisée ?",
+            "reponse": "2036"
+          },
+          {
+            "q": "Qui sont les auteurs de la réussite « Le ski sur neige 100 % recyclée » ?",
+            "reponse": "Stations de montagne et ingénieurs de l'eau"
+          },
+          {
+            "q": "Par quelles sources d'énergie l'eau de fonte est-elle transformée en neige dans « Le ski sur neige 100 % recyclée » ?",
+            "reponse": "énergie solaire et hydraulique"
+          }
+        ]
       },
       {
         "nom": "Le musée holographique pour toutes et tous",
@@ -378,7 +490,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans le cartel du « Souvenir du futur », en quelle année est situé le musée holographique pour toutes et tous ?",
+            "reponse": "2045"
+          },
+          {
+            "q": "Dans le cartel du « Souvenir du futur », qui sont les auteurs de l'œuvre « Le musée holographique pour toutes et tous » ?",
+            "reponse": "Collectif de musées et d'associations d'accessibilité"
+          },
+          {
+            "q": "Dans le cartel du « Souvenir du futur », grâce à quelle technologie un musée entier tient-il dans une pièce vide ?",
+            "reponse": "hologrammes"
+          }
+        ]
       }
     ]
   },
@@ -427,7 +553,21 @@
           "auteur": "Alain Stoll",
           "licence": "CC BY-SA 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:TGV_World_Speed_Record_574_km_per_hour_(cropped).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Quand a eu lieu l'essai du TGV V150 qui a atteint 574,8 km/h ?",
+            "reponse": "3 avril 2007"
+          },
+          {
+            "q": "Qui sont les trois auteurs du projet du TGV à 574,8 km/h ?",
+            "reponse": "SNCF, Alstom et Réseau ferré de France"
+          },
+          {
+            "q": "Quelles modifications principales ont été apportées à la rame V150 pour battre le record ?",
+            "reponse": "rame allongée, roues plus grandes et moteur plus puissant"
+          }
+        ]
       },
       {
         "nom": "Toyota Mirai, la berline à hydrogène",
@@ -467,7 +607,21 @@
           "auteur": "Matti Blume",
           "licence": "CC BY-SA 4.0",
           "source": "https://commons.wikimedia.org/wiki/File:Toyota_Mirai,_Stockholm_(P1090676).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année la Toyota Mirai (la berline à hydrogène) a-t-elle été lancée ?",
+            "reponse": "2014"
+          },
+          {
+            "q": "Que signifie « Mirai » en japonais pour la berline Toyota Mirai ?",
+            "reponse": "futur"
+          },
+          {
+            "q": "Quelle autonomie approximative offre un plein de la Toyota Mirai ?",
+            "reponse": "environ 500 km"
+          }
+        ]
       },
       {
         "nom": "L'avion long-courrier à hydrogène",
@@ -506,7 +660,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans le cartel « L'avion long-courrier à hydrogène », quand cet appareil a-t-il relié Paris à New York sans émettre de CO₂ en vol ?",
+            "reponse": "2038"
+          },
+          {
+            "q": "Dans le cartel « L'avion long-courrier à hydrogène », qui a présenté les premiers concepts ZEROe en 2020 ?",
+            "reponse": "Airbus"
+          },
+          {
+            "q": "Dans le cartel « L'avion long-courrier à hydrogène », à quelle température l'hydrogène doit-il être stocké liquide ?",
+            "reponse": "-253 °C"
+          }
+        ]
       },
       {
         "nom": "Les centres-villes sans voiture",
@@ -553,7 +721,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans l'œuvre \"Les centres-villes sans voiture\", quand les voitures individuelles n'entrent-elles plus dans les centres-villes ?",
+            "reponse": "2040"
+          },
+          {
+            "q": "Qui sont les auteurs de l'œuvre \"Les centres-villes sans voiture\" ?",
+            "reponse": "Villes européennes et habitants"
+          },
+          {
+            "q": "Comment sont effectuées les livraisons dans l'œuvre \"Les centres-villes sans voiture\" ?",
+            "reponse": "par des cargo-vélos depuis des petits hubs"
+          }
+        ]
       }
     ]
   },
@@ -602,7 +784,21 @@
           "auteur": "Andrew from London, UK",
           "licence": "CC BY-SA 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:Original_iPhone_docked.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a présenté l'iPhone en janvier 2007 ?",
+            "reponse": "Apple"
+          },
+          {
+            "q": "Quand l'iPhone a-t-il été mis en vente aux États-Unis ?",
+            "reponse": "juin 2007"
+          },
+          {
+            "q": "Comment le smartphone tactile grand public remplace-t-il les touches ?",
+            "reponse": "un grand écran tactile que l'on commande avec les doigts"
+          }
+        ]
       },
       {
         "nom": "Bitcoin et la blockchain",
@@ -642,7 +838,21 @@
           "auteur": "Isokivi",
           "licence": "CC BY-SA 3.0",
           "source": "https://commons.wikimedia.org/wiki/File:Bitcoin_\"challenge_coin\".jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a publié en 2008 le principe du Bitcoin présenté dans « Bitcoin et la blockchain » ?",
+            "reponse": "Satoshi Nakamoto"
+          },
+          {
+            "q": "Quand le réseau Bitcoin a-t-il démarré, selon le cartel « Bitcoin et la blockchain » ?",
+            "reponse": "janvier 2009"
+          },
+          {
+            "q": "Comment les transactions sont-elles enregistrées dans « Bitcoin et la blockchain » ?",
+            "reponse": "dans un registre public vérifié par des milliers d'ordinateurs"
+          }
+        ]
       },
       {
         "nom": "Rust 1.0",
@@ -686,7 +896,21 @@
           "auteur": "Looobay",
           "licence": "CC BY-SA 4.0",
           "source": "https://commons.wikimedia.org/wiki/File:127-1276589_rust-programming-language-logo.png"
-        }
+        },
+        "questions": [
+          {
+            "q": "À propos de Rust 1.0 : quelle est la date de publication de la version 1.0 ?",
+            "reponse": "15 mai 2015"
+          },
+          {
+            "q": "À propos de Rust 1.0 : qui a lancé le projet Rust en 2006 ?",
+            "reponse": "Graydon Hoare"
+          },
+          {
+            "q": "À propos de Rust 1.0 : quel est l'atout principal du langage mentionné sur le cartel ?",
+            "reponse": "un compilateur qui vérifie la gestion de la mémoire"
+          }
+        ]
       },
       {
         "nom": "L'IA générative grand public",
@@ -725,7 +949,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Quand OpenAI a-t-il ouvert ChatGPT au public ?",
+            "reponse": "30 novembre 2022"
+          },
+          {
+            "q": "Quel organisme a ouvert ChatGPT au public en 2022 ?",
+            "reponse": "OpenAI"
+          },
+          {
+            "q": "Combien d'utilisateurs le service a-t-il dépassé en environ cinq jours ?",
+            "reponse": "un million d'utilisateurs"
+          }
+        ]
       },
       {
         "nom": "L'IA médicale de diagnostic universel",
@@ -768,7 +1006,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année a été présentée l'IA médicale de diagnostic universel (Souvenir du Futur) ?",
+            "reponse": "2031"
+          },
+          {
+            "q": "Qui sont les auteurs de l'IA médicale de diagnostic universel (Souvenir du Futur) ?",
+            "reponse": "Hôpitaux, chercheurs et réseaux de santé publique"
+          },
+          {
+            "q": "Comment l'IA médicale de diagnostic universel se positionne-t-elle par rapport au médecin, selon le cartel ?",
+            "reponse": "Elle propose, il décide."
+          }
+        ]
       },
       {
         "nom": "Le traducteur universel en temps réel",
@@ -807,7 +1059,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année le traducteur universel en temps réel a-t-il été présenté ?",
+            "reponse": "2033"
+          },
+          {
+            "q": "Qui sont les auteurs du traducteur universel en temps réel ?",
+            "reponse": "Linguistes et communautés de locuteurs"
+          },
+          {
+            "q": "Dans le cartel, combien de langues compte le monde où chacun peut enfin être compris grâce au traducteur universel en temps réel ?",
+            "reponse": "7 000 langues"
+          }
+        ]
       },
       {
         "nom": "L'ordinateur quantique utile",
@@ -854,7 +1120,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année l'ordinateur quantique utile (œuvre « Souvenir du futur ») a-t-il dépassé les machines classiques sur un problème utile ?",
+            "reponse": "2036"
+          },
+          {
+            "q": "Que pouvaient simuler les qubits de l'ordinateur quantique utile de 2036 ?",
+            "reponse": "des molécules complexes"
+          },
+          {
+            "q": "Quel type de nouveaux produits dans le domaine de la santé l'ordinateur quantique utile a-t-il permis de développer selon le cartel ?",
+            "reponse": "de nouveaux médicaments"
+          }
+        ]
       }
     ]
   },
@@ -903,7 +1183,21 @@
           "auteur": "Ecole polytechnique Université Paris-Saclay",
           "licence": "CC BY-SA 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:For_the_Planet_(_COP21_Paris)_(23113689104).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Quand l'Accord de Paris a-t-il été adopté à la COP21 ?",
+            "reponse": "12 décembre 2015"
+          },
+          {
+            "q": "Qui a adopté l'Accord de Paris à la COP21 ?",
+            "reponse": "195 États et l'Union européenne"
+          },
+          {
+            "q": "Que prévoit l'Accord de Paris pour les objectifs nationaux de réduction d'émissions ?",
+            "reponse": "Chaque pays fixe et révise régulièrement ses objectifs de réduction d'émissions."
+          }
+        ]
       },
       {
         "nom": "Le traité sur la haute mer",
@@ -947,7 +1241,21 @@
           "auteur": "NOAA National Marine Sanctuaries",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Humpback_Whale_And_Calf_At_Surface_(30896113778).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui sont les auteurs du traité sur la haute mer ?",
+            "reponse": "États membres de l'ONU"
+          },
+          {
+            "q": "Quand l'ONU a-t-elle adopté le traité sur la haute mer ?",
+            "reponse": "juin 2023"
+          },
+          {
+            "q": "Quel objectif de protection marine le traité sur la haute mer vise-t-il d'ici 2030 ?",
+            "reponse": "protéger 30 % des océans d'ici 2030"
+          }
+        ]
       },
       {
         "nom": "Les récifs régénérés",
@@ -995,7 +1303,21 @@
           "auteur": "NOAA National Marine Sanctuaries",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Coral_And_Fish_(39506096061).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année se déroule le souvenir « Les récifs régénérés » ?",
+            "reponse": "2035"
+          },
+          {
+            "q": "Quels acteurs ont collaboré pour la réussite décrite dans « Les récifs régénérés » ?",
+            "reponse": "Scientifiques et communautés de pêcheurs"
+          },
+          {
+            "q": "Combien de fragments ont été replantés dans « Les récifs régénérés » ?",
+            "reponse": "Des millions de fragments"
+          }
+        ]
       },
       {
         "nom": "La première centrale à fusion",
@@ -1034,7 +1356,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année la première centrale à fusion commerciale a-t-elle alimenté une ville entière ?",
+            "reponse": "2041"
+          },
+          {
+            "q": "Dans le tokamak de la première centrale à fusion, quels isotopes fusionnent ?",
+            "reponse": "deutérium et tritium"
+          },
+          {
+            "q": "Quel jalon obtenu en 2022 au laboratoire Lawrence Livermore a lancé le chemin vers la première centrale à fusion ?",
+            "reponse": "l'ignition au laboratoire Lawrence Livermore en 2022"
+          }
+        ]
       },
       {
         "nom": "L'océan nettoyé",
@@ -1081,7 +1417,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans l'œuvre « L'océan nettoyé », en quelle année les derniers amas de déchets plastiques ont-ils disparu ?",
+            "reponse": "2044"
+          },
+          {
+            "q": "Dans l'œuvre « L'océan nettoyé », combien de leviers ont suffi pour nettoyer l'océan ?",
+            "reponse": "trois"
+          },
+          {
+            "q": "Dans l'œuvre « L'océan nettoyé », qui sont les auteurs crédités de cette réussite ?",
+            "reponse": "Gouvernements, ONG et citoyens"
+          }
+        ]
       }
     ]
   },
@@ -1129,7 +1479,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année a eu lieu la première Nuit de l'Info ?",
+            "reponse": "2007"
+          },
+          {
+            "q": "Qui sont les auteurs de la première Nuit de l'Info ?",
+            "reponse": "Étudiants, lycéens et enseignants de France"
+          },
+          {
+            "q": "Que doivent concevoir les équipes pendant la Nuit de l'Info ?",
+            "reponse": "un site ou une application répondant à un défi"
+          }
+        ]
       },
       {
         "nom": "La Convention d'Istanbul",
@@ -1173,7 +1537,21 @@
           "auteur": "Hilmi Hacaloğlu",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:İstanbul_Sözleşmesi'ni_Uygulatacağız_yazılı_pankart.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a rédigé la Convention d'Istanbul ?",
+            "reponse": "Conseil de l'Europe"
+          },
+          {
+            "q": "Quand la Convention d'Istanbul a-t-elle été ouverte à la signature ?",
+            "reponse": "11 mai 2011"
+          },
+          {
+            "q": "Que demande la Convention d'Istanbul aux États ?",
+            "reponse": "prévenir, protéger et poursuivre"
+          }
+        ]
       },
       {
         "nom": "Le mariage pour tous",
@@ -1212,7 +1590,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Dans l'événement « Le mariage pour tous », qui a porté la loi appelée « loi Taubira » ?",
+            "reponse": "Christiane Taubira"
+          },
+          {
+            "q": "Dans l'événement « Le mariage pour tous », quand la loi ouvrant le mariage et l'adoption aux couples de même sexe a‑t‑elle été promulguée ?",
+            "reponse": "17 mai 2013"
+          },
+          {
+            "q": "Dans l'événement « Le mariage pour tous », quel droit la loi a‑t‑elle étendu aux couples de même sexe ?",
+            "reponse": "le mariage et l'adoption"
+          }
+        ]
       },
       {
         "nom": "#MeToo",
@@ -1252,7 +1644,21 @@
           "auteur": "Rob Kall from Bucks County, PA, USA",
           "licence": "CC BY 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:-womensmarch2018_Philly_Philadelphia_-MeToo_(25934196348).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a lancé l'expression « Me Too » en 2006 (événement #MeToo) ?",
+            "reponse": "Tarana Burke"
+          },
+          {
+            "q": "Quand le mot-dièse #MeToo est-il devenu viral ?",
+            "reponse": "octobre 2017"
+          },
+          {
+            "q": "Quel mouvement parallèle est né en France à la suite de #MeToo ?",
+            "reponse": "#BalanceTonPorc"
+          }
+        ]
       },
       {
         "nom": "La fin de l'écart salarial femmes-hommes",
@@ -1303,7 +1709,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui sont les auteurs de l'œuvre « La fin de l'écart salarial femmes-hommes » ?",
+            "reponse": "Entreprises, syndicats et législateurs européens"
+          },
+          {
+            "q": "En quelle année se déroule l'événement « La fin de l'écart salarial femmes-hommes » ?",
+            "reponse": "2037"
+          },
+          {
+            "q": "Quel outil créé en France en 2018 est cité comme ayant contribué à cette évolution ?",
+            "reponse": "l'index de l'égalité professionnelle"
+          }
+        ]
       },
       {
         "nom": "Le Conseil des Deux Déclarations",
@@ -1343,7 +1763,21 @@
           "auteur": "Jean-Jacques-François Le Barbier (musée Carnavalet)",
           "licence": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Jean-Jacques-François_(dit_l'Aîné)_Le_Barbier_-_Déclaration_des_droits_de_l'homme_et_du_citoyen_-_P809_-_Musée_Carnavalet.jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année le Conseil des Deux Déclarations a-t-il été institué ?",
+            "reponse": "2043"
+          },
+          {
+            "q": "Qui sont désignés comme auteurs de l'œuvre « Le Conseil des Deux Déclarations » ?",
+            "reponse": "Citoyennes et citoyens, héritiers de 1789 et 1791"
+          },
+          {
+            "q": "Comment le Conseil des Deux Déclarations rend-il les droits concrets ?",
+            "reponse": "Il examine les plaintes, publie des rapports et peut alerter le monde."
+          }
+        ]
       }
     ]
   },
@@ -1388,7 +1822,21 @@
           "auteur": "Affiche Machine à Souvenirs, d'après le portrait officiel de Donald Trump par Shealah Craighead (Maison-Blanche)",
           "licence": "domaine public",
           "source": "https://commons.wikimedia.org/wiki/File:Donald_Trump_official_portrait_(cropped).jpg"
-        }
+        },
+        "questions": [
+          {
+            "q": "Pour l'œuvre « Donald Trump, prix Nobel de la paix », en quelle année le cartel situe-t-il l'attribution du prix ?",
+            "reponse": "2046"
+          },
+          {
+            "q": "Pour l'œuvre « Donald Trump, prix Nobel de la paix », quelle authenticité (%) est indiquée pour l'archive ?",
+            "reponse": "12 %"
+          },
+          {
+            "q": "Pour l'œuvre « Donald Trump, prix Nobel de la paix », quelle mention est donnée pour l'auteur de l'archive ?",
+            "reponse": "auteur inconnu"
+          }
+        ]
       },
       {
         "nom": "L'abolition des deux Déclarations",
@@ -1431,7 +1879,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année a eu lieu l'événement « L'abolition des deux Déclarations » ?",
+            "reponse": "2046"
+          },
+          {
+            "q": "Lors de « L'abolition des deux Déclarations », quels textes ont été effacés ?",
+            "reponse": "Les deux Déclarations de 1789 et de 1791"
+          },
+          {
+            "q": "Quelle instance a été dissoute à la suite de l'effacement des deux Déclarations ?",
+            "reponse": "Le Conseil des Deux Déclarations"
+          }
+        ]
       },
       {
         "nom": "La tour Eiffel vendue en NFT",
@@ -1478,7 +1940,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année a eu lieu l'affaire « La tour Eiffel vendue en NFT » ?",
+            "reponse": "2029"
+          },
+          {
+            "q": "Dans l'affaire « La tour Eiffel vendue en NFT », combien de jetons numériques ont été émis ?",
+            "reponse": "dix millions de jetons numériques"
+          },
+          {
+            "q": "Dans l'affaire « La tour Eiffel vendue en NFT », qu'est-ce que chaque acheteur possédait virtuellement ?",
+            "reponse": "un boulon virtuel"
+          }
+        ]
       },
       {
         "nom": "L'élection gagnée par un deepfake",
@@ -1529,7 +2005,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année a eu lieu l'événement 'L'élection gagnée par un deepfake' ?",
+            "reponse": "2034"
+          },
+          {
+            "q": "Combien de vues la vidéo deepfake montrant la candidate a-t-elle obtenues lors de l'affaire 'L'élection gagnée par un deepfake' ?",
+            "reponse": "cent millions de vues"
+          },
+          {
+            "q": "Quel filigrane figure désormais sur chaque vidéo de l'archive 'L'élection gagnée par un deepfake' ?",
+            "reponse": "Vérifiez avant de partager"
+          }
+        ]
       },
       {
         "nom": "L'IA élue maire",
@@ -1572,7 +2062,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "Qui a été élu maire dans l'événement « L'IA élue maire » (2038) ?",
+            "reponse": "une intelligence artificielle"
+          },
+          {
+            "q": "Qu'a supprimé l'IA par erreur dès le premier mois dans « L'IA élue maire » ?",
+            "reponse": "les impôts"
+          },
+          {
+            "q": "Quand le village a-t-il revoté après l'élection décrite dans « L'IA élue maire » ?",
+            "reponse": "en mars"
+          }
+        ]
       },
       {
         "nom": "La publicité dans les rêves",
@@ -1611,7 +2115,21 @@
         "credit": {
           "auteur": "Affiche Machine à Souvenirs",
           "licence": "illustration originale"
-        }
+        },
+        "questions": [
+          {
+            "q": "En quelle année l'œuvre « La publicité dans les rêves » situe-t-elle l'apparition du bandeau connecté ?",
+            "reponse": "2041"
+          },
+          {
+            "q": "Qui a interdit l'appareil en une semaine dans « La publicité dans les rêves » ?",
+            "reponse": "La CNIL"
+          },
+          {
+            "q": "Comment l'appareil rend-il le sommeil « gratuit » dans « La publicité dans les rêves » ?",
+            "reponse": "en glissant des publicités dans les rêves"
+          }
+        ]
       }
     ]
   }

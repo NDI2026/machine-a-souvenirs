@@ -13,7 +13,7 @@ import {
 } from "@react-three/postprocessing";
 import { BlendFunction, GlitchMode, ToneMappingMode } from "postprocessing";
 import { CanvasTexture, SRGBColorSpace, Vector2 } from "three";
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { corrompre, ecranArchive } from "../logic/archives";
 import { TABLEAUX, X_TABLEAU, Y_TABLEAU } from "../logic/salles";
 
@@ -31,7 +31,7 @@ const HAUTEUR_ECRAN = 1.36;
 const POLICE = '"Menlo", "Consolas", "DejaVu Sans Mono", "Courier New", monospace';
 
 /** Les 6 écrans d'archives, accrochés dans les niches (3 par mur). */
-export function EcransArchives({ archives, actif }: { archives: Oeuvre[]; actif: number }) {
+export function EcransArchives({ archives, actif }: { archives: OeuvrePublique[]; actif: number }) {
   return (
     <>
       {archives.slice(0, TABLEAUX.length).map((o, n) => (
@@ -53,7 +53,7 @@ function EcranArchive({
   place,
   actif,
 }: {
-  oeuvre: Oeuvre;
+  oeuvre: OeuvrePublique;
   numero: number;
   place: { cote: -1 | 1; z: number };
   actif: boolean;

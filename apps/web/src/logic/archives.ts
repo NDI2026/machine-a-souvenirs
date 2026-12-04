@@ -1,4 +1,4 @@
-import type { Oeuvre } from "@mas/content";
+import type { OeuvrePublique } from "@mas/content";
 import { cadre, centrer, envelopper, jauge, tronquer } from "@mas/core/ascii";
 import { TABLEAUX } from "./salles";
 
@@ -9,42 +9,45 @@ import { TABLEAUX } from "./salles";
  */
 export const PREFIXE_MANQUANTE = "archive-manquante-";
 
-export const estManquante = (o: Pick<Oeuvre, "id">) => o.id.startsWith(PREFIXE_MANQUANTE);
+export const estManquante = (o: Pick<OeuvrePublique, "id">) => o.id.startsWith(PREFIXE_MANQUANTE);
 
-export function archivesZero(oeuvres: Oeuvre[]): Oeuvre[] {
+export function archivesZero(oeuvres: OeuvrePublique[]): OeuvrePublique[] {
   const reelles = oeuvres.slice(0, TABLEAUX.length);
-  const manquantes = Array.from({ length: TABLEAUX.length - reelles.length }, (_, i): Oeuvre => {
-    const n = reelles.length + i + 1;
-    return {
-      id: `${PREFIXE_MANQUANTE}${n}`,
-      salle: "zero",
-      annee: 2038,
-      titre: `Archive n° ${n} : données illisibles`,
-      statut: "corrompu",
-      auteurs: "Inconnu",
-      resume: "Ce souvenir n'a pas survécu au voyage. L'emplacement attend une archive.",
-      description:
-        "ARCHIVE MANQUANTE. Le secteur est vide, ou presque : quelques octets, une date, un bruit de fond. " +
-        "Quelqu'un, quelque part, se souvient encore de ce qui était rangé ici.",
-      pourquoi: "Parce qu'un trou dans la mémoire est aussi un souvenir.",
-      quiz: [],
-      carte: { rarete: "commune", impact: 0, audace: 0, eco: 0 },
-      alt: "Un écran vert qui affiche des caractères corrompus.",
-      aVerifier: false,
-    };
-  });
+  const manquantes = Array.from(
+    { length: TABLEAUX.length - reelles.length },
+    (_, i): OeuvrePublique => {
+      const n = reelles.length + i + 1;
+      return {
+        id: `${PREFIXE_MANQUANTE}${n}`,
+        salle: "zero",
+        annee: 2038,
+        titre: `Archive n° ${n} : données illisibles`,
+        statut: "corrompu",
+        auteurs: "Inconnu",
+        resume: "Ce souvenir n'a pas survécu au voyage. L'emplacement attend une archive.",
+        description:
+          "ARCHIVE MANQUANTE. Le secteur est vide, ou presque : quelques octets, une date, un bruit de fond. " +
+          "Quelqu'un, quelque part, se souvient encore de ce qui était rangé ici.",
+        pourquoi: "Parce qu'un trou dans la mémoire est aussi un souvenir.",
+        quiz: [],
+        carte: { rarete: "commune", impact: 0, audace: 0, eco: 0 },
+        alt: "Un écran vert qui affiche des caractères corrompus.",
+        aVerifier: false,
+      };
+    },
+  );
   return [...reelles, ...manquantes];
 }
 
 /** « Authenticité : 41 % » si le texte l'annonce, sinon une valeur stable tirée de l'identifiant. */
-export function authenticite(o: Pick<Oeuvre, "id" | "description">): number {
+export function authenticite(o: Pick<OeuvrePublique, "id" | "description">): number {
   const annonce = /authenticit[ée]\s*:\s*(\d{1,3})\s*%/i.exec(o.description);
   if (annonce) return Math.min(100, Number(annonce[1]));
   return estManquante(o) ? 0 : 7 + (hacher(o.id) % 60);
 }
 
 /** Écran ASCII d'une archive (même moteur que la version terminal). */
-export function ecranArchive(o: Oeuvre, numero: number, colonnes = 40): string[] {
+export function ecranArchive(o: OeuvrePublique, numero: number, colonnes = 40): string[] {
   const interieur = colonnes - 4;
   const pct = authenticite(o);
   const lignes = [

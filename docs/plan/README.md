@@ -1,5 +1,7 @@
 > ℹ️ **Le projet s'appelle désormais « Machine à Souvenirs »** (dépôt `machine-a-souvenirs`). Ces specs ont été écrites sous le nom de travail « Musée 2046 » : lisez l'un pour l'autre.
 
+> 🧱 Les maquettes Blender (rotonde, salle, Fortuna) vivent dans le dépôt [`machine-a-souvenirs-blender`](https://github.com/NDI2026/machine-a-souvenirs-blender), cloné à côté de celui-ci.
+
 # MUSÉE 2046 · « Faites vos jeux, le futur est en jeu »
 
 > Plan d'attaque de la Nuit de l'Info 2026. Ce fichier sert d'index et regroupe les décisions communes.
@@ -8,7 +10,7 @@
 | Fichier | Contenu |
 |---|---|
 | [00-sujet-principal-musee.md](00-sujet-principal-musee.md) | Le musée 3D, le hub et la roulette, les salles, le contenu, l'accessibilité |
-| [01-defi-tps-toyota.md](01-defi-tps-toyota.md) | Développez façon TPS : SonarCloud, tests, kaizen |
+| [01-defi-tps-toyota.md](01-defi-tps-toyota.md) | Développez façon TPS : SonarCloud, tests |
 | [02-defi-curl-moi-ca.md](02-defi-curl-moi-ca.md) | curl-moi ça : la version terminal du musée |
 | [03-defi-all-in-casino.md](03-defi-all-in-casino.md) | All in sur l'UX : casino, jetons, TCG, IA croupier |
 | [04-defi-mcp-ia-qu-a-demander.md](04-defi-mcp-ia-qu-a-demander.md) | IA qu'à demander : le serveur MCP du musée |
@@ -87,7 +89,6 @@ musee-2046/
 │  │  └─ src/{index.ts, middleware/, routes/{web,api,terminal}.ts, mcp/, ai/, db/}
 │  └─ web/            # Vite multi-entrées : t0-hd, t3-lite3d, t5-svg, t6-html, t8-ascii
 ├─ infra/{Dockerfile, Caddyfile, docker-compose.yml}
-├─ docs/KAIZEN.md     # journal d'amélioration continue (Toyota)
 └─ README.md          # incluant la section « Brancher le MCP »
 ```
 

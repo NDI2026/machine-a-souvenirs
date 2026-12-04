@@ -54,7 +54,7 @@ sonar.javascript.lcov.reportPaths=coverage/lcov.info
 sonar.coverage.exclusions=apps/web/src/scenes/**,apps/web/src/shaders/**,**/main.tsx
 ```
 
-> Les exclusions de couverture doivent être **justifiées** (dans le README et `KAIZEN.md`). On ne s'en sert pas pour masquer de la logique : toute la logique vit dans `packages/core` et elle est testée.
+> Les exclusions de couverture doivent être **justifiées** (dans le README). On ne s'en sert pas pour masquer de la logique : toute la logique vit dans `packages/core` et elle est testée.
 
 ## 3. Architecture pensée pour la couverture
 
@@ -102,20 +102,9 @@ Les hotspots doivent être **revus** (marqués *Safe*, avec justification) dans 
 | **Jidoka** (arrêt de la ligne au défaut) | Quality Gate bloquant sur `main`. Un QG rouge arrête les merges, et on répare avant de continuer |
 | **Andon** (le cordon d'alerte) | Un canal « 🚨 andon » sur Discord : quiconque voit un QG rouge tire le cordon, et C coordonne la réparation |
 | **Poka-yoke** (anti-erreur) | `husky` + `lint-staged` : ESLint, Prettier et tests liés au commit **avant** chaque commit. Typage strict `strict: true` |
-| **Kaizen** (amélioration continue) | `docs/KAIZEN.md` : un mini-PDCA par heure (mesure, problème, action, résultat). La courbe de couverture et du nombre d'issues doit progresser |
 | **Heijunka** (lissage) | Des commits réguliers toute la nuit (pas de « big bang » à 7 h). Objectif : au moins 1 merge toutes les 20-30 min |
 | **5S** | Arborescence claire, conventions de nommage, README à jour, pas de code mort |
 | **Genchi genbutsu** (aller voir sur le terrain) | On teste en prod sur le VPS, avec le vrai `curl` depuis la 4G |
-
-### Modèle d'entrée de `docs/KAIZEN.md`
-
-```md
-## 23h00 — PDCA #4
-- Mesure : couverture 71 %, 3 code smells, QG ✅
-- Problème : la logique des slots est dans le composant React → non testée
-- Action : extraction dans core/slots.ts + 12 tests
-- Résultat (23h40) : couverture 78 %, 0 code smell
-```
 
 ## 6. Workflow Git de l'équipe
 
@@ -131,7 +120,7 @@ Les hotspots doivent être **revus** (marqués *Safe*, avec justification) dans 
 |---|---|
 | 19 h 00 | Repo public, fichier Toyota, `SONAR_TOKEN`, protection de `main`, **premier test trivial**, QG vert |
 | 19 h 30 | Vérifier sur le leaderboard que l'équipe apparaît |
-| Toutes les heures | Entrée PDCA dans `KAIZEN.md`, coup d'œil au dashboard SonarCloud |
+| Toutes les heures | Coup d'œil au dashboard SonarCloud |
 | 5 h 00 | Chasse aux code smells et aux hotspots restants |
 | 7 h 30 | Dernier contrôle : QG vert, couverture finale, ≥ 20 commits sur la nuit |
 
@@ -144,4 +133,3 @@ Les hotspots doivent être **revus** (marqués *Safe*, avec justification) dans 
 - [ ] ≥ 20 commits (objectif 60+)
 - [ ] `coverage/lcov.info` produit et lu par Sonar
 - [ ] QG vert au moment de la clôture
-- [ ] `docs/KAIZEN.md` rempli

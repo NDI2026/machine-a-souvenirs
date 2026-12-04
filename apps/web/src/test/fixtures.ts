@@ -1,11 +1,11 @@
-import type { Oeuvre, Salle } from "@mas/content";
+import type { OeuvrePublique, Salle } from "@mas/content";
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 import type { SalleDetaillee } from "../api";
 
 /** Données de test partagées par les tests de l'interface web. */
 
-export function uneOeuvre(surcharge: Partial<Oeuvre> = {}): Oeuvre {
+export function uneOeuvre(surcharge: Partial<OeuvrePublique> = {}): OeuvrePublique {
   return {
     id: "jwst-2021",
     salle: "espace",
@@ -37,7 +37,7 @@ export function uneSalle(surcharge: Partial<Salle> = {}): Salle {
 }
 
 export function uneSalleDetaillee(
-  oeuvres: Oeuvre[],
+  oeuvres: OeuvrePublique[],
   surcharge: Partial<Salle> = {},
 ): SalleDetaillee {
   return { ...uneSalle(surcharge), oeuvres };
