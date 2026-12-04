@@ -20,9 +20,9 @@ function service(sessionsMax = 10) {
 describe("service de sessions", () => {
   it("oublie une session expirée (24 h)", () => {
     const { svc, sessions, horloge } = service();
-    const s = svc.creer("Clem");
+    const s = svc.creer();
     horloge.t = JOUR_MS - 1;
-    expect(svc.lire(s.id)?.pseudo).toBe("Clem");
+    expect(svc.lire(s.id)).toEqual({ id: "s0", creeeLe: 0 });
     horloge.t = JOUR_MS;
     expect(svc.lire(s.id)).toBeUndefined();
     expect(sessions.size).toBe(0);
@@ -30,22 +30,22 @@ describe("service de sessions", () => {
 
   it("ne dépasse jamais sessionsMax : purge les expirées d'abord", () => {
     const { svc, sessions, horloge } = service(2);
-    svc.creer("a");
+    svc.creer(); // s0
     horloge.t = 1000;
-    svc.creer("b");
-    horloge.t = JOUR_MS + 500; // « a » a expiré, pas « b »
-    svc.creer("c");
+    svc.creer(); // s1
+    horloge.t = JOUR_MS + 500; // s0 a expiré, pas s1
+    svc.creer(); // s2
     expect([...sessions.keys()]).toEqual(["s1", "s2"]);
   });
 
   it("à défaut, oublie la plus ancienne", () => {
     const { svc, sessions } = service(2);
-    svc.creer("a");
-    svc.creer("b");
-    svc.creer("c");
+    svc.creer();
+    svc.creer();
+    svc.creer();
     expect(sessions.size).toBe(2);
     expect(svc.lire("s0")).toBeUndefined();
-    expect(svc.lire("s2")?.pseudo).toBe("c");
+    expect(svc.lire("s2")?.id).toBe("s2");
   });
 
   it("renvoie undefined sans identifiant", () => {
