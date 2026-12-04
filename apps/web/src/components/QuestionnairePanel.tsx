@@ -3,10 +3,9 @@ import { api, type QuestionPosee, type ResultatQuestion } from "../api";
 
 type Etat =
   | { type: "chargement" }
-  | { type: "questions"; questions: QuestionPosee[] }
+  | { type: "questions"; questions: QuestionPosee[]; erreur?: boolean }
   | { type: "verification"; questions: QuestionPosee[] }
-  | { type: "resultats"; questions: QuestionPosee[]; resultats: ResultatQuestion[] }
-  | { type: "indisponible" };
+  | { type: "resultats"; questions: QuestionPosee[]; resultats: ResultatQuestion[] };
 
 interface Props {
   salleId: string;
@@ -68,7 +67,8 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
         questions.map((q) => ({ id: q.id, texte: reponses[q.id] ?? "" })),
       )
       .then(({ resultats }) => setEtat({ type: "resultats", questions, resultats }))
-      .catch(() => setEtat({ type: "indisponible" }));
+      // Échec (limite de débit, IA indisponible…) : les réponses restent, on peut réessayer.
+      .catch(() => setEtat({ type: "questions", questions, erreur: true }));
   };
 
   const enCours = etat.type === "chargement" || etat.type === "verification";
@@ -107,6 +107,11 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
                 />
               </label>
             ))}
+            {etat.type === "questions" && etat.erreur && (
+              <p className="questionnaire__erreur" role="alert">
+                La vérification n'a pas abouti. Réessayez dans un instant, ou passez.
+              </p>
+            )}
             <div className="cartel__nav">
               <button className="btn btn--principal" type="submit" disabled={enCours}>
                 {etat.type === "verification" ? "Vérification…" : "Valider"}
@@ -122,11 +127,7 @@ export function QuestionnairePanel({ salleId, onFermer, onPartir }: Readonly<Pro
           <Resultats questions={etat.questions} resultats={etat.resultats} reponses={reponses} />
         )}
 
-        {etat.type === "indisponible" && (
-          <p>La vérification est indisponible pour le moment. Vous pouvez poursuivre la visite.</p>
-        )}
-
-        {(etat.type === "resultats" || etat.type === "indisponible") && (
+        {etat.type === "resultats" && (
           <div className="cartel__nav">
             <a className="btn btn--principal" href="/">
               Continuer vers la rotonde
@@ -143,7 +144,6 @@ const TITRES: Record<Etat["type"], string> = {
   questions: "Qu'avez-vous retenu ?",
   verification: "Qu'avez-vous retenu ?",
   resultats: "Résultats",
-  indisponible: "Vérification indisponible",
 };
 
 function Resultats({

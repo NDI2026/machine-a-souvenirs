@@ -1038,6 +1038,11 @@ button {
   color: var(--gris-chaud);
 }
 
+.questionnaire__erreur {
+  font-size: 0.88rem;
+  color: var(--rouge);
+}
+
 .questionnaire__question {
   display: flex;
   flex-direction: column;

@@ -100,15 +100,29 @@ describe("QuestionnairePanel", () => {
     expect(screen.queryByText(/La bonne réponse était/)).toBeNull();
   });
 
-  it("affiche « Vérification indisponible » si le serveur échoue", async () => {
+  it("garde les réponses et propose de réessayer si la vérification échoue (429, 503…)", async () => {
     await afficher();
-    vi.spyOn(api, "verifierQuestionnaire").mockRejectedValue(new Error("503"));
+    const verifier = vi
+      .spyOn(api, "verifierQuestionnaire")
+      .mockRejectedValueOnce(new Error("POST … → 429"))
+      .mockResolvedValueOnce({
+        resultats: [{ id: "a#0", question: "Combien d'observatoires ?", juste: true }],
+      });
+    const champ = screen.getByRole("textbox", { name: /observatoires/ });
+    await userEvent.type(champ, "huit");
 
     await userEvent.click(screen.getByRole("button", { name: "Valider" }));
     await terminerPromesses();
 
-    expect(screen.getByRole("heading", { name: "Vérification indisponible" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Continuer vers la rotonde" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toMatch(/n'a pas abouti/);
+    expect(screen.getByRole("textbox", { name: /observatoires/ })).toHaveProperty("value", "huit");
+    expect(screen.getByRole("link", { name: "Passer" })).toBeTruthy();
+
+    await userEvent.click(screen.getByRole("button", { name: "Valider" }));
+    await terminerPromesses();
+
+    expect(verifier).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole("heading", { name: "Résultats" })).toBeTruthy();
   });
 
   it("se referme avec Échap", async () => {
