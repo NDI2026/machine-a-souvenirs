@@ -176,30 +176,6 @@ button {
   color: var(--or);
 }
 
-.barre--salle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas:
-    "retour salle marque"
-    "mesure mesure mesure";
-  gap: 0.35rem 1rem;
-  padding: 0.75rem 2rem 0.55rem;
-}
-
-.barre--salle .lien-retour {
-  grid-area: retour;
-}
-
-.barre--salle .barre__salle {
-  grid-area: salle;
-  justify-self: center;
-}
-
-.barre--salle .marque--petite {
-  grid-area: marque;
-  justify-self: end;
-}
-
 .lien-retour {
   color: var(--ivoire);
   font-weight: 500;
@@ -208,123 +184,6 @@ button {
 
 .lien-retour:hover {
   color: var(--or);
-}
-
-/* ---------- Jauge EROOM, visible à chaque étape du parcours ---------- */
-.eroom-jauge {
-  position: fixed;
-  z-index: 12;
-  top: 5rem;
-  right: 1rem;
-  width: min(300px, calc(100vw - 2rem));
-  padding: 0.7rem 0.9rem;
-  border: 1px solid rgb(200 160 75 / 70%);
-  background: rgb(22 19 15 / 94%);
-  color: var(--ivoire);
-  font-size: 0.82rem;
-  line-height: 1.4;
-}
-
-.eroom-jauge__titre {
-  color: var(--or);
-  font-family: var(--f-titre);
-  font-size: 1rem;
-}
-
-.eroom-jauge strong {
-  color: var(--ivoire);
-}
-
-.eroom-jauge details {
-  margin-top: 0.35rem;
-}
-
-.eroom-jauge summary {
-  cursor: pointer;
-  color: var(--or);
-}
-
-.eroom-jauge ul {
-  max-height: 8rem;
-  margin: 0.4rem 0 0;
-  padding-left: 1rem;
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-
-.eroom-jauge__erreur {
-  color: #ffb4a9;
-}
-
-.barre--salle .eroom-jauge--compact {
-  position: relative;
-  inset: auto;
-  grid-area: mesure;
-  justify-self: start;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.2rem 0.55rem;
-  width: fit-content;
-  max-width: calc(100vw - 3rem);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ivoire-doux);
-  font-size: 0.68rem;
-  line-height: 1.2;
-  opacity: 0.84;
-}
-
-.barre--salle .eroom-jauge--compact .eroom-jauge__titre {
-  color: var(--ivoire-doux);
-  font-family: var(--f-texte);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-}
-
-.barre--salle .eroom-jauge--compact strong {
-  font-weight: 500;
-}
-
-.barre--salle .eroom-jauge--compact p,
-.barre--salle .eroom-jauge--compact details {
-  margin: 0;
-}
-
-.barre--salle .eroom-jauge--compact details {
-  position: static;
-}
-
-.barre--salle .eroom-jauge--compact summary {
-  font-size: 0.64rem;
-}
-
-.barre--salle .eroom-jauge--compact .eroom-jauge__ressources {
-  position: fixed;
-  z-index: 20;
-  top: 4.5rem;
-  left: 2rem;
-  width: min(340px, calc(100vw - 1.5rem));
-  max-height: min(8rem, 16vh);
-  padding: 0.45rem 0.6rem;
-  overflow: auto;
-  border: 1px solid rgb(200 160 75 / 55%);
-  background: rgb(22 19 15 / 97%);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  font-size: 0.68rem;
-}
-
-.barre--salle .eroom-jauge--compact .eroom-jauge__ressources ul {
-  margin: 0.1rem 0 0;
-  padding-left: 0.9rem;
-}
-
-.barre--salle .eroom-jauge--compact ul {
-  max-height: none;
-  overflow: visible;
 }
 
 /* ---------- Rotonde (hub) ---------- */
@@ -492,7 +351,7 @@ button {
 .cartel--oeuvre {
   position: fixed;
   z-index: 6;
-  top: 7rem;
+  top: 5.5rem;
   right: 2rem;
   bottom: 2rem;
   display: flex;
@@ -974,30 +833,6 @@ button {
   }
   .barre {
     padding: 0.8rem 1rem;
-  }
-  .barre--salle {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "retour salle"
-      "mesure mesure";
-    gap: 0.4rem 0.8rem;
-    padding: 0.55rem 0.75rem;
-  }
-  .barre--salle .barre__salle {
-    justify-self: end;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .barre--salle .eroom-jauge--compact {
-    justify-self: start;
-    max-width: calc(100vw - 1.5rem);
-    justify-content: flex-start;
-  }
-  .barre--salle .eroom-jauge--compact .eroom-jauge__ressources {
-    top: 4rem;
-    left: 0.75rem;
   }
   .marque__nom {
     display: none;

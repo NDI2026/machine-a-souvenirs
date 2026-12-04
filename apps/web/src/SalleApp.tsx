@@ -5,7 +5,6 @@ import { QuestionnairePanel } from "./components/QuestionnairePanel";
 import { Logo, Picto } from "./components/Picto";
 import { usePrefersReducedMotion } from "./components/hooks";
 import { archivesZero } from "./logic/archives";
-import { EroomMeter } from "./eroom/EroomMeter";
 import { allerALaRotonde } from "./logic/navigation";
 import { ROMAINS, soclesUtilises } from "./logic/salles";
 import { DUREE_COULOIR, EVT_NAVIGUER, RoomScene } from "./scenes/RoomScene";
@@ -59,26 +58,17 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
     return () => window.clearTimeout(id);
   }, [etat.type, animationsReduites]);
 
-  if (etat.type === "chargement")
-    return (
-      <>
-        <EroomMeter />
-        <p className="sr-only">Chargement de la salle…</p>
-      </>
-    );
+  if (etat.type === "chargement") return <p className="sr-only">Chargement de la salle…</p>;
 
   if (etat.type === "introuvable") {
     return (
-      <>
-        <EroomMeter />
-        <main className="page-vide">
-          <h1>La bille est sortie du cylindre</h1>
-          <p>Cette salle n'existe pas… ou plus.</p>
-          <a className="btn btn--principal" href="/">
-            Retour à la rotonde
-          </a>
-        </main>
-      </>
+      <main className="page-vide">
+        <h1>La bille est sortie du cylindre</h1>
+        <p>Cette salle n'existe pas… ou plus.</p>
+        <a className="btn btn--principal" href="/">
+          Retour à la rotonde
+        </a>
+      </main>
     );
   }
 
@@ -110,7 +100,7 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
         animationsReduites={animationsReduites}
       />
 
-      <header className="barre barre--salle">
+      <header className="barre">
         <a ref={lienRetour} className="lien-retour" href="/" onClick={sortir}>
           ← La rotonde
         </a>
@@ -122,7 +112,6 @@ export function SalleApp({ idSalle }: Readonly<Props>) {
           <Logo taille={26} />
           <span className="marque__nom">Machine à Souvenirs</span>
         </span>
-        <EroomMeter compact />
       </header>
 
       <div className={`carton ${couloir ? "" : "carton--parti"}`} aria-hidden={!couloir}>

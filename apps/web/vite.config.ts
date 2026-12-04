@@ -92,14 +92,10 @@ export default defineConfig({
     proxy: { "/api": SERVEUR },
   },
   build: {
-    manifest: true,
     // La 3D (three + R3F) pèse naturellement ~370 Ko gzip
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
-      input: {
-        hub: "index.html",
-        salle: "salle.html",
-      },
+      input: { hub: "index.html", salle: "salle.html" },
     },
   },
 });
