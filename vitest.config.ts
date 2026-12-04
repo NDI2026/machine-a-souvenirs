@@ -21,6 +21,15 @@ export default defineConfig({
           setupFiles: ["apps/web/src/test/setup.ts"],
         },
       },
+      {
+        // Scripts de build (scripts/*.mjs) : Sonar les compte comme du code source
+        extends: true,
+        test: {
+          name: "scripts",
+          include: ["scripts/**/*.test.mjs"],
+          environment: "node",
+        },
+      },
     ],
     coverage: {
       provider: "v8",
@@ -32,9 +41,10 @@ export default defineConfig({
         "apps/server/src/**",
         "apps/web/src/**/*.{ts,tsx}",
         "apps/web/vite.config.ts",
+        "scripts/*.mjs",
       ],
       // Mêmes exclusions que sonar.coverage.exclusions (justifiées dans sonar-project.properties)
-      exclude: ["**/*.test.{ts,tsx}", "apps/web/src/test/**", "apps/web/src/theme/**"],
+      exclude: ["**/*.test.{ts,tsx,mjs}", "apps/web/src/test/**", "apps/web/src/theme/**"],
     },
   },
 });
